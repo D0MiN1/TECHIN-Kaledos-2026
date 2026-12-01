@@ -93,7 +93,6 @@ public sealed class MarketAdventure : MonoBehaviour
     {
         page = next;
         scroll = Vector2.zero;
-        Cursor.lockState = CursorLockMode.None;
         if (next == Page.World) resumeFrame = Time.frameCount;
     }
 
