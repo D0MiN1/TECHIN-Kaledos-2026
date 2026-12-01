@@ -136,3 +136,11 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+/Assets/_Recovery*/
+/Assets/_Recovery*.meta
+.env
+.env.*
+*.pfx
+*.keystore
+/TestResults*.xml
