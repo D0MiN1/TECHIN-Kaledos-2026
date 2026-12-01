@@ -1,1 +1,2 @@
-{"name":"Techin.EditTests","references":["Techin.Gameplay"],"optionalUnityReferences":["TestAssemblies"],"includePlatforms":["Editor"]}
+{"name":"Techin.EditTests","references":["Techin.Gameplay","Unity.InputSystem"],"optionalUnityReferences":["TestAssemblies"],"includePlatforms":["Editor"]}
+
