@@ -16,6 +16,7 @@ public sealed class IsometricCamera : ExplorerCamera
     {
         base.OnEnable();
         Lens.orthographic = true;
+        if (!TryGetComponent<TravellerMist>(out _)) gameObject.AddComponent<TravellerMist>();
         if(target) focus = target.position + Vector3.up;
     }
     private void LateUpdate()
@@ -32,12 +33,7 @@ public sealed class IsometricCamera : ExplorerCamera
         focus = smoothCamera ? Vector3.SmoothDamp(focus,target.position+Vector3.up,ref velocity,followTime) : target.position + Vector3.up;
         transform.rotation = Quaternion.Euler(pitch,yaw,0);
         transform.position = focus - transform.forward * distance;
-        // Move the near plane beyond an obstacle while keeping the explorer in frame.
-        Vector3 point = target.position + Vector3.up;
-        Vector3 ray = -transform.forward;
-        float depth = Vector3.Dot(point-transform.position,transform.forward);
-        Lens.nearClipPlane = Physics.SphereCast(point,.23f,ray,out var hit,distance,~0,QueryTriggerInteraction.Ignore)
-            && !hit.transform.IsChildOf(target) ? Mathf.Clamp(depth-hit.distance+.35f,.1f,depth-.7f) : .1f;
+
     }
     private bool MarketMenuOpen() => target.TryGetComponent<MarketAdventure>(out var menu) && menu.BlocksInput;
     public override Vector3 GroundDirection(Vector2 input) =>
