@@ -5,4 +5,4 @@ Assets/Tests/EditMode tikrina kameros bazę, sąveikos atstumą, sienas ir proto
 
 ExplorerInput skaito klaviatūrą ir analoginę pultelio svirtį. ExplorerController naudoja ExplorerCamera.GroundDirection ir valdo CharacterController kapsulę. Keičiant projekciją galima priskirti kitą ExplorerCamera komponentą. Kamera valdo žymeklį, o perspektyvinis režimas gali naudoti Perspective Fov. IsometricCamera naudoja ortografinį dydį. ExplorerStamina valdo bėgimo sąnaudas, atsigavimą ir išsekimo slenkstį. MarketAdventure.BlocksInput sustabdo veikėjo ir kameros įvestį meniu metu.
 
-TravellerMist naudoja kameros gylio ir trafareto buferius. Matomas veikėjo dalis pažymi pirmas perėjimas. Užstotas dalis kitas perėjimas nupiešia kaip šerkšno siluetą, o priešais veikėją esanti geometrija gauna lokalų rūko efektą. Kameros artimoji kirpimo plokštuma visada lieka nustatytame gylyje.
+WallDissolve atvaizduoja 256 × 256 ortografinį pasaulio fragmentą ties veikėju. Gylio testas ir nelygaus krašto kaukė rodo šį vaizdą tik ant veikėją užstojančių paviršių. Pagrindinės kameros kirpimo plokštuma išlieka stabili.

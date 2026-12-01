@@ -16,7 +16,7 @@ public sealed class IsometricCamera : ExplorerCamera
     {
         base.OnEnable();
         Lens.orthographic = true;
-        if (!TryGetComponent<TravellerMist>(out _)) gameObject.AddComponent<TravellerMist>();
+        if (!TryGetComponent<WallDissolve>(out _)) gameObject.AddComponent<WallDissolve>();
         if(target) focus = target.position + Vector3.up;
     }
     private void LateUpdate()
