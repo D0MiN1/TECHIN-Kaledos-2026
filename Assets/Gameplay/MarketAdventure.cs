@@ -74,19 +74,7 @@ public sealed class MarketAdventure : MonoBehaviour
         if (kb.kKey.wasPressedThisFrame) { Switch(page == Page.Skills ? Page.World : Page.Skills); return; }
         if (page != Page.World) return;
 
-        nearby = null;
-        float best = 4.3f;
-        foreach (var vendor in vendors)
-        {
-            Vector3 offset = vendor.transform.position - transform.position;
-            offset.y = 0;
-            float distance = offset.magnitude;
-            if (distance < best && Vector3.Dot(transform.forward, offset.normalized) > .55f)
-            {
-                nearby = vendor;
-                best = distance;
-            }
-        }
+        nearby = ProximityTarget.Nearest(transform, vendors, 4.3f);
         if (nearby != null && kb.eKey.wasPressedThisFrame)
         {
             speaker = nearby;
@@ -99,7 +87,7 @@ public sealed class MarketAdventure : MonoBehaviour
     {
         page = next;
         scroll = Vector2.zero;
-        Cursor.lockState = next == Page.World ? CursorLockMode.Locked : CursorLockMode.None;
+        Cursor.lockState = CursorLockMode.None;
         if (next == Page.World) resumeFrame = Time.frameCount;
     }
 
@@ -133,7 +121,7 @@ public sealed class MarketAdventure : MonoBehaviour
         if (page == Page.World)
         {
             if (nearby != null)
-                WinterUI.Badge(new Rect(Screen.width / 2f - 115, Screen.height * .69f, 230, 34),
+                DrawTargetBadge(nearby,
                     T("E   Kalbėtis", "E   Talk") + "   ·   " + MarketVendor.Names[nearby.stallId]);
             return;
         }
@@ -207,8 +195,17 @@ public sealed class MarketAdventure : MonoBehaviour
         GUILayout.EndArea();
     }
 
+    private static void DrawTargetBadge(MarketVendor vendor, string text)
+    {
+        Vector3 p = Camera.main.WorldToScreenPoint(vendor.transform.position + Vector3.up * 2.25f);
+        if (p.z <= 0) return;
+        var badge = new Rect(Mathf.Clamp(p.x-112,0,Mathf.Max(0,Screen.width-224)), Screen.height-p.y-30,224,28);
+        WinterUI.Badge(badge,text);
+        WinterUI.Fill(new Rect(badge.center.x-10,badge.yMax,20,3),WinterUI.Gold);
+    }
     private static void Body(string text) => GUILayout.Label(text, WinterUI.Body);
     private static bool Action(string text) => GUILayout.Button(text, WinterUI.Button);
 }
+
 
 
