@@ -74,7 +74,13 @@ public sealed class MarketAdventure : MonoBehaviour
         if (kb.kKey.wasPressedThisFrame) { Switch(page == Page.Skills ? Page.World : Page.Skills); return; }
         if (page != Page.World) return;
 
-        nearby = ProximityTarget.Nearest(transform, vendors, 4.3f);
+        var candidate = ProximityTarget.Nearest(transform, vendors, 4.3f);
+        if (candidate != nearby)
+        {
+            if (nearby) nearby.SetHighlighted(false);
+            nearby = candidate;
+            if (nearby) nearby.SetHighlighted(true);
+        }
         if (nearby != null && kb.eKey.wasPressedThisFrame)
         {
             speaker = nearby;
@@ -142,7 +148,7 @@ public sealed class MarketAdventure : MonoBehaviour
         scroll = GUILayout.BeginScrollView(scroll);
         if (page == Page.Menu)
         {
-            Body(T("Aplankyk kioskus, padėk prekeiviams ir surink jų dovanas.","Visit the stalls, help the vendors and collect their gifts."));
+            Body(T("Iki Kūčių vidurnakčio surink 12 Grinčo sudaužytos kelrodės žvaigždės šukių.", "Recover the 12 shards of the guiding star the Grinch shattered before Christmas Eve midnight."));
             if (Action(T("Inventorius     [I]","Inventory     [I]"))) Switch(Page.Bag);
             if (Action(T("Gebėjimai     [K]","Skills     [K]"))) Switch(Page.Skills);
             GUILayout.Space(8);
@@ -206,6 +212,7 @@ public sealed class MarketAdventure : MonoBehaviour
     private static void Body(string text) => GUILayout.Label(text, WinterUI.Body);
     private static bool Action(string text) => GUILayout.Button(text, WinterUI.Button);
 }
+
 
 
 

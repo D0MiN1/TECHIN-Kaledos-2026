@@ -22,9 +22,9 @@ public sealed class IsometricCamera : MonoBehaviour
     {
         if (!target) return;
         var mouse = Mouse.current;
-        if (mouse != null && !MarketMenuOpen())
-            size = Mathf.Clamp(size - Mathf.Sign(mouse.scroll.ReadValue().y) *
-                (mouse.scroll.ReadValue().y == 0 ? 0 : .65f), minimumSize, maximumSize);
+        float scroll = mouse == null ? 0f : mouse.scroll.ReadValue().y;
+        if (scroll != 0f && !MarketMenuOpen())
+            size = Mathf.Clamp(size - Mathf.Sign(scroll) * .65f, minimumSize, maximumSize);
         lens.orthographicSize = Mathf.Lerp(lens.orthographicSize, size, 1-Mathf.Exp(-12*Time.deltaTime));
         focus = Vector3.SmoothDamp(focus,target.position+Vector3.up,ref velocity,followTime);
         transform.rotation = Quaternion.Euler(pitch,yaw,0);
@@ -40,4 +40,5 @@ public sealed class IsometricCamera : MonoBehaviour
     public Vector3 GroundDirection(Vector2 input) =>
         Quaternion.Euler(0,yaw,0)*new Vector3(input.x,0,input.y);
 }
+
 
