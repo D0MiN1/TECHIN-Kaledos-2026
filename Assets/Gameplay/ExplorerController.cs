@@ -8,31 +8,48 @@ public sealed class ExplorerController : MonoBehaviour
     [SerializeField] private float acceleration = 22f;
     [SerializeField] private float turnSpeed = 540f;
     [SerializeField] private float sprintMultiplier = 1.45f;
+    [SerializeField, Min(.1f)] private float jumpHeight = 1.15f;
+    [SerializeField, Min(.1f)] private float crouchHeight = 1f;
+    [SerializeField] private ExplorerCamera rig;
     public Animator animator;
-    public float Stamina { get; private set; } = 1;
+    public bool IsCrouched { get; private set; }
+    private Vector3 standingCenter, avatarScale;
+    private float standingHeight;
+    private readonly Collider[] clearance = new Collider[16];
+    public float Stamina => endurance.Fraction;
     public float Speed { get; private set; }
     private CharacterController motor;
     private MarketAdventure adventure;
-    private IsometricCamera rig;
+
     private Vector3 spawn, travel;
     private float fall;
-    private bool exhausted;
+    private ExplorerStamina endurance;
     private void Awake()
     {
+        endurance = GetComponent<ExplorerStamina>() ?? gameObject.AddComponent<ExplorerStamina>();
         spawn=transform.position;
         motor=GetComponent<CharacterController>();
         adventure=GetComponent<MarketAdventure>() ?? gameObject.AddComponent<MarketAdventure>();
-        rig=Camera.main.GetComponent<IsometricCamera>();
+        if (!rig && Camera.main) rig = Camera.main.GetComponent<ExplorerCamera>();
+        standingHeight = motor.height;
+        standingCenter = motor.center;
+        if (animator) avatarScale = animator.transform.localScale;
     }
     private void Update()
     {
-        var kb=Keyboard.current;
-        if(kb==null || !rig || adventure.BlocksInput) {travel=Vector3.zero; Speed=0; return;}
-        Vector2 input=new Vector2((kb.dKey.isPressed?1:0)-(kb.aKey.isPressed?1:0),
-            (kb.wKey.isPressed?1:0)-(kb.sKey.isPressed?1:0));
-        bool sprint=kb.leftShiftKey.isPressed && input.sqrMagnitude>0 && !exhausted;
-        Vector3 direction=rig.GroundDirection(Vector2.ClampMagnitude(input,1));
-        travel=Vector3.MoveTowards(travel,direction*moveSpeed*(sprint?sprintMultiplier:1),acceleration*Time.deltaTime);
+        if (adventure.BlocksInput || Time.timeScale == 0)
+        {
+            travel = Vector3.zero;
+            Speed = 0;
+            UpdateAnimator();
+            return;
+        }
+        var input = new ExplorerInput(Keyboard.current, Gamepad.current);
+        SetCrouch(input.Crouch);
+        bool sprint = input.Sprint && input.Move.sqrMagnitude > 0 && endurance.CanSprint && !IsCrouched;
+        Vector3 direction = rig ? rig.GroundDirection(input.Move) : new Vector3(input.Move.x, 0, input.Move.y);
+        float speed = moveSpeed * (IsCrouched ? .46f : sprint ? sprintMultiplier : 1f);
+        travel = Vector3.MoveTowards(travel, direction * speed, acceleration * Time.deltaTime);
         if(travel.sqrMagnitude>.015f)
             transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(travel),turnSpeed*Time.deltaTime);
         Vector3 groundTravel=travel;
@@ -40,14 +57,43 @@ public sealed class ExplorerController : MonoBehaviour
             && Vector3.Angle(hit.normal,Vector3.up)<=motor.slopeLimit)
             groundTravel=Vector3.ProjectOnPlane(travel,hit.normal).normalized*travel.magnitude;
         fall=motor.isGrounded?-2:fall+Physics.gravity.y*Time.deltaTime;
-        motor.Move((groundTravel+Vector3.up*fall)*Time.deltaTime);
+        if (motor.isGrounded && input.Jump && !IsCrouched)
+            fall = Mathf.Sqrt(-2f * Physics.gravity.y * jumpHeight);
+        var collisions = motor.Move((groundTravel + Vector3.up * fall) * Time.deltaTime);
+        if ((collisions & CollisionFlags.Above) != 0 && fall > 0) fall = 0;
         Speed=new Vector2(motor.velocity.x,motor.velocity.z).magnitude;
-        Stamina=Mathf.Clamp01(Stamina+(sprint && Speed>moveSpeed*.85f?-.13f:.085f)*Time.deltaTime);
-        if(Stamina<=0) exhausted=true;
-        if(Stamina>=.22f) exhausted=false;
-        if(animator && animator.runtimeAnimatorController) animator.SetFloat("Speed",Speed);
+        endurance.Advance(sprint && Speed > moveSpeed * input.Move.magnitude * .85f, Time.deltaTime);
+        UpdateAnimator();
         if(transform.position.y<spawn.y-10){motor.enabled=false;transform.position=spawn;motor.enabled=true;travel=Vector3.zero;fall=0;}
     }
+    private void UpdateAnimator()
+    {
+        if (animator && animator.runtimeAnimatorController) animator.SetFloat("Speed", Speed);
+    }
+
+    private void SetCrouch(bool requested)
+    {
+        if (requested == IsCrouched) return;
+        if (!requested)
+        {
+            // Sweep the volume above the current capsule before restoring its full height.
+            float radius = motor.radius - .01f;
+            Vector3 center = transform.TransformPoint(motor.center);
+            Vector3 bottom = center + Vector3.up * (motor.height / 2 - motor.radius);
+            Vector3 top = bottom + Vector3.up * (standingHeight - motor.height);
+            int count = Physics.OverlapCapsuleNonAlloc(bottom, top, radius, clearance, ~0,
+                QueryTriggerInteraction.Ignore);
+            if (count == clearance.Length) return;
+            for (int i = 0; i < count; i++)
+                if (!clearance[i].transform.IsChildOf(transform)) return;
+        }
+        IsCrouched = requested;
+        motor.height = requested ? Mathf.Clamp(crouchHeight, motor.radius * 2, standingHeight) : standingHeight;
+        motor.center = standingCenter + Vector3.up * ((motor.height - standingHeight) * .5f);
+        if (animator && animator.transform != transform)
+            animator.transform.localScale = Vector3.Scale(avatarScale, new Vector3(1, motor.height / standingHeight, 1));
+    }
+
     private void OnGUI()
     {
         if(!adventure || adventure.BlocksMovement) return;
@@ -56,4 +102,3 @@ public sealed class ExplorerController : MonoBehaviour
         WinterUI.Fill(new Rect(16,Screen.height-21,235*Stamina,3),WinterUI.Gold);
     }
 }
-
