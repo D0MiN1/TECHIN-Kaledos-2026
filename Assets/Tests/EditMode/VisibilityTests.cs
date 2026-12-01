@@ -60,7 +60,11 @@ public sealed class VisibilityTests
                     Mathf.Abs(a.r-c.r) + Mathf.Abs(a.g-c.g) + Mathf.Abs(a.b-c.b) > 48)
                 {
                     reference++;
-                    if (Mathf.Abs(b.r-c.r) + Mathf.Abs(b.g-c.g) + Mathf.Abs(b.b-c.b) < 36) matched++;
+                    Color expected = QualitySettings.activeColorSpace == ColorSpace.Linear
+                        ? Color.Lerp(((Color)a).linear, ((Color)c).linear, .8f).gamma
+                        : Color.Lerp(a, c, .8f);
+                    Color32 mix = expected;
+                    if (Mathf.Abs(b.r-mix.r) + Mathf.Abs(b.g-mix.g) + Mathf.Abs(b.b-mix.b) < 30) matched++;
                 }
                 if (Mathf.Abs(a.r-b.r) + Mathf.Abs(a.g-b.g) + Mathf.Abs(a.b-b.b) < 32) continue;
                 if (Mathf.Abs(x-192) < 65 && Mathf.Abs(y-128) < 65) center++;
@@ -69,7 +73,7 @@ public sealed class VisibilityTests
             Assert.That(center, Is.GreaterThan(120), "A hidden player must change visible pixels.");
             Assert.That(outside, Is.LessThan(30), "The foreground outside the opening must remain visible.");
             Assert.Greater(reference, 200);
-            Assert.Greater(matched, reference * .8f, "Opening must show the unobstructed scene colors.");
+            Assert.Greater(matched, reference * .8f, "Opening must blend 80% scenery with 20% wall.");
             Assert.AreEqual(near, camera.nearClipPlane);
         }
         finally

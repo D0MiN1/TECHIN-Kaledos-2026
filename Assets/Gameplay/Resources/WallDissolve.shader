@@ -7,6 +7,7 @@ Shader "TECHIN/Wall Dissolve"
         Pass
         {
             Cull Off ZWrite Off ZTest Greater
+            Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
@@ -21,27 +22,13 @@ Shader "TECHIN/Wall Dissolve"
                 o.uv = pos.xy + .5;
                 return o;
             }
-            float Hash(float2 p)
-            {
-                return frac(sin(dot(p, float2(127.1,311.7))) * 43758.5453);
-            }
-            float Noise(float2 p)
-            {
-                float2 cell = floor(p);
-                float2 f = smoothstep(0, 1, frac(p));
-                return lerp(lerp(Hash(cell), Hash(cell + float2(1,0)), f.x),
-                            lerp(Hash(cell + float2(0,1)), Hash(cell + 1), f.x), f.y);
-            }
             half4 Frag(Varyings i) : SV_Target
             {
                 float2 p = i.uv * 2 - 1;
-                float coarse = Noise(p * 4.5);
-                float grain = Noise(p * 18);
-                float edge = .83 - length(p) + .21 * (coarse - .5) + .095 * (grain - .5);
-                clip(edge);
+                float edge = .83 - length(p);
+                float coverage = saturate(edge / max(fwidth(edge), .0001) + .5);
                 half3 scene = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv).rgb;
-                float rim = 1 - smoothstep(.003, .035 + .015 * grain, edge);
-                return half4(lerp(scene, half3(.39,.65,.71), rim * .78), 1);
+                return half4(scene, .8h * coverage);
             }
             ENDHLSL
         }
