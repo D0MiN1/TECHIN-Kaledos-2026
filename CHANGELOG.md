@@ -1,0 +1,3 @@
+# Changelog
+## 2026-12-01
+Integrated the existing market, bilingual UI, persistent vendor rewards and animated d20. Migrated the explorer to camera-relative isometric movement, added stamina and visibility-aware interaction, and introduced an orthographic camera, test scene and foundation tests.
