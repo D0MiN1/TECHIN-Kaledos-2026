@@ -21,7 +21,14 @@ public sealed class ExplorerPlayTests
         {
             InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.W,Key.LeftShift));
             float until = Time.time + .6f;
-            while (Time.time < until) yield return null;
+            float maxSwing = 0;
+            while (Time.time < until)
+            {
+                yield return null;
+                var hip = player.animator.transform.Find("Hip L");
+                maxSwing = Mathf.Max(maxSwing, Quaternion.Angle(Quaternion.identity, hip.localRotation));
+            }
+            Assert.Greater(maxSwing, 10, "The walking leg must visibly swing.");
             var delta=player.transform.position-start;
             Assert.Greater(delta.x,.2f);
             Assert.Greater(delta.z,.2f);

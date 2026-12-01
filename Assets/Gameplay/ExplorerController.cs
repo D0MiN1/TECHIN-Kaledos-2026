@@ -33,7 +33,12 @@ public sealed class ExplorerController : MonoBehaviour
         if (!rig && Camera.main) rig = Camera.main.GetComponent<ExplorerCamera>();
         standingHeight = motor.height;
         standingCenter = motor.center;
-        if (animator) avatarScale = animator.transform.localScale;
+        if (animator)
+        {
+            avatarScale = animator.transform.localScale;
+            if (!animator.runtimeAnimatorController && !animator.TryGetComponent<TravellerWalk>(out _))
+                animator.gameObject.AddComponent<TravellerWalk>();
+        }
     }
     private void Update()
     {
