@@ -42,7 +42,7 @@ public sealed class ExplorerController : MonoBehaviour
     }
     private void Update()
     {
-        if (adventure.BlocksInput || Time.timeScale == 0)
+        if (!motor.enabled || adventure.BlocksInput || Time.timeScale == 0)
         {
             travel = Vector3.zero;
             Speed = 0;
@@ -67,7 +67,10 @@ public sealed class ExplorerController : MonoBehaviour
         var collisions = motor.Move((groundTravel + Vector3.up * fall) * Time.deltaTime);
         if ((collisions & CollisionFlags.Above) != 0 && fall > 0) fall = 0;
         Speed=new Vector2(motor.velocity.x,motor.velocity.z).magnitude;
-        endurance.Advance(sprint && Speed > moveSpeed * input.Move.magnitude * .85f, Time.deltaTime);
+        bool running = sprint && Speed > moveSpeed * input.Move.magnitude * .85f;
+        var winter = adventure.Supplies.Winter;
+        endurance.Advance(running, Time.deltaTime, winter.RecoveryFactor);
+        winter.Tick(Time.deltaTime, running);
         UpdateAnimator();
         if(transform.position.y<spawn.y-10){motor.enabled=false;transform.position=spawn;motor.enabled=true;travel=Vector3.zero;fall=0;}
     }
@@ -99,11 +102,4 @@ public sealed class ExplorerController : MonoBehaviour
             animator.transform.localScale = Vector3.Scale(avatarScale, new Vector3(1, motor.height / standingHeight, 1));
     }
 
-    private void OnGUI()
-    {
-        if(!adventure || adventure.BlocksMovement) return;
-        WinterUI.Prepare();
-        WinterUI.Badge(new Rect(16,Screen.height-52,235,32),adventure.T("Ištvermė","Stamina")+"   "+Mathf.RoundToInt(Stamina*100)+"%");
-        WinterUI.Fill(new Rect(16,Screen.height-21,235*Stamina,3),WinterUI.Gold);
-    }
 }

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public enum SupplyKind { Pickup, Resource, Container, Door, Mechanism, Letter, Fire }
+public enum SupplyKind { Pickup, Resource, Container, Door, Mechanism, Letter, Fire, Bed }
 public sealed class SupplyTarget : WorldTarget
 {
     public SupplyKind kind;
@@ -11,6 +11,25 @@ public sealed class SupplyTarget : WorldTarget
     [TextArea] public string letterLt, letterEn;
     public ItemStore Storage { get; private set; }
     public bool Activated { get; private set; }
+    public float FuelLeft { get; private set; }
+    public void Burn(float seconds)
+    {
+        FuelLeft = Mathf.Max(0, FuelLeft - seconds);
+        if (FuelLeft == 0) SetFire(false);
+    }
+    public bool Refuel(PlayerSupplies supplies)
+    {
+        var b = supplies.Winter.Balance;
+        if (kind != SupplyKind.Fire || !Activated || FuelLeft + b.fuelSeconds > b.fuelSeconds * b.maxFuelLogs ||
+            !supplies.Bag.Remove("wood", 1)) return false;
+        FuelLeft += b.fuelSeconds;
+        return true;
+    }
+    private void SetFire(bool lit)
+    {
+        Activated = lit;
+        if (transform.childCount > 0) transform.GetChild(0).gameObject.SetActive(lit);
+    }
     private Quaternion closed;
     private void Awake() => closed = transform.localRotation;
 
@@ -38,8 +57,9 @@ public sealed class SupplyTarget : WorldTarget
             case SupplyKind.Container: return p.T("Atverti skrynią", "Open chest");
             case SupplyKind.Door: return Activated ? p.T("Uždaryti duris", "Close door") : p.T("Atidaryti duris", "Open door");
             case SupplyKind.Mechanism: return p.T("Perjungti vartų svirtį", "Toggle gate lever");
+            case SupplyKind.Bed: return p.T("Pailsėti trobelėje", "Rest in the cabin");
             case SupplyKind.Letter: return p.T("Skaityti laišką", "Read letter");
-            default: return Activated ? p.T("Užgesinti laužą", "Put out fire") : p.T("Užkurti laužą", "Light campfire");
+            default: return Activated ? p.T("Gesinti · Shift+E malkos", "Extinguish · Shift+E fuel") : p.T("Užkurti laužą", "Light campfire");
         }
     }
 
@@ -48,14 +68,18 @@ public sealed class SupplyTarget : WorldTarget
         if (!ProximityTarget.Reachable(p.transform, this, Range)) return;
         var supplies = p.Supplies;
         var bag = supplies.Bag;
+        var balance = supplies.Winter.Balance;
         switch (kind)
         {
             case SupplyKind.Pickup:
             case SupplyKind.Resource:
-                int take = kind == SupplyKind.Pickup ? quantity : Mathf.Min(quantity, supplies.Tool == "axe" ? 2 : 1);
+                int take = kind == SupplyKind.Pickup ? quantity : Mathf.Min(Mathf.CeilToInt(quantity / (float)supplies.Winter.Rules.woodCost), supplies.Tool == "axe" ? balance.axeGather : balance.handGather);
                 if (quantity <= 0) return;
                 if (!bag.Add(itemId, take)) { p.Notify(p.T("Krepšyje netelpa.", "Bag is full.")); return; }
-                quantity -= take;
+                int cost = kind == SupplyKind.Resource ? supplies.Winter.Rules.woodCost : 1;
+                quantity = Mathf.Max(0, quantity - take * cost);
+                if (kind == SupplyKind.Resource && itemId == "wood" && bag.Count("wood") == take)
+                    p.Notify(p.T("Su degtuku užkurk židinį trobelėje už turgaus įėjimo.", "Take a match to the cabin beyond the market entrance."));
                 if (quantity == 0) gameObject.SetActive(false);
                 break;
             case SupplyKind.Door: ToggleDoor(); break;
@@ -73,16 +97,21 @@ public sealed class SupplyTarget : WorldTarget
                 p.OpenChest(this);
                 break;
             case SupplyKind.Letter: p.ReadLetter(p.T(letterLt, letterEn)); break;
+            case SupplyKind.Bed:
+                if (supplies.Winter.Vitals.Fatigue <= 0) { p.Notify(p.T("Jau pailsėjai.", "Already rested.")); return; }
+                supplies.Winter.Simulate(supplies.Winter.Balance.restSeconds, false, true);
+                p.Notify(p.T("Poilsis baigtas.", "Rest completed."));
+                break;
             case SupplyKind.Fire:
                 if (!Activated)
                 {
-                    if (bag.Count("wood") < 1 || bag.Count("matches") < 1)
+                    if (bag.Count("wood") < balance.ignitionWood || bag.Count("matches") < balance.ignitionMatches)
                     { p.Notify(p.T("Reikia malkų ir degtuko.", "Requires firewood and a match.")); return; }
-                    bag.Remove("wood", 1);
-                    bag.Remove("matches", 1);
+                    bag.Remove("wood", balance.ignitionWood);
+                    bag.Remove("matches", balance.ignitionMatches);
                 }
-                Activated = !Activated;
-                if (transform.childCount > 0) transform.GetChild(0).gameObject.SetActive(Activated);
+                FuelLeft = Activated ? 0 : supplies.Winter.Balance.fuelSeconds;
+                SetFire(!Activated);
                 break;
         }
     }

@@ -50,7 +50,7 @@ MonoBehaviour:
     lt: Vanduo
     en: Water
     category: 1
-    action: 1
+    action: 4
     stackLimit: 4
     grams: 500
   - id: medkit
@@ -60,7 +60,7 @@ MonoBehaviour:
     lt: Vaistinėlė
     en: First aid kit
     category: 1
-    action: 1
+    action: 5
     stackLimit: 2
     grams: 650
   - id: lantern

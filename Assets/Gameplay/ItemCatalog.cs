@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 public enum ItemCategory { Material, Supply, Tool, Clothing, Quest }
-public enum ItemAction { None, RestoreStamina, Equip, Light }
+public enum ItemAction { None, Eat, Equip, Light, Drink, Heal }
 
 [Serializable]
 public class ItemSpec

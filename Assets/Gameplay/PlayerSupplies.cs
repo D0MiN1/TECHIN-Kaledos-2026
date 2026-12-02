@@ -6,7 +6,13 @@ public sealed class PlayerSupplies : MonoBehaviour
     public string Tool { get; private set; }
     public string Clothing { get; private set; }
     private Light lantern;
-    private void Awake() => Bag = new ItemStore(Resources.Load<ItemCatalog>("WinterItems"), 16, 18000);
+    public WinterSession Winter { get; private set; }
+    private void Awake()
+    {
+        Bag = new ItemStore(Resources.Load<ItemCatalog>("WinterItems"), 16, 18000);
+        Winter = new WinterSession(this, Resources.Load<WinterBalance>("WinterBalance"));
+    }
+    private void OnDestroy() => Winter?.Dispose();
 
     public bool Use(string id, int index = -1)
     {
@@ -14,10 +20,11 @@ public sealed class PlayerSupplies : MonoBehaviour
         if (item == null || Bag.Count(id) == 0 || !Matches(index, id)) return false;
         switch (item.action)
         {
-            case ItemAction.RestoreStamina:
-                var stamina = GetComponent<ExplorerStamina>();
-                if (!stamina || stamina.Fraction >= 1 || !RemoveOne(id, index)) return false;
-                stamina.Restore(.35f);
+            case ItemAction.Eat:
+            case ItemAction.Drink:
+            case ItemAction.Heal:
+                if (!Winter.Vitals.CanUse(item.action) || !RemoveOne(id, index)) return false;
+                Winter.Vitals.Consume(item.action, Winter.Balance);
                 return true;
             case ItemAction.Equip:
                 if (item.category == ItemCategory.Clothing) Clothing = Clothing == id ? null : id;
