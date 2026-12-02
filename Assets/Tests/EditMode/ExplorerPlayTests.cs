@@ -19,6 +19,10 @@ public sealed class ExplorerPlayTests
         var start=player.transform.position;
         try
         {
+            var motor = player.GetComponent<CharacterController>();
+            float settleDeadline = Time.realtimeSinceStartup + 5;
+            while (!motor.isGrounded && Time.realtimeSinceStartup < settleDeadline) yield return null;
+            Assert.IsTrue(motor.isGrounded, "Wait for the scene and input devices to settle before walking.");
             InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.W,Key.LeftShift));
             float until = Time.time + .6f;
             float maxSwing = 0;
@@ -39,8 +43,8 @@ public sealed class ExplorerPlayTests
             while (Time.time < until) yield return null;
             Assert.Greater(player.Stamina,spent);
             InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.I));
-            yield return null;
-            yield return null;
+            float menuDeadline = Time.realtimeSinceStartup + 1;
+            while (!adventure.BlocksMovement && Time.realtimeSinceStartup < menuDeadline) yield return null;
             Assert.IsTrue(adventure.BlocksMovement);
         }
         finally { InputSystem.RemoveDevice(keyboard); }

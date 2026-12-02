@@ -3,3 +3,6 @@
 Integrated the existing market, bilingual UI, persistent vendor rewards and animated d20. Migrated the explorer to camera-relative isometric movement, added stamina and visibility-aware interaction, and introduced an orthographic camera, test scene and foundation tests.
 
 Added gamepad locomotion, jumping, clearance-aware crouching, a camera-independent movement basis, and a compact traversal course with physics regression tests.
+
+## 2026-12-02
+Added the winter supply camp, camera-independent world interactions, bilingual inventory actions, weight-limited stacks and two-way container transfers.

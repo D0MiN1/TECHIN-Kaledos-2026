@@ -6,3 +6,7 @@ Assets/Tests/EditMode tikrina kameros bazę, sąveikos atstumą, sienas ir proto
 ExplorerInput skaito klaviatūrą ir analoginę pultelio svirtį. ExplorerController naudoja ExplorerCamera.GroundDirection ir valdo CharacterController kapsulę. Keičiant projekciją galima priskirti kitą ExplorerCamera komponentą. Kamera valdo žymeklį, o perspektyvinis režimas gali naudoti Perspective Fov. IsometricCamera naudoja ortografinį dydį. ExplorerStamina valdo bėgimo sąnaudas, atsigavimą ir išsekimo slenkstį. MarketAdventure.BlocksInput sustabdo veikėjo ir kameros įvestį meniu metu.
 
 WallDissolve atvaizduoja 256 × 256 ortografinį pasaulio fragmentą ties veikėju. Gylio testas ir apskrita kaukė su 80 % skaidrumu rodo šį vaizdą tik ant veikėją užstojančių paviršių. Pagrindinės kameros kirpimo plokštuma išlieka stabili.
+
+WorldTarget registruoja aktyvius sąveikos objektus. ProximityTarget atrenka artimiausią pasiekiamą tašką ir tikrina matomumą nuo veikėjo. MarketVendor ir SupplyTarget dalijasi šia atranka. Kamera naudojama užuominai ekrane išdėstyti.
+
+WinterItems yra ItemCatalog ScriptableObject su stabiliais ID, LT/EN pavadinimais, kategorijomis, veiksmais, svoriu gramais ir krūvelės riba. ItemStore naudojamas ir krepšiui, ir skrynioms. Perkėlimas patikrina visą kiekį bei paskirties talpą prieš keisdamas šaltinį. Capture ir Restore perduoda JSON tinkamą ID ir kiekių kopiją. Būsimame išsaugojime krepšį reikės susieti su įrangos būsena, pasaulio paėmimais ir konkrečių konteinerių ID tame pačiame įraše. Turgaus dovanoms toliau naudojamas esamas užduočių progreso įrašas.

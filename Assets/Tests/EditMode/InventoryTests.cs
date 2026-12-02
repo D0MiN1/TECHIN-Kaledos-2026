@@ -1,0 +1,171 @@
+using System.Collections;
+using System.Collections.Generic;
+using NUnit.Framework;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.TestTools;
+
+public sealed class InventoryTests
+{
+    private ItemCatalog Catalog => Resources.Load<ItemCatalog>("WinterItems");
+
+    [Test]
+    public void CatalogUsesStableUniqueIdsAndValidStackLimits()
+    {
+        var ids = new HashSet<string>();
+        foreach (var item in Catalog.items)
+        {
+            Assert.IsTrue(ids.Add(item.id));
+            Assert.Greater(item.grams, 0);
+            Assert.Greater(item.stackLimit, 0);
+        }
+        CollectionAssert.IsSubsetOf(new[] { "wood","matches","food","water","medkit","lantern","battery","axe","coat","shard" }, ids);
+    }
+
+    [Test]
+    public void FillStacksAndRejectSlotAndWeightOverflowAtomically()
+    {
+        var bag = new ItemStore(Catalog, 2, 18000);
+        Assert.IsTrue(bag.Add("wood", 5));
+        Assert.IsTrue(bag.Add("wood", 3));
+        Assert.AreEqual(6, bag[0].count);
+        Assert.AreEqual(2, bag[1].count);
+        Assert.IsFalse(bag.Add("matches", 1));
+        Assert.IsFalse(bag.Add("wood", int.MaxValue));
+        Assert.IsFalse(bag.Add("unknown", 1));
+        Assert.AreEqual(12000, bag.Weight);
+        Assert.AreEqual(8, bag.Count("wood"));
+    }
+
+    [Test]
+    public void TransferAndRestoreConserveItemsOnFailureOrRetry()
+    {
+        var bag = new ItemStore(Catalog, 2, 3500);
+        var chest = new ItemStore(Catalog, 2, 1500);
+        bag.Add("wood", 2);
+        Assert.IsFalse(bag.Transfer(chest, "wood", 2));
+        Assert.IsFalse(bag.Transfer(bag, "wood", 1));
+        Assert.IsFalse(bag.Transfer(chest, "wood", -1));
+        Assert.IsTrue(bag.Transfer(chest, "wood", 1));
+        Assert.IsFalse(bag.Transfer(chest, "wood", 1));
+        Assert.AreEqual(1, bag.Count("wood"));
+        Assert.AreEqual(1, chest.Count("wood"));
+        var snapshot = JsonUtility.FromJson<ItemStore.Snapshot>(JsonUtility.ToJson(chest.Capture()));
+        Assert.IsTrue(chest.Restore(snapshot));
+        Assert.IsTrue(chest.Restore(snapshot));
+        snapshot.stacks[0].count = -2;
+        Assert.IsFalse(chest.Restore(snapshot));
+        Assert.AreEqual(1, chest.Count("wood"));
+    }
+
+    [UnityTest]
+    public IEnumerator CollectUseDropAndRecollectThroughWorldInteraction()
+    {
+        EditorSceneManager.OpenScene("Assets/Scenes/IsometricLab.unity");
+        yield return new EnterPlayMode();
+        var player = Object.FindAnyObjectByType<MarketAdventure>();
+        var supplies = player.Supplies;
+        var item = SupplyTarget.CreateDrop(player.transform.position + Vector3.up + Vector3.right, "food");
+        item.quantity = 2;
+        var keyboard = InputSystem.AddDevice<Keyboard>();
+        try
+        {
+            yield return null;
+            Physics.SyncTransforms();
+            Assert.AreSame(item, ProximityTarget.Nearest(player.transform, WorldTarget.Active, 4.3f));
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
+            yield return null;
+            yield return null;
+            Assert.AreEqual(2, supplies.Bag.Count("food"));
+            item.Interact(player);
+            Assert.AreEqual(2, supplies.Bag.Count("food"));
+            player.GetComponent<ExplorerStamina>().Advance(true, 4);
+            Assert.IsTrue(supplies.Use("food"));
+            Assert.IsTrue(supplies.Drop("food"));
+            Assert.IsFalse(supplies.Drop("food"));
+            var dropped = GameObject.Find("Dropped food").GetComponent<SupplyTarget>();
+            dropped.Interact(player);
+            Assert.AreEqual(1, supplies.Bag.Count("food"));
+        }
+        finally { InputSystem.RemoveDevice(keyboard); }
+        yield return new ExitPlayMode();
+    }
+
+    [UnityTest]
+    public IEnumerator MarketChestDoesNotRefillAndMechanismMovesGate()
+    {
+        EditorSceneManager.OpenScene("Assets/Scenes/SampleScene.unity");
+        yield return new EnterPlayMode();
+        var player = Object.FindAnyObjectByType<MarketAdventure>();
+        var chest = GameObject.Find("Provision chest").GetComponent<SupplyTarget>();
+        chest.Interact(player);
+        Assert.IsNotNull(chest.Storage, "Starting chest must be reachable.");
+        Assert.IsTrue(chest.Storage.Transfer(player.Supplies.Bag, "axe", 1));
+        chest.Interact(player);
+        Assert.AreEqual(0, chest.Storage.Count("axe"));
+        Assert.IsTrue(player.Supplies.Use("axe"));
+        var lever = GameObject.Find("Gate lever").GetComponent<SupplyTarget>();
+        var gate = lever.linkedDoor;
+        lever.Interact(player);
+        Assert.IsFalse(gate.Activated, "Out-of-range lever must do nothing.");
+        var motor = player.GetComponent<CharacterController>();
+        motor.enabled = false;
+        player.transform.position = lever.transform.position + Vector3.back - Vector3.up * .7f;
+        Physics.SyncTransforms();
+        lever.Interact(player);
+        Assert.IsTrue(gate.Activated);
+        lever.Interact(player);
+        Assert.IsFalse(gate.Activated);
+        yield return new ExitPlayMode();
+    }
+
+    [UnityTest]
+    public IEnumerator GatherFuelLightFireReadLetterAndCollectOneShard()
+    {
+        EditorSceneManager.OpenScene("Assets/Scenes/SampleScene.unity");
+        yield return new EnterPlayMode();
+        var player = Object.FindAnyObjectByType<MarketAdventure>();
+        var motor = player.GetComponent<CharacterController>();
+        var bag = player.Supplies.Bag;
+        motor.enabled = false;
+        SupplyTarget Approach(string name)
+        {
+            var target = GameObject.Find(name).GetComponent<SupplyTarget>();
+            player.transform.position = new Vector3(target.Point.x, .1f, target.Point.z - .8f);
+            Physics.SyncTransforms();
+            Assert.IsTrue(ProximityTarget.Reachable(player.transform, target, target.Range), name);
+            return target;
+        }
+
+        var fire = Approach("Campfire");
+        fire.Interact(player);
+        Assert.IsFalse(fire.Activated);
+        var logs = Approach("Firewood pile");
+        int stock = logs.quantity;
+        logs.Interact(player);
+        Assert.AreEqual(stock - 1, logs.quantity);
+        Approach("Matchbox").Interact(player);
+        Approach("Campfire").Interact(player);
+        Assert.IsTrue(fire.Activated);
+        Assert.AreEqual(0, bag.Count("wood"));
+        Assert.AreEqual(4, bag.Count("matches"));
+        fire.Interact(player);
+        Assert.IsFalse(fire.Activated);
+        var gate = Approach("Camp gate hinge");
+        gate.Interact(player);
+        Assert.IsTrue(gate.Activated);
+        gate.Interact(player);
+        Assert.IsFalse(gate.Activated);
+        var shard = Approach("Star fragment");
+        shard.Interact(player);
+        shard.Interact(player);
+        Assert.AreEqual(1, bag.Count("shard"));
+        Assert.IsFalse(player.Supplies.Drop("shard"));
+        Approach("Sealed letter").Interact(player);
+        Assert.IsTrue(player.BlocksMovement);
+        yield return new ExitPlayMode();
+    }
+
+}

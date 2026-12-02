@@ -11,3 +11,8 @@ Naudojamas URP 17.6.0, Windows x64 ir Unity Input System. Projekto taisyklės AG
 Atverkite `Assets/Scenes/IsometricLab.unity`, spauskite **Play** ir pasirinkite **Game** langą. WASD arba kairioji pultelio svirtis juda pagal ekraną. Laikykite kairįjį Shift arba nuspaustą kairiąją svirtį bėgimui. Tarpas arba apatinis pultelio mygtukas šokdina. Kairysis Ctrl arba dešinysis pultelio mygtukas pritupia, kol laikomas. Esc atidaro meniu ir sustabdo valdymą.
 
 Užlipkite šešiais laipteliais ir nuo aikštelės peršokite tarpą. Žemame praėjime atleiskite pritūpimą po sąrama. Veikėjas atsistos išėjęs į atvirą vietą. Pelės ratukas keičia izometrinės kameros mastelį. Kameros Inspector nustatymai **Mouse Sensitivity** ir **Smooth Camera** keičia priartinimo jautrumą ir sekimo bei mastelio glodinimą.
+## Atsargos ir sąveika
+
+Pagrindinėje aikštėje prie veikėjo pradžios yra atsargų skrynia, degtukai, malkų krūva, laužavietė, vartai su svirtimi, laiškas ir viena žvaigždės šukė. Priartėkite ir spauskite E pagal užuominą. Klavišu I atversite krepšį, Esc grąžins į aikštę. Skrynioje galima perkelti po vieną daiktą abiem kryptimis.
+
+Krepšyje yra 16 vietų ir telpa 18 kg. Kirvis leidžia surinkti po dvi malkas. Laužui užkurti reikia vienų malkų ir degtuko. Žibintui įjungti reikia baterijos. Šiame prototipe maistas, vanduo ir vaistinėlė atkuria dalį ištvermės. Šukės lieka krepšyje ir skaičiuojamos iki 12. Naujos atsargos ir stovyklos būsena galioja vienam žaidimo seansui.
