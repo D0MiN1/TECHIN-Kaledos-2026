@@ -84,7 +84,7 @@ public sealed class TraversalTests
             Place(motor, -4, -2.6f);
             timeout = Time.time + 1.5f;
             while (player.transform.position.z < 2 && Time.time < timeout) yield return null;
-            Assert.Greater(player.transform.position.y, .8f, "Climb ramp");
+            Assert.Greater(player.transform.position.y, .8f, $"Climb ramp: pos={player.transform.position}, speed={player.Speed}, crouch={player.IsCrouched}, W={kb.wKey.isPressed}, dt={Time.deltaTime}, blocks={player.GetComponent<MarketAdventure>().BlocksInput}");
             InputSystem.QueueStateEvent(kb, new KeyboardState(Key.I, Key.W));
             yield return null;
             yield return null;

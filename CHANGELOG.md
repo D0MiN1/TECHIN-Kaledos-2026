@@ -6,3 +6,6 @@ Added gamepad locomotion, jumping, clearance-aware crouching, a camera-independe
 
 ## 2026-12-02
 Added the winter supply camp, camera-independent world interactions, bilingual inventory actions, weight-limited stacks and two-way container transfers.
+
+## 2026-12-03
+Integrated winter exposure, needs, weather, difficulty, campfire fuel, cabin rest and the midnight clock with the existing controller and inventory.
