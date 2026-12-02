@@ -23,6 +23,7 @@ public sealed class ExplorerController : MonoBehaviour
 
     private Vector3 spawn, travel;
     private float fall;
+    private bool inDeepSnow;
     private ExplorerStamina endurance;
     private void Awake()
     {
@@ -57,17 +58,21 @@ public sealed class ExplorerController : MonoBehaviour
         travel = Vector3.MoveTowards(travel, direction * speed, acceleration * Time.deltaTime);
         if(travel.sqrMagnitude>.015f)
             transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(travel),turnSpeed*Time.deltaTime);
-        Vector3 groundTravel=travel;
+        bool covered = StickySnowdrift.Covers(transform.position);
+        if (covered && !inDeepSnow) adventure.Notify(adventure.T("Klampi pusnis · judėjimas ½", "Deep drift · half speed"));
+        inDeepSnow = covered;
+        float terrainFactor = covered ? StickySnowdrift.MovementFactor : 1f;
+        Vector3 groundTravel = travel * terrainFactor;
         if(motor.isGrounded && Physics.Raycast(transform.position+Vector3.up*.25f,Vector3.down,out var hit,.7f,~0,QueryTriggerInteraction.Ignore)
             && Vector3.Angle(hit.normal,Vector3.up)<=motor.slopeLimit)
-            groundTravel=Vector3.ProjectOnPlane(travel,hit.normal).normalized*travel.magnitude;
+            groundTravel=Vector3.ProjectOnPlane(groundTravel,hit.normal).normalized*groundTravel.magnitude;
         fall=motor.isGrounded?-2:fall+Physics.gravity.y*Time.deltaTime;
         if (motor.isGrounded && input.Jump && !IsCrouched)
             fall = Mathf.Sqrt(-2f * Physics.gravity.y * jumpHeight);
         var collisions = motor.Move((groundTravel + Vector3.up * fall) * Time.deltaTime);
         if ((collisions & CollisionFlags.Above) != 0 && fall > 0) fall = 0;
         Speed=new Vector2(motor.velocity.x,motor.velocity.z).magnitude;
-        bool running = sprint && Speed > moveSpeed * input.Move.magnitude * .85f;
+        bool running = sprint && Speed > moveSpeed * terrainFactor * input.Move.magnitude * .85f;
         var winter = adventure.Supplies.Winter;
         endurance.Advance(running, Time.deltaTime, winter.RecoveryFactor);
         winter.Tick(Time.deltaTime, running);
