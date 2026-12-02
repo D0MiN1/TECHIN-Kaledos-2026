@@ -8,6 +8,12 @@ public sealed class ExplorerStamina : MonoBehaviour
     public float Fraction { get; private set; } = 1;
     public bool CanSprint { get; private set; } = true;
 
+    public void Restore(float fraction)
+    {
+        Fraction = Mathf.Clamp01(Fraction + Mathf.Max(0, fraction));
+        if (Fraction >= resumeThreshold) CanSprint = true;
+    }
+
     public void Advance(bool running, float seconds)
     {
         Fraction = Mathf.Clamp01(Fraction + (running ? -sprintDrain : recovery) * seconds);

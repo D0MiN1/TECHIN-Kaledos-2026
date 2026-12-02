@@ -1,10 +1,14 @@
 using UnityEngine;
 
-public sealed class MarketVendor : MonoBehaviour
+public sealed class MarketVendor : WorldTarget
 {
     private Renderer coat;
     private MaterialPropertyBlock highlight;
-    public void SetHighlighted(bool selected)
+    public override Vector3 Point => transform.position + Vector3.up * 1.65f;
+    public override float Range => 4.3f;
+    public override string Prompt(MarketAdventure player) => player.T("Kalbėtis", "Talk") + " · " + Names[stallId];
+    public override void Interact(MarketAdventure player) => player.Talk(this);
+    public override void SetHighlighted(bool selected)
     {
         if (!coat)
         {

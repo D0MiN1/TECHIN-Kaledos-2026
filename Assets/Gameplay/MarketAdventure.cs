@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 [DefaultExecutionOrder(-50)]
 public sealed class MarketAdventure : MonoBehaviour
 {
-    private enum Page { World, Menu, Bag, Skills, Talk }
+    private enum Page { World, Menu, Bag, Skills, Talk, Chest, Letter }
     private const string SaveKey = "TECHIN.WinterMarket.v1";
     private static readonly string[] EnglishSkills = { "Perception", "Dexterity", "Persuasion" };
     private static readonly string[] EnglishShops = { "Bakery", "Woodwork", "Wool Shop", "Tea House", "Candle Studio", "Toy Stall", "Tree Ornaments", "Christmas Post" };
@@ -45,7 +45,16 @@ public sealed class MarketAdventure : MonoBehaviour
 
     private Progress progress;
     private MarketVendor[] vendors;
-    private MarketVendor nearby, speaker;
+    private MarketVendor speaker;
+    private WorldTarget nearby;
+    private SupplyTarget chest;
+    private string letter, notice;
+    private float noticeUntil;
+    public PlayerSupplies Supplies { get; private set; }
+    public void Notify(string message) { notice = message; noticeUntil = Time.unscaledTime + 3; }
+    public void Talk(MarketVendor vendor) { speaker = vendor; result = ""; Switch(Page.Talk); }
+    public void OpenChest(SupplyTarget source) { chest = source; Switch(Page.Chest); }
+    public void ReadLetter(string text) { letter = text; Switch(Page.Letter); }
     private Page page;
     private readonly MarketDie rollDie = new MarketDie();
     private void OnDestroy() => rollDie.Dispose();
@@ -57,6 +66,7 @@ public sealed class MarketAdventure : MonoBehaviour
 
     private void Awake()
     {
+        Supplies = GetComponent<PlayerSupplies>() ?? gameObject.AddComponent<PlayerSupplies>();
         vendors = FindObjectsByType<MarketVendor>(FindObjectsInactive.Exclude);
         English = PlayerPrefs.GetInt(LanguageKey, 0) == 1;
         RefreshSigns();
@@ -74,19 +84,14 @@ public sealed class MarketAdventure : MonoBehaviour
         if (kb.kKey.wasPressedThisFrame) { Switch(page == Page.Skills ? Page.World : Page.Skills); return; }
         if (page != Page.World) return;
 
-        var candidate = ProximityTarget.Nearest(transform, vendors, 4.3f);
+        var candidate = ProximityTarget.Nearest(transform, WorldTarget.Active, 4.3f);
         if (candidate != nearby)
         {
             if (nearby) nearby.SetHighlighted(false);
             nearby = candidate;
             if (nearby) nearby.SetHighlighted(true);
         }
-        if (nearby != null && kb.eKey.wasPressedThisFrame)
-        {
-            speaker = nearby;
-            result = "";
-            Switch(Page.Talk);
-        }
+        if (nearby != null && kb.eKey.wasPressedThisFrame) nearby.Interact(this);
     }
 
     private void Switch(Page next)
@@ -126,8 +131,8 @@ public sealed class MarketAdventure : MonoBehaviour
         if (page == Page.World)
         {
             if (nearby != null)
-                DrawTargetBadge(nearby,
-                    T("E   Kalbėtis", "E   Talk") + "   ·   " + MarketVendor.Names[nearby.stallId]);
+                DrawTargetBadge(nearby, "E   " + nearby.Prompt(this));
+            if (Time.unscaledTime < noticeUntil) WinterUI.Badge(new Rect(16, 16, 320, 28), notice);
             return;
         }
 
@@ -142,6 +147,7 @@ public sealed class MarketAdventure : MonoBehaviour
         GUILayout.Label(page == Page.Talk ? Shop(speaker.stallId) : "TECHIN  /  2026", WinterUI.Kicker);
         string title = page == Page.Menu ? T("Kalėdų miestelis","Christmas Village") :
             page == Page.Bag ? T("Inventorius","Inventory") :
+            page == Page.Chest ? T("Skrynia", "Chest") : page == Page.Letter ? T("Laiškas", "Letter") :
             page == Page.Skills ? T("Gebėjimai","Skills") : MarketVendor.Names[speaker.stallId];
         GUILayout.Label(title, WinterUI.Title);
         scroll = GUILayout.BeginScrollView(scroll);
@@ -157,12 +163,21 @@ public sealed class MarketAdventure : MonoBehaviour
             if (GUILayout.Button("English", English ? WinterUI.Selected : WinterUI.Button)) SetLanguage(true);
             GUILayout.EndHorizontal();
         }
-        else if (page == Page.Bag)
+        else if (page == Page.Bag || page == Page.Chest)
         {
-            if (progress.completed == 0) Body(T("Krepšys tuščias. Pirmą dovaną gali užsidirbti turguje.","Your bag is empty. Help a market vendor to earn your first gift."));
-            for (int i=0;i<MarketVendor.Items.Length;i++)
-                if (Completed(i)) Body("1 ×   " + Item(i) + "     ·     " + MarketVendor.Names[i]);
+            bool trading = page == Page.Chest && chest && ProximityTarget.Reachable(transform, chest, chest.Range);
+            Body(T("Žvaigždės šukės", "Star shards") + $"   {Supplies.Bag.Count("shard")}/12");
+            DrawStore(Supplies.Bag, trading ? chest.Storage : null, true);
+            if (trading) DrawStore(chest.Storage, Supplies.Bag, false);
+            if (!trading && progress.completed != 0)
+            {
+                Body(T("Turgaus dovanos", "Market gifts"));
+                for (int i = 0; i < MarketVendor.Items.Length; i++)
+                    if (Completed(i)) Body("1 × " + Item(i));
+            }
+            if (Time.unscaledTime < noticeUntil) Body(notice);
         }
+        else if (page == Page.Letter) Body(letter);
         else if (page == Page.Skills)
         {
             Body(T("Laisvi taškai: ","Available points: ") + progress.points);
@@ -200,9 +215,35 @@ public sealed class MarketAdventure : MonoBehaviour
         GUILayout.EndArea();
     }
 
-    private static void DrawTargetBadge(MarketVendor vendor, string text)
+    private void DrawStore(ItemStore store, ItemStore destination, bool carried)
     {
-        Vector3 p = Camera.main.WorldToScreenPoint(vendor.transform.position + Vector3.up * 2.25f);
+        Body((carried ? T("Krepšys", "Bag") : T("Skrynia", "Chest")) +
+            $"   {store.Weight / 1000f:0.##}/{store.Capacity / 1000f:0.#} kg   ·   {store.StackCount}/{store.Slots}");
+        if (store.StackCount == 0) Body(T("Tuščia", "Empty"));
+        for (int i = 0; i < store.StackCount; i++)
+        {
+            var stack = store[i];
+            var item = store.Catalog.Find(stack.id);
+            bool equipped = Supplies.Tool == item.id || Supplies.Clothing == item.id;
+            Body($"{(English ? item.en : item.lt)} × {stack.count}   ·   {item.grams * stack.count / 1000f:0.###} kg" +
+                (equipped ? T("   [naudojama]", "   [equipped]") : ""));
+            GUILayout.BeginHorizontal();
+            if (destination != null && item.category != ItemCategory.Quest &&
+                Action(carried ? T("Įdėti 1", "Store 1") : T("Paimti 1", "Take 1")))
+            {
+                if (!store.Transfer(destination, item.id, 1)) Notify(T("Netelpa.", "No room."));
+                Supplies.ReconcileEquipment();
+            }
+            if (carried && item.action != ItemAction.None && Action(T("Naudoti", "Use")) && !Supplies.Use(item.id))
+                Notify(T("Dabar nepavyko panaudoti.", "Cannot use this now."));
+            if (carried && item.category != ItemCategory.Quest && Action(T("Išmesti 1", "Drop 1"))) Supplies.Drop(item.id);
+            GUILayout.EndHorizontal();
+        }
+    }
+
+    private static void DrawTargetBadge(WorldTarget vendor, string text)
+    {
+        Vector3 p = Camera.main.WorldToScreenPoint(vendor.Point + Vector3.up * .5f);
         if (p.z <= 0) return;
         var badge = new Rect(Mathf.Clamp(p.x-112,0,Mathf.Max(0,Screen.width-224)), Screen.height-p.y-30,224,28);
         WinterUI.Badge(badge,text);
