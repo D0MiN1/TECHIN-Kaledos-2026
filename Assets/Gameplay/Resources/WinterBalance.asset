@@ -1,0 +1,110 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19b263a49770b6d428bc378ed24b5bb8, type: 3}
+  m_Name: WinterBalance
+  m_EditorClassIdentifier: Techin.Gameplay::WinterBalance
+  initialMode: 0
+  initialWeather: 1
+  story:
+    cold: 0.65
+    needs: 0.7
+    clock: 0.65
+    woodCost: 1
+  survival:
+    cold: 1
+    needs: 1
+    clock: 1
+    woodCost: 2
+  hardcore:
+    cold: 1.6
+    needs: 1.4
+    clock: 1.5
+    woodCost: 3
+  clear:
+    celsius: -5
+    wind: 1
+    moisture: 0
+    flakes: 0
+    sight: 110
+    seconds: 90
+  snow:
+    celsius: -9
+    wind: 3
+    moisture: 0.004
+    flakes: 36
+    sight: 65
+    seconds: 75
+  blizzard:
+    celsius: -17
+    wind: 9
+    moisture: 0.012
+    flakes: 150
+    sight: 22
+    seconds: 45
+  wind:
+    celsius: -8
+    wind: 12
+    moisture: 0
+    flakes: 0
+    sight: 70
+    seconds: 55
+  fog:
+    celsius: -4
+    wind: 1
+    moisture: 0.002
+    flakes: 0
+    sight: 26
+    seconds: 60
+  health: 1
+  warmth: 0.52
+  hunger: 0.18
+  thirst: 0.22
+  fatigue: 0.12
+  comfort: 4
+  indoorDegrees: 6
+  coatBonus: 11
+  windChill: 1
+  wetPenalty: 9
+  hearthBonus: 38
+  heatRadius: 4
+  drying: 0.001
+  heatDrying: 0.035
+  cooling: 0.00022
+  warming: 0.0011
+  criticalWarmth: 0.17
+  coldDamage: 0.006
+  deprivationDamage: 0.002
+  hungerRate: 0.0008
+  thirstRate: 0.0012
+  fatigueRate: 0.0007
+  exertionFactor: 2
+  recoveryFloor: 0.35
+  warmHealing: 0.0015
+  healingWarmth: 0.6
+  sprintDrain: 0.13
+  staminaRecovery: 0.085
+  resumeSprint: 0.22
+  maxFuelLogs: 3
+  ignitionWood: 1
+  ignitionMatches: 1
+  handGather: 1
+  axeGather: 2
+  meal: 0.42
+  drink: 0.52
+  medicine: 0.45
+  restRecovery: 0.45
+  fuelSeconds: 85
+  restSeconds: 45
+  gameMinutesPerSecond: 0.28
+  minutesToMidnight: 240
+  tickSeconds: 0.5
+  interactionSightFactor: 0.15
