@@ -60,7 +60,10 @@ public sealed class MarketAdventure : MonoBehaviour
     private void OnDestroy() => rollDie.Dispose();
     private string result;
     private Vector2 scroll;
-    public bool BlocksMovement => page != Page.World;
+    private readonly WinterHud winterHud = new();
+    private ExplorerStamina stamina;
+    private void Start() => stamina = GetComponent<ExplorerStamina>();
+    public bool BlocksMovement => page != Page.World || Supplies.Winter.Vitals.Ended;
     private int resumeFrame = -1;
     public bool BlocksInput => BlocksMovement || resumeFrame == Time.frameCount;
 
@@ -77,6 +80,7 @@ public sealed class MarketAdventure : MonoBehaviour
 
     private void Update()
     {
+        if (Supplies.Winter.Vitals.Ended) return;
         var kb = Keyboard.current;
         if (kb == null) return;
         if (kb.escapeKey.wasPressedThisFrame) { Switch(page == Page.World ? Page.Menu : Page.World); return; }
@@ -84,14 +88,21 @@ public sealed class MarketAdventure : MonoBehaviour
         if (kb.kKey.wasPressedThisFrame) { Switch(page == Page.Skills ? Page.World : Page.Skills); return; }
         if (page != Page.World) return;
 
-        var candidate = ProximityTarget.Nearest(transform, WorldTarget.Active, 4.3f);
+        var candidate = ProximityTarget.Nearest(transform, WorldTarget.Active, Supplies.Winter.InteractionRange);
         if (candidate != nearby)
         {
             if (nearby) nearby.SetHighlighted(false);
             nearby = candidate;
             if (nearby) nearby.SetHighlighted(true);
         }
-        if (nearby != null && kb.eKey.wasPressedThisFrame) nearby.Interact(this);
+        if (nearby != null && kb.eKey.wasPressedThisFrame)
+        {
+            if (kb.leftShiftKey.isPressed && nearby is SupplyTarget fire && fire.kind == SupplyKind.Fire && fire.Activated)
+            {
+                if (!fire.Refuel(Supplies)) Notify(T("Reikia malkų arba laužavietė jau pilna.", "Needs wood or the fire is full."));
+            }
+            else nearby.Interact(this);
+        }
     }
 
     private readonly InventoryGridView grid = new InventoryGridView();
@@ -130,8 +141,32 @@ public sealed class MarketAdventure : MonoBehaviour
     private void OnGUI()
     {
         WinterUI.Prepare();
+        var winter = Supplies.Winter;
+        if (winter.Vitals.Ended)
+        {
+            var cardEnd = new Rect((Screen.width-300)/2f,(Screen.height-110)/2f,300,110);
+            WinterUI.Fill(cardEnd, WinterUI.Pine);
+            GUILayout.BeginArea(cardEnd);
+            Body(winter.Vitals.Health <= 0 ? T("Kelionė baigėsi nuo išsekimo.", "You collapsed from exposure or exhaustion.") :
+                Supplies.Bag.Count("shard") >= 12 ? T("Žvaigždė atkurta!", "The star is restored!") :
+                T("Išmušė Kūčių vidurnaktis.", "Christmas Eve midnight has arrived."));
+            if (Action(T("Pradėti iš naujo", "Start again")))
+            {
+                var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+#if UNITY_EDITOR
+                if (scene.buildIndex < 0)
+                    UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(scene.path,
+                        new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+                else
+#endif
+                    UnityEngine.SceneManagement.SceneManager.LoadScene(scene.buildIndex);
+            }
+            GUILayout.EndArea();
+            return;
+        }
         if (page == Page.World)
         {
+            winterHud.Draw(winter, stamina ? stamina.Fraction : 1, English);
             if (nearby != null)
                 DrawTargetBadge(nearby, "E   " + nearby.Prompt(this));
             if (Time.unscaledTime < noticeUntil) WinterUI.Badge(new Rect(16, 16, 320, 28), notice);
@@ -163,6 +198,15 @@ public sealed class MarketAdventure : MonoBehaviour
         if (page == Page.Menu)
         {
             Body(T("Iki Kūčių vidurnakčio surink 12 Grinčo sudaužytos kelrodės žvaigždės šukių.", "Recover the 12 shards of the guiding star the Grinch shattered before Christmas Eve midnight."));
+            GUILayout.Label(T("Sudėtingumas", "Difficulty"), WinterUI.Kicker);
+            GUILayout.BeginHorizontal();
+            for (int i = 0; i < 3; i++)
+            {
+                var mode = (WinterMode)i;
+                string label = i == 0 ? "Story" : i == 1 ? "Survival" : "Hardcore";
+                if (GUILayout.Button(label, winter.Mode == mode ? WinterUI.Selected : WinterUI.Button)) winter.Mode = mode;
+            }
+            GUILayout.EndHorizontal();
             if (Action(T("Inventorius     [I]","Inventory     [I]"))) Switch(Page.Bag);
             if (Action(T("Gebėjimai     [K]","Skills     [K]"))) Switch(Page.Skills);
             GUILayout.Space(8);
