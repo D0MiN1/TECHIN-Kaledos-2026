@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03ba2c4fdd7c5c946869e72f1efe5f14, type: 3}
+  m_Name: WinterItems
+  m_EditorClassIdentifier:
+  items:
+  - id: wood
+    lt: Malkos
+    en: Firewood
+    category: 0
+    action: 0
+    stackLimit: 6
+    grams: 1500
+  - id: matches
+    lt: Degtukai
+    en: Matches
+    category: 1
+    action: 0
+    stackLimit: 20
+    grams: 5
+  - id: food
+    lt: Maistas
+    en: Food
+    category: 1
+    action: 1
+    stackLimit: 6
+    grams: 350
+  - id: water
+    lt: Vanduo
+    en: Water
+    category: 1
+    action: 1
+    stackLimit: 4
+    grams: 500
+  - id: medkit
+    lt: Vaistinėlė
+    en: First aid kit
+    category: 1
+    action: 1
+    stackLimit: 2
+    grams: 650
+  - id: lantern
+    lt: Žibintas
+    en: Lantern
+    category: 2
+    action: 3
+    stackLimit: 1
+    grams: 800
+  - id: battery
+    lt: Baterijos
+    en: Batteries
+    category: 1
+    action: 0
+    stackLimit: 8
+    grams: 90
+  - id: axe
+    lt: Kirvis
+    en: Axe
+    category: 2
+    action: 2
+    stackLimit: 1
+    grams: 1800
+  - id: coat
+    lt: Šilta apranga
+    en: Warm clothing
+    category: 3
+    action: 2
+    stackLimit: 1
+    grams: 1400
+  - id: shard
+    lt: Žvaigždės šukė
+    en: Star shard
+    category: 4
+    action: 0
+    stackLimit: 12
+    grams: 120
