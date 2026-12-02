@@ -94,8 +94,10 @@ public sealed class MarketAdventure : MonoBehaviour
         if (nearby != null && kb.eKey.wasPressedThisFrame) nearby.Interact(this);
     }
 
+    private readonly InventoryGridView grid = new InventoryGridView();
     private void Switch(Page next)
     {
+        grid.Clear();
         page = next;
         scroll = Vector2.zero;
         if (next == Page.World) resumeFrame = Time.frameCount;
@@ -138,6 +140,13 @@ public sealed class MarketAdventure : MonoBehaviour
 
         Rect screen = new Rect(0, 0, Screen.width, Screen.height);
         WinterUI.Fill(screen, new Color(.02f,.04f,.05f,.52f));
+        if (page == Page.Bag || page == Page.Chest)
+        {
+            var storage = page == Page.Chest && chest && ProximityTarget.Reachable(transform, chest, chest.Range)
+                ? chest.Storage : null;
+            if (grid.Draw(this, storage, Time.unscaledTime < noticeUntil ? notice : "", DrawGifts)) Switch(Page.World);
+            return;
+        }
         var card = new Rect(0,0,Mathf.Min(504,screen.width - 12),Mathf.Min(395,screen.height - 12));
         card.center = screen.center;
         WinterUI.Fill(card, WinterUI.Pine);
@@ -162,20 +171,6 @@ public sealed class MarketAdventure : MonoBehaviour
             if (GUILayout.Button("Lietuvių", English ? WinterUI.Button : WinterUI.Selected)) SetLanguage(false);
             if (GUILayout.Button("English", English ? WinterUI.Selected : WinterUI.Button)) SetLanguage(true);
             GUILayout.EndHorizontal();
-        }
-        else if (page == Page.Bag || page == Page.Chest)
-        {
-            bool trading = page == Page.Chest && chest && ProximityTarget.Reachable(transform, chest, chest.Range);
-            Body(T("Žvaigždės šukės", "Star shards") + $"   {Supplies.Bag.Count("shard")}/12");
-            DrawStore(Supplies.Bag, trading ? chest.Storage : null, true);
-            if (trading) DrawStore(chest.Storage, Supplies.Bag, false);
-            if (!trading && progress.completed != 0)
-            {
-                Body(T("Turgaus dovanos", "Market gifts"));
-                for (int i = 0; i < MarketVendor.Items.Length; i++)
-                    if (Completed(i)) Body("1 × " + Item(i));
-            }
-            if (Time.unscaledTime < noticeUntil) Body(notice);
         }
         else if (page == Page.Letter) Body(letter);
         else if (page == Page.Skills)
@@ -215,32 +210,18 @@ public sealed class MarketAdventure : MonoBehaviour
         GUILayout.EndArea();
     }
 
-    private void DrawStore(ItemStore store, ItemStore destination, bool carried)
+    private void DrawGifts(Rect area)
     {
-        Body((carried ? T("Krepšys", "Bag") : T("Skrynia", "Chest")) +
-            $"   {store.Weight / 1000f:0.##}/{store.Capacity / 1000f:0.#} kg   ·   {store.StackCount}/{store.Slots}");
-        if (store.StackCount == 0) Body(T("Tuščia", "Empty"));
-        for (int i = 0; i < store.StackCount; i++)
-        {
-            var stack = store[i];
-            var item = store.Catalog.Find(stack.id);
-            bool equipped = Supplies.Tool == item.id || Supplies.Clothing == item.id;
-            Body($"{(English ? item.en : item.lt)} × {stack.count}   ·   {item.grams * stack.count / 1000f:0.###} kg" +
-                (equipped ? T("   [naudojama]", "   [equipped]") : ""));
-            GUILayout.BeginHorizontal();
-            if (destination != null && item.category != ItemCategory.Quest &&
-                Action(carried ? T("Įdėti 1", "Store 1") : T("Paimti 1", "Take 1")))
+        if (progress.completed == 0) return;
+        GUI.Label(area, T("Turgaus dovanos", "Market gifts"), WinterUI.Kicker);
+        area.y += 25;
+        for (int i = 0; i < MarketVendor.Items.Length; i++)
+            if (Completed(i))
             {
-                if (!store.Transfer(destination, item.id, 1)) Notify(T("Netelpa.", "No room."));
-                Supplies.ReconcileEquipment();
+                GUI.Label(area, Item(i), WinterUI.Body);
+                area.y += 21;
             }
-            if (carried && item.action != ItemAction.None && Action(T("Naudoti", "Use")) && !Supplies.Use(item.id))
-                Notify(T("Dabar nepavyko panaudoti.", "Cannot use this now."));
-            if (carried && item.category != ItemCategory.Quest && Action(T("Išmesti 1", "Drop 1"))) Supplies.Drop(item.id);
-            GUILayout.EndHorizontal();
-        }
     }
-
     private static void DrawTargetBadge(WorldTarget vendor, string text)
     {
         Vector3 p = Camera.main.WorldToScreenPoint(vendor.Point + Vector3.up * .5f);

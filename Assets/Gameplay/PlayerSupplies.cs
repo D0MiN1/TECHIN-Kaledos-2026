@@ -8,15 +8,15 @@ public sealed class PlayerSupplies : MonoBehaviour
     private Light lantern;
     private void Awake() => Bag = new ItemStore(Resources.Load<ItemCatalog>("WinterItems"), 16, 18000);
 
-    public bool Use(string id)
+    public bool Use(string id, int index = -1)
     {
         var item = Bag.Catalog.Find(id);
-        if (item == null || Bag.Count(id) == 0) return false;
+        if (item == null || Bag.Count(id) == 0 || !Matches(index, id)) return false;
         switch (item.action)
         {
             case ItemAction.RestoreStamina:
                 var stamina = GetComponent<ExplorerStamina>();
-                if (!stamina || stamina.Fraction >= 1 || !Bag.Remove(id, 1)) return false;
+                if (!stamina || stamina.Fraction >= 1 || !RemoveOne(id, index)) return false;
                 stamina.Restore(.35f);
                 return true;
             case ItemAction.Equip:
@@ -49,11 +49,14 @@ public sealed class PlayerSupplies : MonoBehaviour
         if (lantern && Bag.Count("lantern") == 0) lantern.enabled = false;
     }
 
-    public bool Drop(string id)
+    private bool Matches(int index, string id) => index == -1 || (index >= 0 && index < Bag.StackCount && Bag[index].id == id);
+    private bool RemoveOne(string id, int index) => index < 0 ? Bag.Remove(id, 1) : Bag.RemoveAt(index, 1);
+
+    public bool Drop(string id, int index = -1)
     {
-        if (Bag.Count(id) == 0 || Bag.Catalog.Find(id).category == ItemCategory.Quest) return false;
+        if (!Matches(index, id) || Bag.Count(id) == 0 || Bag.Catalog.Find(id).category == ItemCategory.Quest) return false;
         var pickup = SupplyTarget.CreateDrop(transform.position + Vector3.up * .25f, id);
-        if (!Bag.Remove(id, 1)) { Destroy(pickup.gameObject); return false; }
+        if (!RemoveOne(id, index)) { Destroy(pickup.gameObject); return false; }
         ReconcileEquipment();
         return true;
     }
