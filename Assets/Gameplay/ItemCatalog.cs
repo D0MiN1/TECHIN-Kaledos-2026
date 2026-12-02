@@ -8,6 +8,8 @@ public enum ItemAction { None, RestoreStamina, Equip, Light }
 public class ItemSpec
 {
     public string id, lt, en;
+    [Min(1)] public int width = 1, height = 1;
+    public Texture2D icon;
     public ItemCategory category;
     public ItemAction action;
     [Min(1)] public int stackLimit = 1, grams = 100;
@@ -16,5 +18,9 @@ public class ItemSpec
 public sealed class ItemCatalog : ScriptableObject
 {
     public ItemSpec[] items;
-    public ItemSpec Find(string id) => Array.Find(items, item => item.id == id);
+    public ItemSpec Find(string id)
+    {
+        foreach (var item in items) if (item.id == id) return item;
+        return null;
+    }
 }

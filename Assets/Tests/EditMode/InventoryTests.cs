@@ -18,6 +18,7 @@ public sealed class InventoryTests
         foreach (var item in Catalog.items)
         {
             Assert.IsTrue(ids.Add(item.id));
+            Assert.IsNotNull(item.icon, item.id);
             Assert.Greater(item.grams, 0);
             Assert.Greater(item.stackLimit, 0);
         }
@@ -27,7 +28,7 @@ public sealed class InventoryTests
     [Test]
     public void FillStacksAndRejectSlotAndWeightOverflowAtomically()
     {
-        var bag = new ItemStore(Catalog, 2, 18000);
+        var bag = new ItemStore(Catalog, 4, 18000);
         Assert.IsTrue(bag.Add("wood", 5));
         Assert.IsTrue(bag.Add("wood", 3));
         Assert.AreEqual(6, bag[0].count);
@@ -42,7 +43,7 @@ public sealed class InventoryTests
     [Test]
     public void TransferAndRestoreConserveItemsOnFailureOrRetry()
     {
-        var bag = new ItemStore(Catalog, 2, 3500);
+        var bag = new ItemStore(Catalog, 4, 3500);
         var chest = new ItemStore(Catalog, 2, 1500);
         bag.Add("wood", 2);
         Assert.IsFalse(bag.Transfer(chest, "wood", 2));
@@ -60,6 +61,39 @@ public sealed class InventoryTests
         Assert.AreEqual(1, chest.Count("wood"));
     }
 
+    [Test]
+    public void RotatePreviewMoveAndRestoreExactPlacement()
+    {
+        var bag = new ItemStore(Catalog, 16, 18000);
+        var chest = new ItemStore(Catalog, 32, 80000);
+        Assert.IsTrue(bag.Add("axe", 1));
+        Assert.IsTrue(bag.Add("matches", 2));
+        Assert.IsFalse(bag.Place(0, bag, 0, 0, true), "Cannot cover matches.");
+        Assert.IsFalse(bag.Place(0, bag, 3, 0, true), "Cannot extend past the edge.");
+        Assert.IsTrue(bag.Place(0, chest, 4, 2, true, true));
+        Assert.AreEqual(0, chest.StackCount);
+        Assert.IsTrue(bag.Place(0, chest, 4, 2, true));
+        Assert.AreEqual(0, bag.Count("axe"));
+        var copy = new ItemStore(Catalog, 32, 80000);
+        Assert.IsTrue(copy.Restore(chest.Capture()));
+        Assert.AreEqual(new RectInt(4,2,3,1), copy.Bounds(copy[0]));
+        Assert.AreEqual(chest.Weight, copy.Weight);
+    }
+
+    [Test]
+    public void MergeStacksAndAutoPackLegacySnapshots()
+    {
+        var bag = new ItemStore(Catalog, 16, 18000);
+        var chest = new ItemStore(Catalog, 32, 80000);
+        Assert.IsTrue(bag.Restore(new ItemStore.Snapshot { stacks = new[] {
+            new ItemStack("wood", 2), new ItemStack("axe", 1) } }));
+        Assert.IsTrue(chest.Add("wood", 2));
+        Assert.IsTrue(bag.Place(0, chest, 0, 0, false));
+        Assert.AreEqual(4, chest[0].count);
+        Assert.AreEqual(1, chest.StackCount);
+        Assert.AreEqual(6000, chest.Weight);
+        Assert.AreEqual(1, bag.Count("axe"));
+    }
     [UnityTest]
     public IEnumerator CollectUseDropAndRecollectThroughWorldInteraction()
     {

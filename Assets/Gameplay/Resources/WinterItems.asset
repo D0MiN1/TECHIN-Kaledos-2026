@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   items:
   - id: wood
+    width: 2
+    height: 1
+    icon: {fileID: 2800000, guid: 15750167c6731c8449d4daa4a4306c0d, type: 3}
     lt: Malkos
     en: Firewood
     category: 0
@@ -21,6 +24,9 @@ MonoBehaviour:
     stackLimit: 6
     grams: 1500
   - id: matches
+    width: 1
+    height: 1
+    icon: {fileID: 2800000, guid: 1569b9a032e58a94aa3732a41afd1299, type: 3}
     lt: Degtukai
     en: Matches
     category: 1
@@ -28,6 +34,9 @@ MonoBehaviour:
     stackLimit: 20
     grams: 5
   - id: food
+    width: 1
+    height: 1
+    icon: {fileID: 2800000, guid: e7a8e61cfb1abc94db5fd7b0ad0f5d35, type: 3}
     lt: Maistas
     en: Food
     category: 1
@@ -35,6 +44,9 @@ MonoBehaviour:
     stackLimit: 6
     grams: 350
   - id: water
+    width: 1
+    height: 2
+    icon: {fileID: 2800000, guid: 452f5e814e2981c47b7d6554d6c61a58, type: 3}
     lt: Vanduo
     en: Water
     category: 1
@@ -42,6 +54,9 @@ MonoBehaviour:
     stackLimit: 4
     grams: 500
   - id: medkit
+    width: 2
+    height: 1
+    icon: {fileID: 2800000, guid: e75b3547c14f6714ca4be445760d3cb3, type: 3}
     lt: Vaistinėlė
     en: First aid kit
     category: 1
@@ -49,6 +64,9 @@ MonoBehaviour:
     stackLimit: 2
     grams: 650
   - id: lantern
+    width: 1
+    height: 2
+    icon: {fileID: 2800000, guid: bb09c30882ddf204baaa078d5dbe317f, type: 3}
     lt: Žibintas
     en: Lantern
     category: 2
@@ -56,6 +74,9 @@ MonoBehaviour:
     stackLimit: 1
     grams: 800
   - id: battery
+    width: 1
+    height: 1
+    icon: {fileID: 2800000, guid: 1acace74c7fe54649848527079a069d2, type: 3}
     lt: Baterijos
     en: Batteries
     category: 1
@@ -63,6 +84,9 @@ MonoBehaviour:
     stackLimit: 8
     grams: 90
   - id: axe
+    width: 1
+    height: 3
+    icon: {fileID: 2800000, guid: 7dbd889b153429f4ba40ac77c1fa0f96, type: 3}
     lt: Kirvis
     en: Axe
     category: 2
@@ -70,6 +94,9 @@ MonoBehaviour:
     stackLimit: 1
     grams: 1800
   - id: coat
+    width: 2
+    height: 2
+    icon: {fileID: 2800000, guid: 5cb4d62f2db7e3c408ea8d577a1569aa, type: 3}
     lt: Šilta apranga
     en: Warm clothing
     category: 3
@@ -77,6 +104,9 @@ MonoBehaviour:
     stackLimit: 1
     grams: 1400
   - id: shard
+    width: 1
+    height: 1
+    icon: {fileID: 2800000, guid: 156ac29f638cf954199442ca7afb859f, type: 3}
     lt: Žvaigždės šukė
     en: Star shard
     category: 4
