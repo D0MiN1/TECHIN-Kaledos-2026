@@ -17,3 +17,9 @@ WinterBalance aprašo tris sunkumus, penkis orus, atsargas, laikrodį, poveikį 
 ## Meninės scenos sandara
 
 `LanternGrove` naudoja `IsometricLab` veikėją ir jo ortografinę kamerą. `Assets/Storybook` saugo bendrus 3D tinklelius, prefab objektus, tekstūrą, medžiagas ir URP šešėliuoklius. `TECHIN/Bake Lantern Grove art slice` redaktoriuje iš naujo sugeneruoja šią sceną ir jos rinkinį. Ranka padaryti pakeitimai generuojamoje scenoje bus perrašyti. Įprastam žaidimui pakanka atverti išsaugotą sceną. Šukė naudoja `SupplyTarget`, turintį pasirenkamą vietinį sąveikos tašką ir paryškinamą paviršių.
+
+## Teritorijų moduliai
+
+Pirmą teritoriją sudaro atskiras `Assets/World/VillageTrail.prefab` ir žaidžiama `VillageTrail` scena. Modulis saugo vietines objektų koordinates, kelius, kliūtis, šilumos šaltinius, slėptuvę ir resursus. Scenoje lieka bendras veikėjas, kamera ir apšvietimas. Naują teritoriją galima projektuoti atskiroje scenoje ir pakartotinai naudoti tuos pačius modelius. Kelionės tarp būsimų teritorijų ir įkėlimas dalimis dar neįgyvendinti.
+
+`TECHIN/World/Bake village trail` redaktoriuje išsaugo rankomis išdėstytą modulį bei sceną. Pakartotinis generavimas perrašo šiuos du rezultatus. Žaidimo metu pasaulis jau būna paruoštas. Trukdį prie kelio valdo tas pats `StickySnowdrift` komponentas kaip ir turguje.

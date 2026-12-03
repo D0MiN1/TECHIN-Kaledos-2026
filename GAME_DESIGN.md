@@ -10,3 +10,9 @@ Veikiantis išgyvenimo ciklas jungia šilumą, sveikatą, poreikius, orą, atsar
 ## Žibintų giraitės bandymas
 
 Atskiroje scenoje žaidėjas gali nueiti nuo apsnigto tako iki trobelės ir paimti šukę prie upelio. WASD valdo judėjimą kameros atžvilgiu, ratukas keičia priartinimą, E paima šukę. Šis epizodas skirtas meninei krypčiai įvertinti. Kampanijos tikslas išlieka surinkti 12 šukių iki Kūčių vidurnakčio.
+
+## Miestelio pakraštys
+
+Pirmoji teritorija yra `Assets/Scenes/VillageTrail.unity`. Prie miestelio vartų dega šiltas žibintas, ant stovo guli dvikalbis laiškas, šalia padėti degtukai. Nuo vartų į šiaurinę medžiotojo trobelę veda du takai. Tiesus kelias trumpesnis, bet jį užklojo judėjimą perpus sulėtinanti pusnis. Vakarinė miško kilpa ilgesnė, užtat prie jos galima prisirinkti malkų. Trobelėje galima užkurti krosnelę ir sušilti. Laiško nuoroda veda prie perskilusio akmens ir vienintelės šios teritorijos šukės.
+
+Toliau numatomi medžiotojų prieglobsčiai, užšalęs ežeras, užburtas eglynas, griūvantys ledo tiltai, pamirštos dirbtuvės, Ledinis kalnas ir Grinčo ola. Jų dydis, tarpusavio jungtys ir šukių pasiskirstymas palikti vėlesniems žaidimo bandymams.

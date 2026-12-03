@@ -6,3 +6,7 @@ Tikslinė darbo stotis: Ryzen 7 5700G, RX 7700 XT 12 GB, 32 GB RAM, NVMe. Prieš
 ## LanternGrove
 
 Unity redaktoriaus Game View, PC kokybė, 1970 × 902, pradinis kadras. Po apšilimo išmatuota 180 kadrų. Kadro trukmės mediana 5,19 ms, 95-asis procentilis 6,63 ms. Tai vienos kameros padėties matavimas redaktoriuje. Trobelės vietinis šviesos šaltinis nemeta šešėlių, o šukės efektas apribotas iki 24 dalelių.
+
+## VillageTrail
+
+Miestelio vartai, įprastas kameros mastelis, sningant. Unity redaktoriaus Game View, 1970 × 902. Po 30 apšilimo kadrų per 240 kadrų mediana buvo 5,20 ms, 95-asis procentilis 6,68 ms. Matuoti intervalai tarp redaktoriaus atnaujinimų, kai pasikeitė žaidimo kadras. Atskiros Windows versijos našumas dar nematuotas.
