@@ -31,3 +31,9 @@ Pirmą teritoriją sudaro atskiras `Assets/World/VillageTrail.prefab` ir žaidž
 Laikrodį valdo `WinterVitals.MinutesLeft`, `WinterBalance.gameMinutesPerSecond` ir sudėtingumo daugiklis. `WaystarStory.trialMinutes` nustato pradinį laiką iki vidurnakčio, o `searchSeconds` nustato šukės paieškos kainą simuliacijos sekundėmis. Skaitymas, pokalbiai, inventorius ir pauzė stabdo laikrodį. Poilsis bei laukimas praleidžia laiką per išgyvenimo simuliaciją.
 
 Istorijos meniu leidžia ranka įrašyti vieną kontrolinį tašką. Jame saugomi unikalūs radiniai, istorijos įvykiai, inventorius, veikėjo padėtis, gyvybiniai rodikliai, likęs laikas, orai, sunkumas ir užregistruotų scenos objektų būsenos. Istorijos įrašas turi atskirą raktą nuo turgaus gebėjimų. Norint tęsti, pradiniame istorijos lange pasirenkamas išsaugotas žygis.
+
+## Grinčo trukdžių infrastruktūra
+
+`GrinchChallenge` yra konfigūracija su stabiliu ID, aprašymu ir pasirenkamu aktyvavimo įvykiu. Konkretaus trukdžio komponentas valdo poveikį ir nusprendžia, kada registruoti susidūrimą bei tikslo įvykdymą. Konkrečiai mechanikai reikalingi parametrai laikomi jos konfigūracijoje. Kiekvienas trukdis gali reaguoti į savo pasaulio įvykius ir naudoti savo užbaigimo kriterijų.
+
+Fazės yra užrakinta, prieinama, sutikta ir įvykdyta. Istorijos režime jos nustatomos pagal esamą įvykių registrą. Įžengimas ir užbaigimas siunčia viešus istorijos įvykius su ID priesagomis `.encountered` ir `.completed`. Užduočių tikslai gali naudoti šiuos raktus tiesiogiai. V1 kontrolinis taškas jau saugo registrą, tad senesnis įrašas be šių raktų pradeda nuo įprastos aktyvavimo sąlygos. Scenose be istorijos kampanijos besąlyginiai trukdžiai išlaiko savo fizinį poveikį. Oficialus registras laikomas [docs/CHALLENGES.md](docs/CHALLENGES.md).
