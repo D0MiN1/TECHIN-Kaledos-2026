@@ -116,5 +116,11 @@ MonoBehaviour:
     shards: 0
     events:
     - challenge-01.completed
+  - lt: Surask uolą su varvekliu ir sulauk jo kritimo
+    en: Find an icicle ledge and witness the fall
+    optional: 1
+    shards: 0
+    events:
+    - challenge-02.completed
   trialMinutes: 90
   searchSeconds: 2

@@ -161,6 +161,7 @@ public static class VillageTrailAuthoring
         var module=Group("Village Trail",null);
         Landscape(module);
         Supplies(module);
+        IcicleAuthoring.Install(module);
         if(!PrefabUtility.SaveAsPrefabAssetAndConnect(module.gameObject,ModulePath,InteractionMode.AutomatedAction))
             throw new InvalidOperationException(ModulePath);
         var player=Object.FindAnyObjectByType<ExplorerController>();

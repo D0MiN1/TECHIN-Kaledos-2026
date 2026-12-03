@@ -97,6 +97,7 @@ public sealed class StoryCampaign : MonoBehaviour
         public WinterSession.WeatherState weather;
         public Vector3 position;
         public float heading;
+        public FallingIcicle.Snapshot[] icicles;
         public List<Node> nodes = new();
     }
     [Serializable] class Node { public string id; public int quantity; public float fuel; public bool active, switched; }
@@ -108,6 +109,8 @@ public sealed class StoryCampaign : MonoBehaviour
         var data = new Checkpoint { shards = new List<string>(collected).ToArray(), eventsSeen = new List<string>(eventsSeen).ToArray(),
             vitals = JsonUtility.ToJson(Winter.Vitals), mode = Winter.Mode, weather = Winter.CaptureWeather(), bag = player.Supplies.Bag.Capture(),
             position = transform.position, heading = transform.eulerAngles.y };
+        var hazards = FindObjectsByType<FallingIcicle>(FindObjectsInactive.Exclude);
+        data.icicles = Array.ConvertAll(hazards, hazard => hazard.Capture());
         foreach(var n in Nodes()) data.nodes.Add(new Node{ id=n.storyNode, quantity=n.quantity, fuel=n.FuelLeft,
             active=n.gameObject.activeSelf, switched=n.Activated });
         PlayerPrefs.SetString(saveKey,JsonUtility.ToJson(data));
@@ -135,6 +138,12 @@ public sealed class StoryCampaign : MonoBehaviour
                 if(node!=null) n.RestoreStoryNode(node.quantity,node.fuel,node.active,node.switched);
                 if(n.itemId=="shard" && HasShard(n.storyNode)) n.gameObject.SetActive(false);
             }
+            if (d.icicles != null)
+                foreach (var hazard in FindObjectsByType<FallingIcicle>(FindObjectsInactive.Exclude))
+                {
+                    int index = Array.FindIndex(d.icicles, saved => saved.id == hazard.rockId);
+                    if (index >= 0) hazard.Restore(d.icicles[index]);
+                }
             var motor=GetComponent<CharacterController>(); motor.enabled=false;
             transform.SetPositionAndRotation(d.position,Quaternion.Euler(0,d.heading,0)); motor.enabled=true;
             State=JourneyState.Playing;

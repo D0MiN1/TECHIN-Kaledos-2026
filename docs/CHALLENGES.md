@@ -29,3 +29,17 @@
 
 **Istorija.** Pirmasis mechanikos commit – `1f023a2` („Implement Grinch challenge 01: sticky snowdrifts“). Integracija su žurnalu ir kontroliniais taškais – `f9a1711`. Bendra infrastruktūra – `a2f7e7c`.
 
+
+## 02 · Varvekliai
+
+**Gauta** 2026-12-04. **ID** `challenge-02`.
+
+> Varvekliai. Grinčas apkalė uolas aštriais varvekliais. Užduotis: veikėjui priartėjus, varveklis sudreba ir po sekundės nukrenta.
+
+**Interpretacija ir mechanika.** Grinčas užtaisė dvi uolų atbrailas šukių paieškos kelyje. Viena kabo virš vakarinio miško tako, kita – ties perskilusiu akmeniu į rytus nuo trobelės. Priartėjus iki 2,4 m ledas ima svyruoti, o ekrane pasirodo įspėjimas. Praėjus vienai žaidimo sekundei varveklis atsiskiria ir krenta greitėdamas. Atsitraukimas kritimo neatšaukia. Pataikymas vieną kartą atima 15 procentinių punktų sveikatos. Nukritęs varveklis dingsta. Modelis sukurtas šiam projektui.
+
+**Progresas.** Pirmas drebėjimas registruoja susidūrimą. Pirmas kritimas iki žemės įvykdo pasirenkamą žurnalo tikslą. Žaidėjas gali jį pasiekti iš saugios vietos. Kiekvienos atbrailos būsena, praėjęs laikas ir jau pritaikyta žala įrašomi į istorijos kontrolinį tašką. Senesniame įraše varvekliai pradeda kabėdami.
+
+**Patikra.** 2026-12-04 Unity redaktoriuje praėjo 32 iš 32 testų. Du nauji Play Mode testai patikrino priartėjimo ribą, matomą svyravimą, vienos sekundės terminą, pauzę, išsisukimą, vienkartinę žalą ir kontrolinio taško atkūrimą drebant bei po kritimo.
+
+**Našumas.** Istorijos scenoje matuotos dvi laukiančios atbrailos. Po apšilimo, per 15 serijų po 10 000 patikrų, serijų mediana buvo 0,197 µs vienai patikrai. Matuotame cikle skirta 0 B valdomos atminties. Nukritusio objekto atnaujinimas išjungiamas.
