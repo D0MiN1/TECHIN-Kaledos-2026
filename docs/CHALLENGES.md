@@ -43,3 +43,5 @@
 **Patikra.** 2026-12-04 Unity redaktoriuje praėjo 32 iš 32 testų. Du nauji Play Mode testai patikrino priartėjimo ribą, matomą svyravimą, vienos sekundės terminą, pauzę, išsisukimą, vienkartinę žalą ir kontrolinio taško atkūrimą drebant bei po kritimo.
 
 **Našumas.** Istorijos scenoje matuotos dvi laukiančios atbrailos. Po apšilimo, per 15 serijų po 10 000 patikrų, serijų mediana buvo 0,197 µs vienai patikrai. Matuotame cikle skirta 0 B valdomos atminties. Nukritusio objekto atnaujinimas išjungiamas.
+
+**Mechanikos commit** `b7f30ba`.
