@@ -34,6 +34,20 @@ public sealed class WinterSession
         weatherLeft = balance.Forecast(Sky).seconds;
     }
 
+    [System.Serializable] public struct WeatherState
+    {
+        public WinterSky sky;
+        public float secondsLeft, partialTick;
+    }
+    public WeatherState CaptureWeather() => new WeatherState { sky=Sky, secondsLeft=weatherLeft, partialTick=elapsed };
+    public void RestoreWeather(WeatherState state)
+    {
+        Sky=state.sky;
+        weatherLeft=Mathf.Max(.1f,state.secondsLeft);
+        elapsed=Mathf.Clamp(state.partialTick,0,Balance.tickSeconds);
+        visualSky=(WinterSky)(-1);
+    }
+
     public void Tick(float dt, bool running)
     {
         elapsed += dt;

@@ -1,8 +1,10 @@
 using UnityEngine;
 
+[System.Serializable]
 public sealed class WinterVitals
 {
     public float Health, Warmth, Hunger, Thirst, Fatigue, Wetness, MinutesLeft, FeelsLike;
+    public event System.Action Midnight;
     public bool Ended => Health <= 0 || MinutesLeft <= 0;
     public WinterVitals(WinterBalance b)
     {
@@ -28,6 +30,7 @@ public sealed class WinterVitals
         float healing = damage == 0 && Warmth >= b.healingWarmth ? b.warmHealing * heat : 0;
         Health = Mathf.Clamp01(Health + (healing-damage)*dt);
         MinutesLeft = Mathf.Max(0, MinutesLeft - dt*b.gameMinutesPerSecond*rules.clock);
+        if (MinutesLeft == 0) Midnight?.Invoke();
     }
 
     public bool CanUse(ItemAction action) => action switch {

@@ -1,0 +1,145 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+public enum JourneyState { NewGame, Playing, Paused, Victory, GameOver }
+
+public sealed class StoryCampaign : MonoBehaviour
+{
+    public StoryBook book;
+    public string saveKey = "TECHIN.StoryTrial.v1";
+    public JourneyState State { get; private set; } = JourneyState.NewGame;
+    readonly HashSet<string> collected = new();
+    readonly HashSet<string> eventsSeen = new();
+    MarketAdventure player;
+    WinterSession Winter => player.Supplies.Winter;
+    public int Count => collected.Count;
+    public bool FinaleOpen => Count == 12;
+    public bool HasEvent(string id) => eventsSeen.Contains(id);
+    public bool HasShard(string id) => collected.Contains(id);
+    public bool CanResume => PlayerPrefs.HasKey(saveKey);
+    public event Action<string> StoryEvent;
+
+    void Start()
+    {
+        player = GetComponent<MarketAdventure>();
+        Winter.Vitals.Midnight += Midnight;
+    }
+    void OnDestroy()
+    {
+        if (player) Winter.Vitals.Midnight -= Midnight;
+    }
+    void Midnight() { State = JourneyState.GameOver; StoryEvent?.Invoke("midnight"); }
+    public void Begin()
+    {
+        if(State != JourneyState.NewGame) return;
+        Winter.Vitals.MinutesLeft = book.trialMinutes;
+        State = JourneyState.Playing;
+    }
+    public void Pause(bool pause)
+    {
+        if(State == JourneyState.Playing && pause) State = JourneyState.Paused;
+        else if(State == JourneyState.Paused && !pause) State = JourneyState.Playing;
+    }
+    public void CheckEnd()
+    {
+        if ((State == JourneyState.Playing || State == JourneyState.Paused) && Winter.Vitals.Ended)
+            State = JourneyState.GameOver;
+    }
+    public void Record(string id)
+    {
+        if(State == JourneyState.Playing && !string.IsNullOrEmpty(id) && eventsSeen.Add(id)) StoryEvent?.Invoke(id);
+    }
+    public bool Complete(StoryBook.Quest q) => Count >= q.shards && Array.TrueForAll(q.events, HasEvent);
+    public bool Collect(string id)
+    {
+        var entry = book.Find(id);
+        if(State != JourneyState.Playing || entry == null || HasShard(id) || Winter.Vitals.Ended) return false;
+        if(!string.IsNullOrEmpty(entry.requiredEvent) && !HasEvent(entry.requiredEvent))
+        {
+            player.Notify(player.T("Žurnale patikrink šios šukės sąlygą.", "Check this shard's requirement in the journal."));
+            return false;
+        }
+        if(Winter.Vitals.Warmth < entry.minimumWarmth)
+        {
+            player.Notify(player.T("Pirmiausia sušilk prie krosnelės.", "Warm up by the stove first."));
+            return false;
+        }
+        var bag = player.Supplies.Bag;
+        if (!bag.Add("shard",1)) { player.Notify(player.T("Krepšyje netelpa.", "Bag is full.")); return false; }
+        Winter.Simulate(book.searchSeconds,false,false);
+        CheckEnd();
+        if(State != JourneyState.Playing) { bag.Remove("shard",1); return false; }
+        collected.Add(id);
+        StoryEvent?.Invoke(id);
+        if(FinaleOpen)
+        {
+            Record("finale-open");
+            player.Notify(player.T("Visos 12 šukių! Grįžk prie auksinio kelrodžio.", "All 12 shards! Return to the golden beacon."));
+        }
+        return true;
+    }
+    public bool Finish()
+    {
+        CheckEnd();
+        if(State != JourneyState.Playing || !FinaleOpen) return false;
+        Record("beacon"); State = JourneyState.Victory;
+        return true;
+    }
+
+    [Serializable] class Checkpoint
+    {
+        public int version = 1;
+        public string[] shards, eventsSeen;
+        public ItemStore.Snapshot bag;
+        public string vitals;
+        public WinterMode mode;
+        public WinterSession.WeatherState weather;
+        public Vector3 position;
+        public float heading;
+        public List<Node> nodes = new();
+    }
+    [Serializable] class Node { public string id; public int quantity; public float fuel; public bool active, switched; }
+    SupplyTarget[] Nodes() => Array.FindAll(FindObjectsByType<SupplyTarget>(FindObjectsInactive.Include),
+        node => node.gameObject.scene == gameObject.scene && !string.IsNullOrEmpty(node.storyNode));
+    public void SaveCheckpoint()
+    {
+        if(State != JourneyState.Playing && State != JourneyState.Paused) return;
+        var data = new Checkpoint { shards = new List<string>(collected).ToArray(), eventsSeen = new List<string>(eventsSeen).ToArray(),
+            vitals = JsonUtility.ToJson(Winter.Vitals), mode = Winter.Mode, weather = Winter.CaptureWeather(), bag = player.Supplies.Bag.Capture(),
+            position = transform.position, heading = transform.eulerAngles.y };
+        foreach(var n in Nodes()) data.nodes.Add(new Node{ id=n.storyNode, quantity=n.quantity, fuel=n.FuelLeft,
+            active=n.gameObject.activeSelf, switched=n.Activated });
+        PlayerPrefs.SetString(saveKey,JsonUtility.ToJson(data));
+        PlayerPrefs.Save();
+    }
+    public bool LoadCheckpoint()
+    {
+        if(State != JourneyState.NewGame || !CanResume) return false;
+        try
+        {
+            var d = JsonUtility.FromJson<Checkpoint>(PlayerPrefs.GetString(saveKey));
+            if(d == null || d.version != 1 || d.shards == null || d.eventsSeen == null || d.nodes == null ||
+                string.IsNullOrEmpty(d.vitals) || Array.Exists(d.shards,id=>book.Find(id)==null) ||
+                new HashSet<string>(d.shards).Count != d.shards.Length) return false;
+            var restored = new WinterVitals(Winter.Balance);
+            JsonUtility.FromJsonOverwrite(d.vitals,restored);
+            if(restored.Ended || !player.Supplies.Bag.Restore(d.bag)) return false;
+            JsonUtility.FromJsonOverwrite(d.vitals,Winter.Vitals);
+            Winter.Mode=d.mode;
+            Winter.RestoreWeather(d.weather);
+            collected.UnionWith(d.shards); eventsSeen.UnionWith(d.eventsSeen);
+            foreach(var n in Nodes())
+            {
+                var node=d.nodes.Find(s=>s.id==n.storyNode);
+                if(node!=null) n.RestoreStoryNode(node.quantity,node.fuel,node.active,node.switched);
+                if(n.itemId=="shard" && HasShard(n.storyNode)) n.gameObject.SetActive(false);
+            }
+            var motor=GetComponent<CharacterController>(); motor.enabled=false;
+            transform.SetPositionAndRotation(d.position,Quaternion.Euler(0,d.heading,0)); motor.enabled=true;
+            State=JourneyState.Playing;
+            return true;
+        }
+        catch(ArgumentException) { return false; }
+    }
+}

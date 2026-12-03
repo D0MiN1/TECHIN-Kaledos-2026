@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public enum SupplyKind { Pickup, Resource, Container, Door, Mechanism, Letter, Fire, Bed }
+public enum SupplyKind { Pickup, Resource, Container, Door, Mechanism, Letter, Fire, Bed, Witness, Beacon, Wait }
 public sealed class SupplyTarget : WorldTarget
 {
     public SupplyKind kind;
@@ -17,6 +17,14 @@ public sealed class SupplyTarget : WorldTarget
         focusRenderer.SetPropertyBlock(focus);
     }
     public string itemId;
+    public string storyNode;
+    public void RestoreStoryNode(int remaining, float fuel, bool active, bool switched)
+    {
+        quantity = remaining;
+        if(kind == SupplyKind.Fire) { FuelLeft = fuel; SetFire(switched); }
+        if(kind == SupplyKind.Mechanism) Activated = switched;
+        gameObject.SetActive(active);
+    }
     public string firstGatherLt, firstGatherEn;
     [Min(1)] public int quantity = 1;
     public ItemStack[] contents;
@@ -64,11 +72,18 @@ public sealed class SupplyTarget : WorldTarget
         {
             case SupplyKind.Pickup:
             case SupplyKind.Resource:
+                if(itemId == "shard" && p.Story && p.Story.book.Find(storyNode) is StoryBook.Shard entry)
+                    return p.T(entry.lt,entry.en);
                 var item = p.Supplies.Bag.Catalog.Find(itemId);
                 return (kind == SupplyKind.Pickup ? p.T("Paimti", "Pick up") : p.T("Rinkti", "Gather")) +
                     " · " + (p.English ? item.en : item.lt);
+            case SupplyKind.Witness: return p.T("Kalbėtis su laiškanešiu", "Speak to the courier");
+            case SupplyKind.Wait: return p.T("Laukti iki vidurnakčio", "Wait until midnight");
+            case SupplyKind.Beacon: return p.T("Įstatyti šukes į kelrodį", "Place shards in the beacon");
             case SupplyKind.Container: return p.T("Atverti skrynią", "Open chest");
             case SupplyKind.Door: return Activated ? p.T("Uždaryti duris", "Close door") : p.T("Atidaryti duris", "Open door");
+            case SupplyKind.Mechanism when p.Story && storyNode == "dial": return p.T("Pasukti mėnulio diską", "Turn the moon dial");
+            case SupplyKind.Mechanism when p.Story && storyNode == "sun-dial": return p.T("Pasukti saulės diską", "Turn the sun dial");
             case SupplyKind.Mechanism: return p.T("Perjungti vartų svirtį", "Toggle gate lever");
             case SupplyKind.Bed: return p.T("Pailsėti trobelėje", "Rest in the cabin");
             case SupplyKind.Letter: return p.T("Skaityti laišką", "Read letter");
@@ -78,6 +93,7 @@ public sealed class SupplyTarget : WorldTarget
 
     public override void Interact(MarketAdventure p)
     {
+        if (p.Story && p.Story.State != JourneyState.Playing) return;
         if (!ProximityTarget.Reachable(p.transform, this, Range)) return;
         var supplies = p.Supplies;
         var bag = supplies.Bag;
@@ -86,6 +102,11 @@ public sealed class SupplyTarget : WorldTarget
         {
             case SupplyKind.Pickup:
             case SupplyKind.Resource:
+                if(itemId == "shard" && p.Story)
+                {
+                    if(p.Story.Collect(storyNode)) { quantity=0; gameObject.SetActive(false); }
+                    return;
+                }
                 int take = kind == SupplyKind.Pickup ? quantity : Mathf.Min(Mathf.CeilToInt(quantity / (float)supplies.Winter.Rules.woodCost), supplies.Tool == "axe" ? balance.axeGather : balance.handGather);
                 if (quantity <= 0) return;
                 if (!bag.Add(itemId, take)) { p.Notify(p.T("Krepšyje netelpa.", "Bag is full.")); return; }
@@ -96,7 +117,27 @@ public sealed class SupplyTarget : WorldTarget
                 if (quantity == 0) gameObject.SetActive(false);
                 break;
             case SupplyKind.Door: ToggleDoor(); break;
+            case SupplyKind.Wait:
+                if(p.Story)
+                {
+                    float rate = balance.gameMinutesPerSecond * supplies.Winter.Rules.clock;
+                    if(rate > 0) supplies.Winter.Simulate(supplies.Winter.Vitals.MinutesLeft/rate+.1f,false,true);
+                    p.Story.CheckEnd();
+                }
+                break;
+            case SupplyKind.Beacon:
+                if(p.Story && !p.Story.Finish()) p.Notify(p.T("Reikia visų 12 šukių.", "Gather all 12 shards."));
+                break;
             case SupplyKind.Mechanism:
+                if(p.Story && storyNode == "sun-dial")
+                {
+                    supplies.Winter.Simulate(p.Story.book.searchSeconds,false,false);
+                    p.Notify(p.T("Saulės ženklas užgeso.", "The sun rune went dark."));
+                    break;
+                }
+                if(p.Story && storyNode == "dial" && !p.Story.HasEvent("letter"))
+                { p.Notify(p.T("Ant disko trūksta užrašo. Surask laišką.", "The dial inscription is missing. Find the letter.")); break; }
+                if(p.Story) p.Story.Record(storyNode);
                 if (linkedDoor) linkedDoor.ToggleDoor();
                 Activated = !Activated;
                 transform.localRotation = closed * Quaternion.Euler(0, 0, Activated ? 40 : 0);
@@ -109,7 +150,10 @@ public sealed class SupplyTarget : WorldTarget
                 }
                 p.OpenChest(this);
                 break;
-            case SupplyKind.Letter: p.ReadLetter(p.T(letterLt, letterEn)); break;
+            case SupplyKind.Witness:
+            case SupplyKind.Letter:
+                if(p.Story) p.Story.Record(storyNode);
+                p.ReadLetter(p.T(letterLt, letterEn), kind == SupplyKind.Witness); break;
             case SupplyKind.Bed:
                 if (supplies.Winter.Vitals.Fatigue <= 0) { p.Notify(p.T("Jau pailsėjai.", "Already rested.")); return; }
                 supplies.Winter.Simulate(supplies.Winter.Balance.restSeconds, false, true);
@@ -125,6 +169,7 @@ public sealed class SupplyTarget : WorldTarget
                 }
                 FuelLeft = Activated ? 0 : supplies.Winter.Balance.fuelSeconds;
                 SetFire(!Activated);
+                if(Activated && p.Story) p.Story.Record(storyNode);
                 break;
         }
     }

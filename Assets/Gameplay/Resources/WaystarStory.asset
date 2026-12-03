@@ -1,0 +1,114 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad23c4f468f14a6690304f0999d42e20, type: 3}
+  m_Name: WaystarStory
+  m_EditorClassIdentifier:
+  shards:
+  - id: split-stone
+    lt: Perskilusio akmens šukė
+    en: Split Stone shard
+    requiredEvent: 
+    minimumWarmth: 0
+  - id: hoarfrost
+    lt: Šerkšno šukė
+    en: Hoarfrost shard
+    requiredEvent: 
+    minimumWarmth: 0
+  - id: gate
+    lt: Vartų šukė
+    en: Gatepost shard
+    requiredEvent: 
+    minimumWarmth: 0
+  - id: blue-ice
+    lt: Mėlyno ledo šukė
+    en: Blue Ice shard
+    requiredEvent: letter
+    minimumWarmth: 0
+  - id: fox-track
+    lt: Lapės pėdos šukė
+    en: Fox Track shard
+    requiredEvent: courier
+    minimumWarmth: 0
+  - id: deep-snow
+    lt: Pusnies šukė
+    en: Snowdrift shard
+    requiredEvent: 
+    minimumWarmth: 0
+  - id: postmark
+    lt: Pašto ženklo šukė
+    en: Postmark shard
+    requiredEvent: letter
+    minimumWarmth: 0
+  - id: ember
+    lt: Žarijos šukė
+    en: Ember shard
+    requiredEvent: stove
+    minimumWarmth: 0.65
+  - id: north
+    lt: Šiaurinė šukė
+    en: North shard
+    requiredEvent: courier
+    minimumWarmth: 0
+  - id: moon
+    lt: Mėnulio šukė
+    en: Moon shard
+    requiredEvent: dial
+    minimumWarmth: 0
+  - id: old-dial
+    lt: Senojo disko šukė
+    en: Old Dial shard
+    requiredEvent: dial
+    minimumWarmth: 0
+  - id: hearth
+    lt: Židinio šukė
+    en: Hearth shard
+    requiredEvent: stove
+    minimumWarmth: 0
+  quests:
+  - lt: Surask dvylika šukių
+    en: Recover twelve shards
+    optional: 0
+    shards: 12
+    events: []
+  - lt: Įžiebk kelrodį prie vartų
+    en: Light the beacon at the gate
+    optional: 0
+    shards: 12
+    events:
+    - beacon
+  - lt: Perskaityk laišką ir išklausyk liudytoją
+    en: Read the letter and hear the witness
+    optional: 0
+    shards: 0
+    events:
+    - letter
+    - courier
+  - lt: Atverk senąjį diską
+    en: Unlock the old dial
+    optional: 0
+    shards: 0
+    events:
+    - dial
+  - lt: Užkurk prieglobsčio krosnelę
+    en: Light the refuge stove
+    optional: 0
+    shards: 0
+    events:
+    - stove
+  - lt: Surask seną dirbtuvių žurnalą į rytus nuo vartų
+    en: Find the old workshop ledger east of the gate
+    optional: 1
+    shards: 0
+    events:
+    - archive
+  trialMinutes: 90
+  searchSeconds: 2
