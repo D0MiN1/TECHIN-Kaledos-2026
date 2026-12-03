@@ -17,6 +17,7 @@ public sealed class SupplyTarget : WorldTarget
         focusRenderer.SetPropertyBlock(focus);
     }
     public string itemId;
+    public string firstGatherLt, firstGatherEn;
     [Min(1)] public int quantity = 1;
     public ItemStack[] contents;
     public SupplyTarget linkedDoor;
@@ -91,7 +92,7 @@ public sealed class SupplyTarget : WorldTarget
                 int cost = kind == SupplyKind.Resource ? supplies.Winter.Rules.woodCost : 1;
                 quantity = Mathf.Max(0, quantity - take * cost);
                 if (kind == SupplyKind.Resource && itemId == "wood" && bag.Count("wood") == take)
-                    p.Notify(p.T("Su degtuku užkurk židinį trobelėje už turgaus įėjimo.", "Take a match to the cabin beyond the market entrance."));
+                    p.Notify(p.T(string.IsNullOrEmpty(firstGatherLt) ? "Su degtuku užkurk židinį trobelėje už turgaus įėjimo." : firstGatherLt, string.IsNullOrEmpty(firstGatherEn) ? "Take a match to the cabin beyond the market entrance." : firstGatherEn));
                 if (quantity == 0) gameObject.SetActive(false);
                 break;
             case SupplyKind.Door: ToggleDoor(); break;
