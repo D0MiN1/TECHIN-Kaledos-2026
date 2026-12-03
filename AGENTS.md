@@ -5,6 +5,6 @@
 - Prefer installed Unity CLI, Pipeline and C# Editor automation. Verify syntax using local help. Inspect existing systems before changing them and preserve working mechanics, saves and .meta GUIDs.
 - Keep systems small and modular, optimize from the start and record only measured results. Test each completed system, commit separately and push after testing. No force pushes or rewritten history.
 - Work only on this project. Preserve original models and textures. Do not buy assets without permission or copy other games' assets or code. Keep Library, Temp, Logs, local settings, credentials and assets without redistribution rights out of Git. Use Git LFS for tracked large binary formats.
-- Record each released obstacle and its verification in CHALLENGES.md. Track performance on the stated target hardware. Do not fabricate results.
+- Record each released obstacle and its verification in docs/CHALLENGES.md. Track performance on the stated target hardware. Do not fabricate results.
 
 - Keep the Lantern Grove art approval scene isolated. Obtain owner approval before rolling its visual treatment out to campaign scenes.
