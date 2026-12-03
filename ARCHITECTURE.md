@@ -23,3 +23,11 @@ WinterBalance aprašo tris sunkumus, penkis orus, atsargas, laikrodį, poveikį 
 Pirmą teritoriją sudaro atskiras `Assets/World/VillageTrail.prefab` ir žaidžiama `VillageTrail` scena. Modulis saugo vietines objektų koordinates, kelius, kliūtis, šilumos šaltinius, slėptuvę ir resursus. Scenoje lieka bendras veikėjas, kamera ir apšvietimas. Naują teritoriją galima projektuoti atskiroje scenoje ir pakartotinai naudoti tuos pačius modelius. Kelionės tarp būsimų teritorijų ir įkėlimas dalimis dar neįgyvendinti.
 
 `TECHIN/World/Bake village trail` redaktoriuje išsaugo rankomis išdėstytą modulį bei sceną. Pakartotinis generavimas perrašo šiuos du rezultatus. Žaidimo metu pasaulis jau būna paruoštas. Trukdį prie kelio valdo tas pats `StickySnowdrift` komponentas kaip ir turguje.
+
+## Istorijos progresas
+
+`WaystarStory` yra konfigūruojamas šukių ir užduočių katalogas. Šukės ID susieja įrašą su scenos objektu. Reikalaujamas įvykis ir mažiausia šiluma valdo paėmimą. Užduoties duomenys jungia šukių skaičių ir įvykių sąrašą. Laiškai, liudytojo pokalbis, krosnelė ir diskas registruoja įvykius per esamą E sąveiką. Žurnalas prieinamas pauzės meniu. `StoryCampaign` aktyvus istorijos scenoje. Pergalę patvirtina kelrodis po dvylikto unikalaus radinio.
+
+Laikrodį valdo `WinterVitals.MinutesLeft`, `WinterBalance.gameMinutesPerSecond` ir sudėtingumo daugiklis. `WaystarStory.trialMinutes` nustato pradinį laiką iki vidurnakčio, o `searchSeconds` nustato šukės paieškos kainą simuliacijos sekundėmis. Skaitymas, pokalbiai, inventorius ir pauzė stabdo laikrodį. Poilsis bei laukimas praleidžia laiką per išgyvenimo simuliaciją.
+
+Istorijos meniu leidžia ranka įrašyti vieną kontrolinį tašką. Jame saugomi unikalūs radiniai, istorijos įvykiai, inventorius, veikėjo padėtis, gyvybiniai rodikliai, likęs laikas, orai, sunkumas ir užregistruotų scenos objektų būsenos. Istorijos įrašas turi atskirą raktą nuo turgaus gebėjimų. Norint tęsti, pradiniame istorijos lange pasirenkamas išsaugotas žygis.

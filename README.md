@@ -23,3 +23,9 @@ Inventoriaus tinklelis: krepšys 4 × 4, skrynia 8 × 4. Spustelėkite ikoną, k
 Prie turgaus įėjimo paimkite degtukų ir iš krūvos surinkite malkų. Nuo pradžios iki trobelės su sniego stogu yra apie 15 metrų, pasaulio koordinatės X −4, Z −26. Įėjimas atsuktas į aikštę. E prie židinio užkuria arba gesina ugnį, kairysis Shift + E prideda malkų. Prie gulto E leidžia pailsėti. Kol ilsitės, eina laikas, dega malkos, kinta orai, alkis ir troškulys.
 
 HUD rodo sveikatą, šilumą, ištvermę, alkį, troškulį, nuovargį, juntamą temperatūrą ir laiką. Dideli paskutinių trijų rodiklių lygiai reiškia didesnį poreikį. Aprangą apsivilkite inventoriuje. Pradedama Story režimu. Esc meniu galite pasirinkti Survival ar Hardcore. Meniu ir inventorius pristabdo išgyvenimo laiką. Balansą redaguokite Inspector lange pasirinkę Assets/Gameplay/Resources/WinterBalance.asset.
+
+## 07 · Istorija ir progresas
+
+Atverk `Assets/Scenes/StoryTrial.unity` ir spausk **Play → Naujas žaidimas**. Iš turgaus į šią sceną patenkama per **Esc → Istorijos bandymas**. Klavišu **E** paimk degtukus, perskaityk laišką prie vartų ir ieškok laiškanešio vakariniame take. **Esc** atveria užduotis, radinių sąlygas ir išsaugojimo mygtuką. Iš naujo atidaręs sceną pasirink **Tęsti išsaugotą žygį**.
+
+Pergalei reikia 12 skirtingų šukių ir sąveikos su auksiniu kelrodžiu prie vartų. Neprivaloma užduotis veda prie seno dirbtuvių žurnalo į rytus nuo vartų. Greitam pralaimėjimo bandymui šiaurinėje trobelėje prie tamsaus stovo pasirink **Laukti iki vidurnakčio**. Jei nori grįžti į tą pačią vietą, prieš laukdamas išsaugok žygį.

@@ -16,3 +16,9 @@ Atskiroje scenoje žaidėjas gali nueiti nuo apsnigto tako iki trobelės ir paim
 Pirmoji teritorija yra `Assets/Scenes/VillageTrail.unity`. Prie miestelio vartų dega šiltas žibintas, ant stovo guli dvikalbis laiškas, šalia padėti degtukai. Nuo vartų į šiaurinę medžiotojo trobelę veda du takai. Tiesus kelias trumpesnis, bet jį užklojo judėjimą perpus sulėtinanti pusnis. Vakarinė miško kilpa ilgesnė, užtat prie jos galima prisirinkti malkų. Trobelėje galima užkurti krosnelę ir sušilti. Laiško nuoroda veda prie perskilusio akmens ir vienintelės šios teritorijos šukės.
 
 Toliau numatomi medžiotojų prieglobsčiai, užšalęs ežeras, užburtas eglynas, griūvantys ledo tiltai, pamirštos dirbtuvės, Ledinis kalnas ir Grinčo ola. Jų dydis, tarpusavio jungtys ir šukių pasiskirstymas palikti vėlesniems žaidimo bandymams.
+
+## Istorijos bandymas
+
+Gruodžio 23-iosios naktį užgeso Kalėdų Senelio kelrodė žvaigždė. Grinčas ją sudaužė į 12 šukių. Istorijos bandymas prasideda Kūčių vakarą. Skaityk kurjerio laišką, pasikalbėk su laiškanešiu ir pagal laiško nuorodą pasirink senojo disko ženklą. Prieglobsčio krosnelei reikia degtukų ir malkų. Žarijos šukei reikia užkurtos krosnelės ir bent 65 % kūno šilumos.
+
+Bandomojoje `StoryTrial` scenoje visos 12 šukių laikinai sutelktos miestelio pakraštyje. Surinkus jas atsirakina auksinis kelrodis prie vartų. Įžiebus jį iki vidurnakčio pasiekiama bandymo pergalė. Vidurnaktis arba sveikatos netektis užbaigia žygį. Prieš 50 metų siųsto laiško antspaudas yra įkaltis. Paslapties paaiškinimas ir galutinė pabaiga laukia autoriaus sprendimo.
