@@ -1,3 +1,11 @@
 # Meninė kryptis
 Magical Storybook 3D. AFK Journey yra nuotaikos nuoroda. Modeliai, personažai, spalviniai sprendimai ir tekstūros kuriami originaliai. Žiemos šešėliai melsvi, turgaus žibintai gintariniai. Tapyto paviršiaus įspūdį kuria stambūs tonų perėjimai ir santūri medžio bei audinio faktūra.
 Izometriniame vaizde pirmenybė teikiama keliautojo siluetui, įskaitomiems praėjimams ir šiltoms sąveikos užuominoms. Pradiniai kameros kampai 45° ir 35° yra derinami žaidimo bandymais.
+
+## Žibintų giraitė
+
+Atverk `Assets/Scenes/LanternGrove.unity` ir spausk Play. Pirmame kadre šiltas trobelės langas žymi prieglobstį. Nuo jo žvilgsnį prie upelio veda mėlynas takas, o žalsva šukės šviesa išsiskiria iš gintarinių žibintų. Stambios, asimetriškos eglių šakos ir raudonas stogo frontonas išlieka įskaitomi atitolinus kamerą.
+
+Sniego pagrindas yra #E6ECFF, jo šešėlis #928ABF, ledas #65A9C2, spygliai #28685E, maumedis #B7794F, langai #FFBC59, o magijos akcentas #63EFAC. Medžiagos sujungia viršūnių spalvas, švelnų tono perėjimą ir bendrą procedūrinę potėpių tekstūrą. Dangaus spalvas galima keisti medžiagoje `Violet hour`, rūką – scenos apšvietimo nustatymuose. Žaidimo metu matomumą taip pat valdo orų sistema.
+
+Visi šio rinkinio modeliai, potėpių tekstūra ir šešėliavimo kodas sukurti projektui. Palyginimui išsaugoti du tikri Game View kadrai aplanke `Screenshots`. Prieš taikant stilių turgui vertinama trobelės ir veikėjo siluetų, tako bei šukės įskaitomumas.

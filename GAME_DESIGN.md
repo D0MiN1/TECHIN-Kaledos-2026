@@ -6,3 +6,7 @@ Grinčas sudaužė Kalėdų Senelio kelrodę žvaigždę į 12 šukių. Jas reik
 Aikštė yra išbandymų ir pokalbių centras. Aštuoni prekeiviai siūlo d20 patikras, dovanas ir gebėjimų taškus. Dovanos ir šukės yra atskiri progreso tipai. WASD seka ekrano kryptis. Shift naudoja ištvermę. E pradeda pokalbį su artimiausiu matomu prekeiviu. Pelės ratukas keičia mastelį.
 
 Veikiantis išgyvenimo ciklas jungia šilumą, sveikatą, poreikius, orą, atsargas ir laiką. Krosnelė, laužas ir trobelė padeda atsigauti. Story palieka daugiau atsargų ir laiko tyrinėti. Survival ir Hardcore didina šalčio, nuovargio ir artėjančio vidurnakčio spaudimą.
+
+## Žibintų giraitės bandymas
+
+Atskiroje scenoje žaidėjas gali nueiti nuo apsnigto tako iki trobelės ir paimti šukę prie upelio. WASD valdo judėjimą kameros atžvilgiu, ratukas keičia priartinimą, E paima šukę. Šis epizodas skirtas meninei krypčiai įvertinti. Kampanijos tikslas išlieka surinkti 12 šukių iki Kūčių vidurnakčio.

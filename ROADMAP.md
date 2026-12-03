@@ -4,3 +4,8 @@
 3. Oficiali misija. Sukurti 12 šukių progresą, keturias paieškos vietoves ir vidurnakčio baigtį.
 4. Gruodžio 2–22 d. registruoti paskelbtus trukdžius ir integruoti kiekvieną atskiru commit.
 5. Windows x64 stabilumo, našumo ir istorijos patikra iki 2027-01-04 23:59 Lietuvos laiku.
+
+
+## Meninės krypties patvirtinimas
+
+Paruošta žaidžiama `LanternGrove` scena. Kitas etapas – autoriaus peržiūra įprastu ir artimu kameros masteliu. Platesnis turgaus ir misijos vietovių apipavidalinimas laukia patvirtinimo.
