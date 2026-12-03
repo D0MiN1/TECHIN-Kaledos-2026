@@ -1,0 +1,491 @@
+using System;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using static StorybookMesh;
+
+using System.Collections.Generic;
+
+// Bake facets into one mesh per prop. A submesh is shared by every face using the same pigment.
+internal sealed class StorybookMesh
+{
+    internal readonly List<Material> materials = new();
+    readonly List<List<int>> faces = new();
+    readonly List<Vector3> vertices = new();
+    readonly List<Color> colors = new();
+    internal static readonly Color White = Color.white;
+    internal void Face(Material m, Vector3 normal, Color tint, params Vector3[] points)
+    {
+        int sub = materials.IndexOf(m);
+        if (sub < 0) { sub=materials.Count; materials.Add(m); faces.Add(new List<int>()); }
+        bool flip=Vector3.Dot(Vector3.Cross(points[1]-points[0],points[2]-points[0]),normal)<0;
+        int offset=vertices.Count;
+        foreach (var p in points) { vertices.Add(p); colors.Add(tint.linear); }
+        for(int i=1;i<points.Length-1;i++)
+        {
+            faces[sub].Add(offset); faces[sub].Add(offset+(flip?i+1:i)); faces[sub].Add(offset+(flip?i:i+1));
+        }
+    }
+
+    internal void Loft(Material m, Vector3[][] rings, Color tint, float variation=.04f)
+    {
+        int n=rings[0].Length;
+        for(int j=1;j<rings.Length;j++)
+        {
+            Vector3 center=Vector3.zero;
+            foreach(var p in rings[j-1]) center+=p/n;
+            for(int i=0;i<n;i++)
+            {
+                int k=(i+1)%n;
+                var a=rings[j-1][i]; var b=rings[j-1][k];
+                var outwards=(a+b)*.5f-center; outwards.y=0;
+                var shade=tint*(1-variation*(.5f+.5f*Mathf.Sin(3.1f*i+j)));
+                Face(m,outwards,shade,a,rings[j][i],rings[j][k],b);
+            }
+        }
+        Face(m,Vector3.down,tint,rings[0]); Face(m,Vector3.up,tint,rings[rings.Length-1]);
+    }
+
+    internal static Vector3[] Ring(Vector3 center,float rx,float rz,int n,float angle=0)
+    {
+        var ring=new Vector3[n];
+        for(int i=0;i<n;i++)
+        {
+            float a=angle+2*Mathf.PI*i/n;
+            ring[i]=center+new Vector3(Mathf.Cos(a)*rx,0,Mathf.Sin(a)*rz);
+        }
+        return ring;
+    }
+
+    internal void Beam(Material mat,Vector3 start,Vector3 end,float r,float top,int sides=6)
+    {
+        var rotation=Quaternion.FromToRotation(Vector3.up,end-start);
+        var a=Ring(Vector3.zero,r,r,sides,Mathf.PI/4); var b=Ring(Vector3.zero,top,top,sides,Mathf.PI/4);
+        for(int i=0;i<sides;i++){a[i]=start+rotation*a[i]; b[i]=end+rotation*b[i];}
+        for(int i=0;i<sides;i++)
+        {
+            int k=(i+1)%sides; Face(mat,(a[i]+a[k])*.5f-start,White,a[i],b[i],b[k],a[k]);
+        }
+        Face(mat,start-end,White,a); Face(mat,end-start,White,b);
+    }
+
+    internal void Box(Material m,Vector3 center,Vector3 size)
+    {
+        Vector3 u=Vector3.up*size.y/2, x=Vector3.right*size.x/2,z=Vector3.forward*size.z/2;
+        Vector3[] Lower(Vector3 c)=>new[]{c-x-z,c+x-z,c+x+z,c-x+z};
+        Loft(m,new[]{Lower(center-u),Lower(center+u)},White);
+    }
+
+    internal void PaintLast(params Color[] values)
+    {
+        for(int i=0;i<values.Length;i++)colors[colors.Count-values.Length+i]=values[i].linear;
+    }
+    internal Mesh Bake(string name)
+    {
+        var mesh=new Mesh{name=name,subMeshCount=materials.Count};
+        mesh.SetVertices(vertices); mesh.SetColors(colors);
+        for(int i=0;i<faces.Count;i++) mesh.SetTriangles(faces[i],i);
+        mesh.RecalculateNormals(); mesh.RecalculateBounds(); return mesh;
+    }
+}
+
+internal static class StorybookGrove
+{
+    const string Dir="Assets/Storybook/";
+    const string ScenePath="Assets/Scenes/LanternGrove.unity";
+    static Material snow,ice,rock,wood,bark,leaf,red,gold,glass,magic;
+    static Transform stage;
+    static Vector3 P(float x,float y,float z)=>new(x,y,z);
+    static Color C(string hex){ColorUtility.TryParseHtmlString("#"+hex,out var c);return c;}
+
+    static T Save<T>(T asset,string path) where T : UnityEngine.Object
+    {
+        asset.name=System.IO.Path.GetFileNameWithoutExtension(path);
+        var existing=AssetDatabase.LoadAssetAtPath<T>(path);
+        if(!existing){AssetDatabase.CreateAsset(asset,path);return asset;}
+        EditorUtility.CopySerialized(asset,existing);
+        EditorUtility.SetDirty(existing);
+        UnityEngine.Object.DestroyImmediate(asset);
+        return existing;
+    }
+
+    static Material Pigment(string name,string rgb,string shadow,float grain,float glow,Texture2D paper)
+    {
+        var m=new Material(Shader.Find("TECHIN/Storybook/Painted surface")){name=name,enableInstancing=true};
+        m.SetColor("_BaseColor",C(rgb));m.SetColor("_Shade",C(shadow));m.SetFloat("_Grain",grain);
+        m.SetFloat("_Glow",glow);m.SetTexture("_Brush",paper);
+        return Save(m,Dir+name+".mat");
+    }
+
+    static Texture2D Paper()
+    {
+        const int n=128;
+        var tex=new Texture2D(n,n,TextureFormat.RGBA32,true,true){name="Dry gouache",wrapMode=TextureWrapMode.Repeat};
+        var pixels=new Color[n*n];
+        for(int y=0;y<n;y++)for(int x=0;x<n;x++)
+        {
+            float a=x*2*Mathf.PI/n,b=y*2*Mathf.PI/n;
+            float wash=.48f+.10f*Mathf.Sin(2*a+3*b+.8f*Mathf.Sin(3*b))
+                +.045f*Mathf.Sin(4*a-7*b+Mathf.Sin(a+b))+.025f*Mathf.Cos(9*a+23*b+2*Mathf.Sin(3*a))+.15f*(Mathf.PerlinNoise(3+Mathf.Cos(a)*2+Mathf.Sin(b),4+Mathf.Sin(a)+Mathf.Cos(b)*2)-.5f);
+            pixels[y*n+x]=new Color(wash,wash,wash);
+        }
+        tex.SetPixels(pixels);tex.Apply(true,true);return Save(tex,Dir+"Dry gouache.asset");
+    }
+
+    static GameObject Asset(string name,StorybookMesh brush,Action<GameObject> configure=null)
+    {
+        var mesh=brush.Bake(name);
+        mesh=Save(mesh,Dir+name+".asset");
+        var root=new GameObject(name);
+        root.AddComponent<MeshFilter>().sharedMesh=mesh;
+        root.AddComponent<MeshRenderer>().sharedMaterials=brush.materials.ToArray();
+        configure?.Invoke(root);
+        var prefab=PrefabUtility.SaveAsPrefabAsset(root,Dir+name+".prefab");
+        UnityEngine.Object.DestroyImmediate(root);return prefab;
+    }
+
+    static void ColliderBox(GameObject root,Vector3 c,Vector3 size)
+    {var box=root.AddComponent<BoxCollider>();box.center=c;box.size=size;}
+
+    static GameObject Fir()
+    {
+        var b=new StorybookMesh();
+        b.Beam(bark,P(0,0,0),P(.08f,4.5f,.05f),.22f,.055f,8);
+        for(int tier=0;tier<5;tier++)
+        {
+            float r=1.48f-tier*.245f,h=.72f+tier*.75f;
+            int count=9-tier;
+            b.Loft(leaf,new[]{Ring(P(0,h+.16f,0),r*.63f,r*.63f,count,tier*.79f),
+                Ring(P(.025f*tier,h+.9f,0),r*.14f,r*.14f,count,tier*.79f)},White,.14f);
+            for(int j=0;j<count;j++)
+            {
+                float a=j*2*Mathf.PI/count+tier*.79f;
+                Vector3 dir=P(Mathf.Sin(a),0,Mathf.Cos(a)), side=P(dir.z,0,-dir.x);
+                float span=r*(.86f+.14f*Mathf.Sin(16*a+1));
+                Vector3 hub=P(.025f*tier,h+.96f,0), tip=dir*span+P(0,h+.1f*Mathf.Cos(3*a),0);
+                Vector3 crown=Vector3.Lerp(hub,tip,.61f)+Vector3.up*.085f;
+                Vector3 left=Vector3.Lerp(hub,tip,.73f)-side*span*.38f;
+                Vector3 right=Vector3.Lerp(hub,tip,.73f)+side*span*.38f;
+                foreach(var edge in new[]{left,right})
+                {
+                    b.Face(leaf,Vector3.up,White,hub,edge,tip);
+                    b.Face(leaf,dir,White,edge,tip,edge-Vector3.up*.22f);
+                    var rim=Vector3.Lerp(edge,crown,.25f)+Vector3.up*.065f;
+                    var lip=Vector3.Lerp(tip,crown,.31f)+Vector3.up*.04f;
+                    b.Face(snow,Vector3.up,White,hub+Vector3.up*.05f,rim,crown+Vector3.up*.1f);
+                    b.Face(snow,Vector3.up,White,rim,lip,crown+Vector3.up*.1f);
+                }
+            }
+        }
+        return Asset("Quill spruce",b,g=>{var c=g.AddComponent<CapsuleCollider>();c.center=P(0,1.3f,0);c.height=2.6f;c.radius=.27f;});
+    }
+
+    static GameObject Stone(bool bank)
+    {
+        var b=new StorybookMesh();
+        var low=Ring(P(0,-.10f,0),1.2f,.81f,9);
+        var rim=Ring(P(-.08f,.48f,0),1.08f,.75f,9,.17f);
+        var cap=Ring(P(.06f,.67f,0),.74f,.64f,9,.22f);
+        var top=Ring(P(.08f,.87f,.1f),.32f,.22f,9,.25f);
+        for(int i=0;i<9;i++){rim[i].y+=.12f*Mathf.Sin(i*2);cap[i].y+=.06f*Mathf.Cos(i*2);}
+        b.Loft(bank?snow:rock,new[]{low,rim},White,.13f);
+        b.Loft(snow,new[]{rim,cap,top},White);
+        return Asset(bank?"Wind pillow":"Snowcap boulder",b,g=>{if(!bank)ColliderBox(g,P(0,.27f,0),P(1.7f,.65f,1));});
+    }
+
+    static GameObject Fence()
+    {
+        var b=new StorybookMesh();
+        for(int i=0;i<2;i++)
+        {
+            float x=i*2-1;
+            b.Beam(bark,P(x,0,0),P(x+.08f,1.22f,0),.14f,.10f);
+            b.Beam(snow,P(x+.08f,1.18f,0),P(x+.08f,1.28f,0),.13f,.07f);
+        }
+        for(int i=0;i<2;i++){float y=.38f+i*.53f;b.Beam(wood,P(-1.06f,y,0),P(1.08f,y+.08f,0),.095f,.08f);}
+        b.Beam(snow,P(-1.03f,1.0f,0),P(1.05f,1.07f,0),.062f,.054f);
+        return Asset("Split rail",b,g=>ColliderBox(g,P(0,.55f,0),P(2.15f,1.1f,.18f)));
+    }
+
+    static GameObject Lantern()
+    {
+        var b=new StorybookMesh();
+        b.Beam(bark,P(0,0,0),P(-.13f,2.4f,0),.13f,.095f);
+        b.Beam(wood,P(-.14f,2.38f,0),P(.67f,2.55f,0),.10f,.075f);
+        b.Beam(wood,P(-.1f,1.9f,0),P(.38f,2.46f,0),.055f,.05f);
+        b.Beam(gold,P(.50f,2.5f,0),P(.5f,2.19f,0),.023f,.02f);
+        var c=P(.50f,0,0);
+        Vector3[] R(float y,float r)=>Ring(c+Vector3.up*y,r,r,4,Mathf.PI/4);
+        b.Loft(wood,new[]{R(2.02f,.35f),R(2.24f,.065f)},White);
+        b.Loft(glass,new[]{R(1.62f,.14f),R(2.02f,.246f)},White);
+        b.Loft(gold,new[]{R(1.54f,.07f),R(1.63f,.2f)},White);
+        for(int i=0;i<4;i++) b.Beam(bark,R(1.62f,.17f)[i],R(2.02f,.255f)[i],.023f,.024f);
+        return Asset("Wayfarer lantern",b,g=>ColliderBox(g,P(0,1.1f,0),P(.23f,2.2f,.23f)));
+    }
+
+    static GameObject Shard()
+    {
+        var b=new StorybookMesh();
+        b.Loft(magic,new[]{Ring(P(-.05f,.04f,0),.035f,.03f,5),Ring(P(0,.53f,0),.27f,.21f,5,.3f),
+            Ring(P(.18f,1.13f,0),.022f,.018f,5,.6f)},White,.35f);
+        for(int i=0;i<9;i++)
+        {
+            float a=(i*22+26)*Mathf.Deg2Rad, e=a+22*Mathf.Deg2Rad;
+            b.Beam(gold,P(.39f*Mathf.Cos(a),.63f+.34f*Mathf.Sin(a),.08f),
+                P(.39f*Mathf.Cos(e),.63f+.34f*Mathf.Sin(e),.08f),.022f,.018f,4);
+        }
+        return Asset("Waystar splinter",b,g=>{var s=g.AddComponent<SupplyTarget>();s.itemId="shard";
+            s.interactionOffset = Vector3.up * .62f; s.focusRenderer=g.GetComponent<Renderer>();});
+    }
+
+
+    static GameObject Cabin()
+    {
+        var b=new StorybookMesh();
+        const float front=-1.52f;
+        void Box(Material m,float x,float y,float z,float w,float h,float d)=>b.Box(m,P(x,y,z),P(w,h,d));
+        Box(rock,0,.14f,0,4,.28f,3.2f);
+        Box(wood,0,1.35f,1.48f,3.95f,2.4f,.18f);
+        foreach(int s in new[]{-1,1})
+        {
+            Box(wood,s*1.93f,1.36f,0,.18f,2.5f,3.1f);
+            Box(red,s*1.25f,1.35f,front,1.45f,2.43f,.16f);
+            b.Beam(bark,P(s*1.89f,.15f,front-.10f),P(s*1.97f,2.75f,front-.10f),.14f,.12f,5);
+            b.Beam(wood,P(s*.57f,.17f,front-.13f),P(s*.57f,2.2f,front-.13f),.10f,.095f);
+            Box(bark,s*1.25f,1.40f,-1.64f,.96f,1.16f,.12f);
+            Box(glass,s*1.25f,1.41f,-1.72f,.73f,.90f,.05f);
+            Box(wood,s*1.25f,1.41f,-1.76f,.062f,.91f,.035f);
+            Box(wood,s*1.25f,1.46f,-1.76f,.75f,.06f,.035f);
+            Box(snow,s*1.25f,.89f,-1.74f,1.03f,.085f,.28f);
+            Box(bark,s*1.25f,2.04f,-1.73f,1.05f,.09f,.27f);
+            Box(glass,s*2.045f,1.45f,.12f,.04f,1.03f,.91f);
+            Box(wood,s*2.08f,1.45f,.12f,.06f,1.12f,.075f);
+            Box(wood,s*2.08f,1.45f,.12f,.06f,.07f,.99f);
+        }
+        foreach(float z in new[]{front,1.5f})
+        {
+            b.Face(red,Vector3.forward*Mathf.Sign(z),White,P(-2,2.52f,z),P(0,4.52f,z),P(2,2.52f,z));
+            b.Beam(bark,P(-2.04f,2.56f,z-.10f),P(2.04f,2.56f,z-.10f),.12f,.12f);
+        }
+        Box(bark,0,2.28f,front,1.08f,.55f,.15f);
+        // Amber diamond and gold chevrons set into the front gable.
+        b.Face(glass,Vector3.back,White,P(0,2.84f,-1.57f),P(.32f,3.23f,-1.57f),P(0,3.68f,-1.57f),P(-.32f,3.23f,-1.57f));
+        for(int s=-1;s<=1;s+=2)
+        {
+            b.Beam(gold,P(0,3.83f,-1.63f),P(s*.5f,3.22f,-1.63f),.037f,.037f);
+            b.Beam(gold,P(s*.50f,3.22f,-1.63f),P(s*.72f,3.36f,-1.63f),.037f,.025f);
+        }
+        // Sagging planes lift at the tips like the corners of a bound book.
+        Vector3 Roof(int side,float u,float z)
+        {
+            float lift=.22f*Mathf.Pow(Mathf.Abs(z)/2.05f,3);
+            return P(side*u*2.53f,4.56f-2.95f*u+1.00f*u*u+lift*(1+.55f*u),z);
+        }
+        foreach(int s in new[]{-1,1})
+        for(int band=0;band<5;band++)for(int row=0;row<8;row++)
+        {
+            float u=band/5f,v=(band+1)/5f,z=-2.05f+row*.5125f,zz=z+.5125f;
+            Vector3 a=Roof(s,u,z),c=Roof(s,v,z),d=Roof(s,v,zz),e=Roof(s,u,zz);
+            b.Face(bark,Vector3.up,White,a,c,d,e);
+            Vector3 up=Vector3.up*.14f;
+            var tint=Color.Lerp(Color.white,C("cdd9f0"),.18f+.13f*Mathf.Sin(band+row));
+            b.Face(snow,Vector3.up,tint,a+up,c+up,d+up,e+up);
+            if(row==0) b.Face(wood,Vector3.back,White,a,a+up,c+up,c);
+            if(row==7) b.Face(wood,Vector3.forward,White,e,e+up,d+up,d);
+            if(band==4)b.Face(snow,Vector3.right*s,tint,c,c+up,d+up,d);
+            if(row==0)b.Beam(red,a+Vector3.back*.035f,c+Vector3.back*.035f,.09f,.095f);
+        }
+        for(int i=0;i<5;i++)
+        {
+            float z=-2.15f+i*.88f;
+            b.Beam(gold,Roof(1,0,z)+Vector3.up*.21f,Roof(1,0,z+.87f)+Vector3.up*.21f,.068f,.065f);
+        }
+        for(int side=-1;side<=1;side+=2)
+        {
+            Vector3 basePoint=P(0,4.93f,-2.14f);
+            b.Beam(gold,basePoint,basePoint+P(.21f*side,.23f,-.04f),.049f,.035f);
+            b.Beam(gold,basePoint+P(.21f*side,.23f,-.04f),basePoint+P(.18f*side,.44f,-.06f),.035f,.009f);
+        }
+        Box(rock,1.02f,4.22f,.72f,.55f,1.72f,.59f);
+        Box(red,1.02f,5.04f,.72f,.72f,.18f,.76f);
+        Box(snow,1.02f,5.17f,.72f,.78f,.11f,.8f);
+        Box(bark,1.02f,5.24f,.72f,.36f,.04f,.36f);
+        for(int i=0;i<3;i++)Box(rock,0,.04f+i*.046f,-2.61f+i*.32f,1.7f-i*.12f,.09f+i*.09f,.36f);
+        return Asset("Gilt gable refuge",b,g=>{
+            ColliderBox(g,P(-1.93f,1.35f,0),P(.18f,2.7f,3.1f));ColliderBox(g,P(1.93f,1.35f,0),P(.18f,2.7f,3.1f));
+            ColliderBox(g,P(0,1.35f,1.48f),P(4,2.7f,.18f));
+            foreach(int s in new[]{-1,1})ColliderBox(g,P(s*1.25f,1.35f,front),P(1.45f,2.7f,.18f));
+            ColliderBox(g,P(0,.12f,0),P(3.9f,.24f,3.1f));
+            var room=new GameObject("Sheltered interior");room.transform.SetParent(g.transform,false);
+            room.transform.localPosition=Vector3.up*1.3f;room.AddComponent<WinterShelter>().size=P(3.8f,2.8f,2.95f);
+        });
+    }
+
+    static float Creek(float z)=>-5.8f+1.7f*Mathf.Sin(z*.29f)+.55f*Mathf.Sin(z*.59f);
+    static float Height(float x,float z)
+    {
+        float shore=Mathf.SmoothStep(0,1,Mathf.Clamp01((Mathf.Abs(x-Creek(z))-1.12f)/1.18f));
+        float rolls=.22f+.19f*Mathf.Sin(.53f*x+.17f*z)+.15f*Mathf.Sin(.75f*z-.2f*x);
+        return Mathf.Lerp(-.44f,rolls,shore);
+    }
+    static void Ground()
+    {
+        var b=new StorybookMesh();
+        for(int z=-26;z<33;z++)for(int x=-31;x<32;x++)
+        {
+            Vector3 A(int xx,int zz)=>P(xx,Height(xx,zz),zz);
+            Color Wash(Vector3 p)
+            {
+                float pathX=1.2f+Mathf.Sin((p.z+1)*.52f)*1.25f;
+                float path=Mathf.Exp(-Mathf.Pow((p.x-pathX)/1.2f,2))*Mathf.Clamp01((4-p.z)*.6f);
+                float lamp=Mathf.Exp(-((p.x+.9f)*(p.x+.9f)+(p.z-.2f)*(p.z-.2f))*.9f);
+                float porch=Mathf.Exp(-((p.x-2)*(p.x-2)+(p.z-1)*(p.z-1))*.22f);
+                Color shade=Color.Lerp(C("dee8fe"),C("acc6ee"),path*.8f);
+                return Color.Lerp(shade,C("ffe0a5"),Mathf.Clamp01(porch*.85f+lamp*.65f));
+            }
+            var p0=A(x,z);var p1=A(x,z+1);var p2=A(x+1,z+1);var p3=A(x+1,z);
+            b.Face(snow,Vector3.up,White,p0,p1,p2,p3);
+            b.PaintLast(Wash(p0),Wash(p1),Wash(p2),Wash(p3));
+        }
+        for(int i=-52;i<66;i++)
+        {
+            float z=i*.5f,zz=z+.5f;
+            Vector3 Pt(float s,float t)=>P(Creek(t)+s,-.26f,t);
+            var hue=Color.Lerp(White,C("82adc5"),.3f+.23f*Mathf.Sin(z*.37f));
+            b.Face(ice,Vector3.up,hue,Pt(-2,z),Pt(-2,zz),Pt(2,zz),Pt(2,z));
+            if(i%3==0)
+            {
+                float dx=.56f*Mathf.Sin(i);
+                b.Face(snow,Vector3.up,C("bcdde3"),Pt(dx-.55f,z)+Vector3.up*.009f,Pt(dx+.23f,zz)+Vector3.up*.009f,Pt(dx+.30f,zz)+Vector3.up*.009f);
+            }
+        }
+        var ground=Asset("Illustrated riverbank",b,g=>g.AddComponent<MeshCollider>().sharedMesh=g.GetComponent<MeshFilter>().sharedMesh);
+        Place(ground,0,0,0,Vector3.one,0);
+    }
+    static GameObject Place(GameObject prefab,float x,float z,float yaw,Vector3 scale,float? y=null)
+    {
+        var obj=(GameObject)PrefabUtility.InstantiatePrefab(prefab,stage);
+        obj.transform.localPosition=P(x,y??Height(x,z),z);
+        obj.transform.localRotation=Quaternion.Euler(0,yaw,0);
+        obj.transform.localScale=scale;
+        return obj;
+    }
+
+
+    static void Dress()
+    {
+        var fir=Fir();var stone=Stone(false);var bank=Stone(true);var fence=Fence();
+        var lamp=Lantern();var hut=Cabin();var splinter=Shard();
+        var random=new System.Random(2147);
+        float Random(float min,float max)=>Mathf.Lerp(min,max,(float)random.NextDouble());
+        var home=Place(hut,2,3.8f,-23,Vector3.one*1.14f);
+        var glow= new GameObject("Porch amber").AddComponent<Light>();
+        glow.transform.SetParent(home.transform,false);glow.transform.localPosition=P(.1f,1.9f,-2.14f);
+        glow.type=LightType.Point;glow.color=C("ffb55b");glow.range=6;glow.intensity=2.7f;glow.shadows=LightShadows.None;
+        foreach(var p in new[]{P(-.95f,0,.2f),P(4.5f,0,-2.5f),P(-7.3f,0,-1.7f)})
+            Place(lamp,p.x,p.z,Random(-28,40),Vector3.one);
+        foreach(var p in new[]{P(5.3f,0,-1.4f),P(6.6f,0,.1f),P(7.5f,0,1.9f),P(-.4f,0,5.4f),P(-2.2f,0,5.3f)})
+            Place(fence,p.x,p.z,p.x>3?-55:3,Vector3.one);
+        // Keep the approach clear. Stagger crowns in depth and leave gaps across the skyline.
+        foreach(var p in new[]{P(-8,1.14f,3),P(-9.7f,1.42f,5.5f),P(-6.6f,.87f,7.8f),P(-3.3f,1.25f,8.5f),
+            P(-1.6f,.84f,9.3f),P(4.8f,1.37f,9),P(7.9f,1.25f,5),P(9.8f,.94f,2),P(9,.83f,-3.3f),
+            P(-10,1.12f,-4),P(-8.8f,.68f,-6.8f),P(8.7f,.73f,-7.2f)})
+            Place(fir,p.x,p.z,Random(0,359),Vector3.one*p.y);
+        for(int i=0;i<31;i++)
+        {
+            float x=Random(-22,22),z=Random(12,27);
+            Place(fir,x,z,Random(0,359),Vector3.one*Random(.9f,1.9f));
+        }
+        for(int i=0;i<25;i++)
+        {
+            float z=Random(-11,14);float x=Creek(z)+(i%2==0?1:-1)*Random(1.45f,2.4f);
+            Place(stone,x,z,Random(0,359),Vector3.one*Random(.36f,.81f));
+        }
+        for(int i=0;i<5;i++)Place(stone,Creek(-2)-1.5f+i*.73f,-2+.14f*Mathf.Sin(i),i*42,P(.4f,.42f,.5f),-.38f);
+        for(int i=0;i<22;i++)
+        {
+            float z=Random(-12,10),x=Random(6,13)*(i%2==0?1:-1);
+            Place(bank,x,z,Random(-40,40),P(Random(1.1f,2.9f),Random(.3f,.64f),Random(.8f,1.8f)));
+        }
+        // Tiny russet rose hips and ochre reeds punctuate the blue shore.
+        var brush=new StorybookMesh();
+        for(int i=0;i<12;i++)
+        {
+            float a=Random(0,6.28f);var tip=P(Mathf.Sin(a)*Random(.16f,.56f),Random(.28f,.8f),Mathf.Cos(a)*.35f);
+            brush.Beam(wood,Vector3.zero,tip,.027f,.009f,4);
+            brush.Loft(red,new[]{Ring(tip-Vector3.up*.045f,.025f,.024f,5),Ring(tip,.055f,.05f,5),Ring(tip+Vector3.up*.045f,.02f,.02f,5)},White);
+        }
+        var briar=Asset("Rose hip spray",brush);
+        for(int i=0;i<37;i++)
+        {
+            float z=Random(-12,12);float x=i%3==0?Random(4.8f,8):Creek(z)+(i%2==0?1:-1)*Random(1.55f,2.5f);
+            Place(briar,x,z,Random(0,360),Vector3.one*Random(.55f,1));
+        }
+        var crystal=Place(splinter,-2.7f,-3.9f,24,Vector3.one);
+        var fx=new GameObject("Grinch fireflies").AddComponent<ParticleSystem>();
+        fx.transform.SetParent(crystal.transform,false);fx.transform.localPosition=Vector3.up*.30f;
+        fx.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
+        var main=fx.main;main.startLifetime=3.1f;main.startSpeed=.23f;main.startSize=new ParticleSystem.MinMaxCurve(.08f,.18f);
+        main.maxParticles=24;main.startRotation=new ParticleSystem.MinMaxCurve(0,1);
+        var emit=fx.emission;emit.rateOverTime=5;
+        var shape=fx.shape;shape.shapeType=ParticleSystemShapeType.Sphere;shape.radius=.67f;
+        var velocity=fx.velocityOverLifetime;velocity.enabled=true;velocity.y=.18f;
+        var fade=fx.colorOverLifetime;fade.enabled=true;
+        var grad=new Gradient();
+        grad.SetKeys(new[]{new GradientColorKey(Color.white,0),new GradientColorKey(Color.white,1)},
+            new[]{new GradientAlphaKey(0,0),new GradientAlphaKey(1,.24f),new GradientAlphaKey(0,1)});
+        fade.color=grad;
+        var spark=new Material(Shader.Find("TECHIN/Storybook/Star mote"));
+        spark.SetColor("_Tint",C("81ffd4"));spark=Save(spark,Dir+"Grinch phosphor.mat");
+        fx.GetComponent<ParticleSystemRenderer>().sharedMaterial=spark;
+        fx.Play();
+    }
+
+    [MenuItem("TECHIN/Bake Lantern Grove art slice")]
+    public static void Build()
+    {
+        if (EditorApplication.isPlaying)
+            throw new InvalidOperationException("Exit Play Mode before baking the slice.");
+        var paper=Paper();
+        snow=Pigment("Blue porcelain snow","e6ecff","928abf",.37f,.03f,paper);
+        ice=Pigment("Glacier ink","65a9c2","6981ae",.52f,.10f,paper);
+        rock=Pigment("Amethyst slate","8e82a0","8682ad",.95f,0,paper);
+        wood=Pigment("Honey larch","b7794f","9a7990",.9f,.04f,paper);
+        bark=Pigment("Ink bark","66505b","827ba5",.8f,0,paper);
+        leaf=Pigment("Midnight needles","28685e","697a9b",.7f,.02f,paper);
+        red=Pigment("Madder lacquer","be6357","96769c",.7f,.04f,paper);
+        gold=Pigment("Old gold","e1ad61","a58aa0",.5f,.14f,paper);
+        glass=Pigment("Amber lamplight","ffbc59","e0ad93",.24f,.95f,paper);
+        magic=Pigment("Verdigris starfire","63efac","3f858d",.75f,.63f,paper);
+        var scene=EditorSceneManager.OpenScene("Assets/Scenes/IsometricLab.unity");
+        if(!EditorSceneManager.SaveScene(scene,ScenePath,true))throw new Exception("Cannot create slice");
+        scene=EditorSceneManager.OpenScene(ScenePath);
+        var explorer=UnityEngine.Object.FindAnyObjectByType<ExplorerController>();
+        var rig=UnityEngine.Object.FindAnyObjectByType<IsometricCamera>();
+        var sun=UnityEngine.Object.FindAnyObjectByType<Light>();
+        foreach(var candidate in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude))
+            if(candidate.type==LightType.Directional)sun=candidate;
+        foreach(var obj in scene.GetRootGameObjects())
+            if(obj!=explorer.gameObject && obj!=rig.gameObject && obj!=sun.gameObject)UnityEngine.Object.DestroyImmediate(obj);
+        stage=new GameObject("Lantern Grove").transform;stage.rotation=Quaternion.Euler(0,45,0);
+        Ground();Dress();
+        explorer.transform.position=stage.TransformPoint(P(.12f,Height(.12f,.1f)+.12f,.1f));
+        rig.size=8.2f;rig.maximumSize=11;rig.minimumSize=4.5f;
+        rig.transform.rotation=Quaternion.Euler(rig.pitch,rig.yaw,0);
+        rig.transform.position=explorer.transform.position+Vector3.up-rig.transform.forward*rig.distance;
+        rig.GetComponent<Camera>().orthographicSize=rig.size;
+        sun.name="Evening key";sun.transform.rotation=Quaternion.Euler(37,-54,0);
+        sun.color=C("ffdfbd");sun.intensity=1.28f;sun.shadows=LightShadows.Soft;sun.shadowStrength=.66f;
+        RenderSettings.sun=sun;RenderSettings.ambientMode=AmbientMode.Trilight;
+        RenderSettings.ambientSkyColor=C("b4c6e4");RenderSettings.ambientEquatorColor=C("a092b1");
+        RenderSettings.ambientGroundColor=C("635d81");
+        RenderSettings.fog=true;RenderSettings.fogMode=FogMode.Linear;RenderSettings.fogStartDistance=21;
+        RenderSettings.fogEndDistance=64;RenderSettings.fogColor=C("b1aac7");
+        var sky=new Material(Shader.Find("TECHIN/Storybook/Evening wash"));sky=Save(sky,Dir+"Violet hour.mat");RenderSettings.skybox=sky;
+        EditorSceneManager.MarkSceneDirty(scene);
+        if(!EditorSceneManager.SaveScene(scene))throw new Exception("Cannot save slice");
+        AssetDatabase.SaveAssets();
+    }
+}
+
