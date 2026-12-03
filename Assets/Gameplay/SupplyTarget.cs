@@ -4,6 +4,18 @@ public enum SupplyKind { Pickup, Resource, Container, Door, Mechanism, Letter, F
 public sealed class SupplyTarget : WorldTarget
 {
     public SupplyKind kind;
+    public Vector3 interactionOffset;
+    public override Vector3 Point => transform.TransformPoint(interactionOffset);
+    public Renderer focusRenderer;
+    private MaterialPropertyBlock focus;
+    public override void SetHighlighted(bool selected)
+    {
+        if (!focusRenderer) return;
+        if (!selected) { focusRenderer.SetPropertyBlock(null); return; }
+        focus ??= new MaterialPropertyBlock();
+        focus.SetFloat("_Glow", 1.65f);
+        focusRenderer.SetPropertyBlock(focus);
+    }
     public string itemId;
     [Min(1)] public int quantity = 1;
     public ItemStack[] contents;
