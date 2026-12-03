@@ -110,5 +110,11 @@ MonoBehaviour:
     shards: 0
     events:
     - archive
+  - lt: Įženk į klampią pusnį ir iš jos išbrisk
+    en: Enter the deep drift and make your way out
+    optional: 1
+    shards: 0
+    events:
+    - challenge-01.completed
   trialMinutes: 90
   searchSeconds: 2

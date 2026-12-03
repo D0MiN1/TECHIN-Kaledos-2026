@@ -24,6 +24,7 @@ public sealed class ExplorerController : MonoBehaviour
     private Vector3 spawn, travel;
     private float fall;
     private bool inDeepSnow;
+    private System.Func<string,bool> hasStoryEvent;
     private ExplorerStamina endurance;
     private void Awake()
     {
@@ -31,6 +32,7 @@ public sealed class ExplorerController : MonoBehaviour
         spawn=transform.position;
         motor=GetComponent<CharacterController>();
         adventure=GetComponent<MarketAdventure>() ?? gameObject.AddComponent<MarketAdventure>();
+        if (adventure.Story) hasStoryEvent = adventure.Story.HasEvent;
         if (!rig && Camera.main) rig = Camera.main.GetComponent<ExplorerCamera>();
         standingHeight = motor.height;
         standingCenter = motor.center;
@@ -58,9 +60,18 @@ public sealed class ExplorerController : MonoBehaviour
         travel = Vector3.MoveTowards(travel, direction * speed, acceleration * Time.deltaTime);
         if(travel.sqrMagnitude>.015f)
             transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(travel),turnSpeed*Time.deltaTime);
-        bool covered = StickySnowdrift.Covers(transform.position);
-        if (covered && !inDeepSnow) adventure.Notify(adventure.T("Klampi pusnis · judėjimas ½", "Deep drift · half speed"));
-        inDeepSnow = covered;
+        var drift = StickySnowdrift.Definition;
+        bool covered = StickySnowdrift.Covers(transform.position) && drift.Available(hasStoryEvent);
+        if (covered != inDeepSnow)
+        {
+            if (covered)
+            {
+                adventure.Notify(adventure.T("Klampi pusnis · judėjimas ½", "Deep drift · half speed"));
+                if (adventure.Story) drift.Encounter(hasStoryEvent, adventure.Story.Record);
+            }
+            else if (adventure.Story) drift.Complete(hasStoryEvent, adventure.Story.Record);
+            inDeepSnow = covered;
+        }
         float terrainFactor = covered ? StickySnowdrift.MovementFactor : 1f;
         Vector3 groundTravel = travel * terrainFactor;
         if(motor.isGrounded && Physics.Raycast(transform.position+Vector3.up*.25f,Vector3.down,out var hit,.7f,~0,QueryTriggerInteraction.Ignore)

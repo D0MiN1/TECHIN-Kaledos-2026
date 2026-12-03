@@ -88,7 +88,7 @@ public sealed class StoryTrialTests
             Use(story,"beacon");
             Assert.AreEqual(JourneyState.Victory,story.State);
             Assert.IsTrue(story.book.quests.Where(q=>!q.optional).All(story.Complete));
-            Assert.IsFalse(story.Complete(story.book.quests.Single(q=>q.optional)));
+            Assert.IsFalse(story.Complete(story.book.quests.Single(q=>System.Array.IndexOf(q.events,"archive") >= 0)));
         }
         finally { PlayerPrefs.DeleteKey(slot); PlayerPrefs.Save(); }
         yield return new ExitPlayMode();
