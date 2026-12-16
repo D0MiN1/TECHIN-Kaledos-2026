@@ -85,7 +85,7 @@ public sealed class IcicleTests
             Assert.IsFalse(ice.spike.gameObject.activeSelf);
             Assert.IsFalse(ice.enabled);
         }
-        finally { PlayerPrefs.DeleteKey(key); PlayerPrefs.Save(); }
+        finally { JourneyFiles.RemoveTestSlot(key); PlayerPrefs.Save(); }
         yield return new ExitPlayMode();
     }
 }

@@ -17,7 +17,7 @@ public sealed class StoryCampaign : MonoBehaviour
     public bool FinaleOpen => Count == 12;
     public bool HasEvent(string id) => eventsSeen.Contains(id);
     public bool HasShard(string id) => collected.Contains(id);
-    public bool CanResume => PlayerPrefs.HasKey(saveKey);
+    public bool CanResume => JourneyFiles.Exists(saveKey);
     public event Action<string> StoryEvent;
 
     void Start()
@@ -89,7 +89,11 @@ public sealed class StoryCampaign : MonoBehaviour
 
     [Serializable] class Checkpoint
     {
-        public int version = 1;
+        public int version = 2;
+        public float stamina;
+        public bool canSprint;
+        public string tool, clothing;
+        public List<Drop> drops = new();
         public string[] shards, eventsSeen;
         public ItemStore.Snapshot bag;
         public string vitals;
@@ -100,34 +104,55 @@ public sealed class StoryCampaign : MonoBehaviour
         public FallingIcicle.Snapshot[] icicles;
         public List<Node> nodes = new();
     }
+    [Serializable] class Drop { public string item; public Vector3 position; }
     [Serializable] class Node { public string id; public int quantity; public float fuel; public bool active, switched; }
     SupplyTarget[] Nodes() => Array.FindAll(FindObjectsByType<SupplyTarget>(FindObjectsInactive.Include),
         node => node.gameObject.scene == gameObject.scene && !string.IsNullOrEmpty(node.storyNode));
-    public void SaveCheckpoint()
+    public bool SaveCheckpoint()
     {
-        if(State != JourneyState.Playing && State != JourneyState.Paused) return;
+        if(State != JourneyState.Playing && State != JourneyState.Paused) return false;
         var data = new Checkpoint { shards = new List<string>(collected).ToArray(), eventsSeen = new List<string>(eventsSeen).ToArray(),
             vitals = JsonUtility.ToJson(Winter.Vitals), mode = Winter.Mode, weather = Winter.CaptureWeather(), bag = player.Supplies.Bag.Capture(),
             position = transform.position, heading = transform.eulerAngles.y };
+        var endurance = GetComponent<ExplorerStamina>();
+        data.stamina = endurance.Fraction;
+        data.canSprint = endurance.CanSprint;
+        data.tool = player.Supplies.Tool;
+        data.clothing = player.Supplies.Clothing;
+        foreach (var target in FindObjectsByType<SupplyTarget>(FindObjectsInactive.Exclude))
+            if (target.IsDrop) data.drops.Add(new Drop { item=target.itemId, position=target.transform.position });
         var hazards = FindObjectsByType<FallingIcicle>(FindObjectsInactive.Exclude);
         data.icicles = Array.ConvertAll(hazards, hazard => hazard.Capture());
         foreach(var n in Nodes()) data.nodes.Add(new Node{ id=n.storyNode, quantity=n.quantity, fuel=n.FuelLeft,
             active=n.gameObject.activeSelf, switched=n.Activated });
-        PlayerPrefs.SetString(saveKey,JsonUtility.ToJson(data));
-        PlayerPrefs.Save();
+        return JourneyFiles.Write(saveKey,JsonUtility.ToJson(data));
     }
     public bool LoadCheckpoint()
     {
         if(State != JourneyState.NewGame || !CanResume) return false;
+        return JourneyFiles.Load(saveKey,RestoreCheckpoint);
+    }
+    bool RestoreCheckpoint(string json)
+    {
         try
         {
-            var d = JsonUtility.FromJson<Checkpoint>(PlayerPrefs.GetString(saveKey));
-            if(d == null || d.version != 1 || d.shards == null || d.eventsSeen == null || d.nodes == null ||
+            var d = JsonUtility.FromJson<Checkpoint>(json);
+            if(d == null || (d.version != 1 && d.version != 2) || d.shards == null || d.eventsSeen == null || d.nodes == null ||
                 string.IsNullOrEmpty(d.vitals) || Array.Exists(d.shards,id=>book.Find(id)==null) ||
                 new HashSet<string>(d.shards).Count != d.shards.Length) return false;
             var restored = new WinterVitals(Winter.Balance);
             JsonUtility.FromJsonOverwrite(d.vitals,restored);
-            if(restored.Ended || !player.Supplies.Bag.Restore(d.bag)) return false;
+            if (restored.Ended || !float.IsFinite(restored.MinutesLeft) || !float.IsFinite(d.position.sqrMagnitude) ||
+                d.nodes.Exists(n => n == null || n.quantity < 0) || d.bag?.stacks == null ||
+                (d.version == 2 && (d.drops == null || d.drops.Exists(drop => drop == null ||
+                player.Supplies.Bag.Catalog.Find(drop.item) == null || !float.IsFinite(drop.position.sqrMagnitude))))) return false;
+            if (!player.Supplies.Bag.Restore(d.bag)) return false;
+            if (d.version == 2)
+            {
+                GetComponent<ExplorerStamina>().Load(d.stamina,d.canSprint);
+                player.Supplies.LoadEquipment(d.tool,d.clothing);
+                foreach(var drop in d.drops) SupplyTarget.CreateDrop(drop.position,drop.item);
+            }
             JsonUtility.FromJsonOverwrite(d.vitals,Winter.Vitals);
             Winter.Mode=d.mode;
             Winter.RestoreWeather(d.weather);
@@ -144,8 +169,7 @@ public sealed class StoryCampaign : MonoBehaviour
                     int index = Array.FindIndex(d.icicles, saved => saved.id == hazard.rockId);
                     if (index >= 0) hazard.Restore(d.icicles[index]);
                 }
-            var motor=GetComponent<CharacterController>(); motor.enabled=false;
-            transform.SetPositionAndRotation(d.position,Quaternion.Euler(0,d.heading,0)); motor.enabled=true;
+            GetComponent<ExplorerController>().RestorePosition(d.position,Quaternion.Euler(0,d.heading,0));
             State=JourneyState.Playing;
             return true;
         }

@@ -7,6 +7,12 @@ public sealed class ExplorerStamina : MonoBehaviour
     public float Fraction { get; private set; } = 1;
     public bool CanSprint { get; private set; } = true;
 
+    public void Load(float fraction, bool canSprint)
+    {
+        Fraction = Mathf.Clamp01(fraction);
+        CanSprint = canSprint && Fraction > 0;
+    }
+
     public void Restore(float fraction)
     {
         Fraction = Mathf.Clamp01(Fraction + Mathf.Max(0, fraction));

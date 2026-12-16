@@ -54,6 +54,7 @@ public sealed class SupplyTarget : WorldTarget
     private Quaternion closed;
     private void Awake() => closed = transform.localRotation;
 
+    public bool IsDrop { get; private set; }
     public static SupplyTarget CreateDrop(Vector3 position, string id)
     {
         var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -62,6 +63,7 @@ public sealed class SupplyTarget : WorldTarget
         go.transform.position = position;
         go.transform.localScale = Vector3.one * .32f;
         var target = go.AddComponent<SupplyTarget>();
+        target.IsDrop = true;
         target.itemId = id;
         return target;
     }

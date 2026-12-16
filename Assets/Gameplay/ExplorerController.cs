@@ -43,6 +43,16 @@ public sealed class ExplorerController : MonoBehaviour
                 animator.gameObject.AddComponent<TravellerWalk>();
         }
     }
+    public void RestorePosition(Vector3 position, Quaternion rotation)
+    {
+        motor.enabled = false;
+        transform.SetPositionAndRotation(position,rotation);
+        motor.enabled = true;
+        travel = Vector3.zero;
+        fall = 0;
+        inDeepSnow = StickySnowdrift.Covers(position) && StickySnowdrift.Definition.Available(hasStoryEvent);
+    }
+
     private void Update()
     {
         if (!motor.enabled || adventure.BlocksInput || Time.timeScale == 0)

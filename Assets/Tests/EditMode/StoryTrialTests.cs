@@ -90,7 +90,7 @@ public sealed class StoryTrialTests
             Assert.IsTrue(story.book.quests.Where(q=>!q.optional).All(story.Complete));
             Assert.IsFalse(story.Complete(story.book.quests.Single(q=>System.Array.IndexOf(q.events,"archive") >= 0)));
         }
-        finally { PlayerPrefs.DeleteKey(slot); PlayerPrefs.Save(); }
+        finally { JourneyFiles.RemoveTestSlot(slot); PlayerPrefs.Save(); }
         yield return new ExitPlayMode();
     }
 

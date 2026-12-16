@@ -49,6 +49,13 @@ public sealed class PlayerSupplies : MonoBehaviour
         }
     }
 
+    public void LoadEquipment(string tool, string clothing)
+    {
+        Tool = tool;
+        Clothing = clothing;
+        ReconcileEquipment();
+    }
+
     public void ReconcileEquipment()
     {
         if (Tool != null && Bag.Count(Tool) == 0) Tool = null;

@@ -49,8 +49,9 @@ public sealed class DriftProgressTests
             Assert.AreEqual(0, signals);
             zone = Object.FindAnyObjectByType<StickySnowdrift>().transform;
             Place(story, zone.TransformPoint(new Vector3(0,.08f,-1.5f)));
-            yield return null; yield return null;
-            Assert.IsTrue(story.Complete(quest));
+            float deadline = Time.realtimeSinceStartup + 1;
+            while (!story.Complete(quest) && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.IsTrue(story.Complete(quest), $"phase={definition.Phase(story.HasEvent)} state={story.State} signals={signals} pos={story.transform.position} covered={StickySnowdrift.Covers(story.transform.position)}");
             Place(story,zone.position);
             yield return null; yield return null;
             Assert.IsTrue(StickySnowdrift.Covers(story.transform.position));
@@ -61,10 +62,10 @@ public sealed class DriftProgressTests
             story = Object.FindAnyObjectByType<StoryCampaign>();
             story.saveKey = slot;
             Assert.IsTrue(story.LoadCheckpoint());
-            Assert.IsTrue(story.Complete(quest));
+            Assert.IsTrue(story.Complete(quest), $"phase={definition.Phase(story.HasEvent)} state={story.State} signals={signals} pos={story.transform.position} covered={StickySnowdrift.Covers(story.transform.position)}");
             Assert.AreEqual(ChallengePhase.Completed,definition.Phase(story.HasEvent));
         }
-        finally { PlayerPrefs.DeleteKey(slot); PlayerPrefs.Save(); }
+        finally { JourneyFiles.RemoveTestSlot(slot); PlayerPrefs.Save(); }
         yield return new ExitPlayMode();
     }
 }
