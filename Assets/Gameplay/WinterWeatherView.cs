@@ -41,13 +41,13 @@ public sealed class WinterWeatherView
 
     public void Apply(WinterForecast weather, bool inside)
     {
-        RenderSettings.fog = true;
+        RenderSettings.fog = GameOptions.Current.fog;
         RenderSettings.fogMode = FogMode.Linear;
         RenderSettings.fogColor = Color.Lerp(originalColor, new Color(.69f,.77f,.82f), .55f);
         RenderSettings.fogStartDistance = 12;
         RenderSettings.fogEndDistance = 22 + weather.sight;
         var emission = snow.emission;
-        emission.rateOverTime = inside ? 0 : weather.flakes;
+        emission.rateOverTime = inside ? 0 : weather.flakes * GameOptions.Current.particles;
         var velocity = snow.velocityOverLifetime;
         velocity.x = weather.wind * .38f;
         if (inside) snow.Clear();

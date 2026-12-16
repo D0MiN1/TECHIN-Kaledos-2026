@@ -48,6 +48,8 @@ public sealed class WinterSession
         visualSky=(WinterSky)(-1);
     }
 
+    public void RefreshWeather() => view.Apply(Balance.Forecast(Sky),Inside);
+
     public void Tick(float dt, bool running)
     {
         elapsed += dt;

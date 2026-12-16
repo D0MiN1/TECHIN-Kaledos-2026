@@ -1,1 +1,1 @@
-{"name":"Techin.Gameplay","references":["Unity.InputSystem"]}
+{"name":"Techin.Gameplay","references":["Unity.InputSystem","Unity.RenderPipelines.Universal.Runtime","Unity.RenderPipelines.Core.Runtime"]}
