@@ -43,6 +43,13 @@ public sealed partial class MarketAdventure
         draft=null;
         previousScreen=null;
     }
+    void StartJourney()
+    {
+        Story.Begin();
+        ReturnToWorld();
+        Notify(T("Judėk su WASD arba rodyklėmis", "Move with WASD or arrow keys"));
+    }
+
     bool MenuInput()
     {
         fpsAverage=Mathf.Lerp(fpsAverage,Time.unscaledDeltaTime,.1f);
@@ -53,6 +60,13 @@ public sealed partial class MarketAdventure
             return true;
         }
         if(credits) { if(escape) credits=false; return true; }
+        if (Story && Story.State == JourneyState.NewGame)
+        {
+            var keyboard = Keyboard.current;
+            if (keyboard != null && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame))
+                StartJourney();
+            return true;
+        }
         if(Story && Story.State is JourneyState.Playing or JourneyState.Paused &&
             Keyboard.current?.jKey.wasPressedThisFrame==true)
         {
@@ -109,7 +123,7 @@ public sealed partial class MarketAdventure
             Body(T("Gruodžio 23-iosios naktį Grinčas sudaužė kelrodę žvaigždę. Iki Kūčių vidurnakčio surink 12 šukių ir įžiebk kelrodį. Pirmąją užuominą rasi laiške prie vartų.",
                 "On the night of December 23 the Grinch shattered the guiding star. Recover 12 shards and light the beacon before midnight. Read the letter at the gate."));
             GUILayout.Space(10);
-            if(GUILayout.Button(T("Naujas žaidimas","New game"),WinterUI.Selected)) Story.Begin();
+            if(GUILayout.Button(T("Naujas žaidimas   [Enter]","New game   [Enter]"),WinterUI.Selected)) StartJourney();
             GUI.enabled=Story.CanResume;
             if(Action(T("Tęsti","Continue")) && !Story.LoadCheckpoint()) Notify(T("Nepavyko atkurti žygio.","No readable checkpoint."));
             GUI.enabled=true;

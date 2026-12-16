@@ -11,8 +11,14 @@ internal readonly struct ExplorerInput
         Vector2 keys = Vector2.zero;
         if (keyboard != null)
         {
-            keys.x = keyboard.dKey.ReadValue() - keyboard.aKey.ReadValue();
-            keys.y = keyboard.wKey.ReadValue() - keyboard.sKey.ReadValue();
+            float Axis(Key positive, Key alternate, Key negative, Key otherNegative)
+            {
+                float plus = keyboard[positive].isPressed || keyboard[alternate].isPressed ? 1f : 0f;
+                float minus = keyboard[negative].isPressed || keyboard[otherNegative].isPressed ? 1f : 0f;
+                return plus - minus;
+            }
+            keys.x = Axis(Key.D, Key.RightArrow, Key.A, Key.LeftArrow);
+            keys.y = Axis(Key.W, Key.UpArrow, Key.S, Key.DownArrow);
         }
         Vector2 stick = pad?.leftStick.ReadValue() ?? Vector2.zero;
         Move = Vector2.ClampMagnitude(keys.sqrMagnitude > stick.sqrMagnitude ? keys : stick, 1);
