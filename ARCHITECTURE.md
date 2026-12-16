@@ -37,3 +37,9 @@ Istorijos meniu leidžia ranka įrašyti vieną kontrolinį tašką. Jame saugom
 `GrinchChallenge` yra konfigūracija su stabiliu ID, aprašymu ir pasirenkamu aktyvavimo įvykiu. Konkretaus trukdžio komponentas valdo poveikį ir nusprendžia, kada registruoti susidūrimą bei tikslo įvykdymą. Konkrečiai mechanikai reikalingi parametrai laikomi jos konfigūracijoje. Kiekvienas trukdis gali reaguoti į savo pasaulio įvykius ir naudoti savo užbaigimo kriterijų.
 
 Fazės yra užrakinta, prieinama, sutikta ir įvykdyta. Istorijos režime jos nustatomos pagal esamą įvykių registrą. Įžengimas ir užbaigimas siunčia viešus istorijos įvykius su ID priesagomis `.encountered` ir `.completed`. Užduočių tikslai gali naudoti šiuos raktus tiesiogiai. V1 kontrolinis taškas jau saugo registrą, tad senesnis įrašas be šių raktų pradeda nuo įprastos aktyvavimo sąlygos. Scenose be istorijos kampanijos besąlyginiai trukdžiai išlaiko savo fizinį poveikį. Oficialus registras laikomas [docs/CHALLENGES.md](docs/CHALLENGES.md).
+
+## Žygio failai ir nustatymai
+
+`JourneyFiles` saugo vieną žygį Unity `persistentDataPath` kataloge. Failo vardas nustatomas pagal lizdo rakto SHA-256. Įrašomas laikinas failas, patikrinama turinio kontrolinė suma, tada pakeičiamas pagrindinis failas ir išlaikoma ankstesnė kopija su plėtiniu `.bak`. Pirmam įrašui sukuriama identiška kopija. Skaitymo eilė – pagrindinis failas, atsarginė kopija, senasis PlayerPrefs įrašas. V2 papildo V1 duomenis ištverme, apranga, įrankiu ir išmestais daiktais. Pusnių progresas lieka įvykių registre, varvekliai turi atskiras būsenas.
+
+`TECHIN.Options.v1` yra atskiras PlayerPrefs raktas. Vaizdo nuostatos taikomos vykdymo metu sukurtai URP profilio kopijai, kamerai, apšvietimui ir orų efektams. Aplinkos šešėliavimo pasirinkimas priklauso nuo aktyvaus rendererio funkcijų. `WinterSound` kuria varpelių melodiją, vėjo foną ir istorijos įvykių skambesį.

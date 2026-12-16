@@ -2,7 +2,7 @@ using UnityEngine;
 
 public static class WinterUI
 {
-    public static readonly Color Pine = new Color(.043f,.119f,.115f,.98f);
+    public static readonly Color Pine = new Color(.039f,.082f,.16f,.97f);
     public static readonly Color Gold = new Color(.94f,.77f,.48f);
     private static readonly Color Ivory = new Color(.97f,.95f,.87f);
     public static GUIStyle Kicker, Title, Body, Button, Selected;
@@ -12,7 +12,8 @@ public static class WinterUI
     {
         if (Title != null && Button.normal.background != null) return;
         Kicker = Label(12, Gold, FontStyle.Bold);
-        Title = Label(29, Ivory, FontStyle.Bold);
+        Title = Label(33, Ivory, FontStyle.Normal);
+        Title.font = Font.CreateDynamicFontFromOSFont(new[]{"Georgia","Cambria","Times New Roman"},33);
         Body = Label(16, Ivory, FontStyle.Normal);
         Body.margin = new RectOffset(2,2,5,7);
         badge = Label(14, Ivory, FontStyle.Normal);
@@ -21,8 +22,8 @@ public static class WinterUI
         Button.alignment = TextAnchor.MiddleCenter;
         Button.padding = new RectOffset(10,10,7,7);
         Button.margin = new RectOffset(2,2,3,3);
-        Button.normal.background = Swatch(new Color(.12f,.25f,.235f));
-        Button.hover.background = Swatch(new Color(.18f,.34f,.31f));
+        Button.normal.background = Swatch(new Color(.086f,.164f,.277f));
+        Button.hover.background = Swatch(new Color(.15f,.28f,.42f));
         Button.hover.textColor = Color.white;
         Button.active.background = Button.hover.background;
         Button.active.textColor = Gold;

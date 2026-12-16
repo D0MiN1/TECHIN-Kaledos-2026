@@ -2,9 +2,9 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 [DefaultExecutionOrder(-50)]
-public sealed class MarketAdventure : MonoBehaviour
+public sealed partial class MarketAdventure : MonoBehaviour
 {
-    private enum Page { World, Menu, Bag, Skills, Talk, Chest, Letter }
+    private enum Page { World, Menu, Bag, Skills, Talk, Chest, Letter, Journal }
     private const string SaveKey = "TECHIN.WinterMarket.v1";
     private static readonly string[] EnglishSkills = { "Perception", "Dexterity", "Persuasion" };
     private static readonly string[] EnglishShops = { "Bakery", "Woodwork", "Wool Shop", "Tea House", "Candle Studio", "Toy Stall", "Tree Ornaments", "Christmas Post" };
@@ -64,7 +64,7 @@ public sealed class MarketAdventure : MonoBehaviour
     private Vector2 scroll;
     private readonly WinterHud winterHud = new();
     private ExplorerStamina stamina;
-    private void Start() => stamina = GetComponent<ExplorerStamina>();
+    private void Start() { stamina = GetComponent<ExplorerStamina>(); InitializeMenus(); }
     public bool BlocksMovement => page != Page.World || Supplies.Winter.Vitals.Ended || (Story && Story.State != JourneyState.Playing);
     private int resumeFrame = -1;
     public bool BlocksInput => BlocksMovement || resumeFrame == Time.frameCount;
@@ -83,6 +83,7 @@ public sealed class MarketAdventure : MonoBehaviour
 
     private void Update()
     {
+        if (MenuInput()) return;
         if (Story) { Story.CheckEnd(); if(Story.State is JourneyState.NewGame or JourneyState.Victory or JourneyState.GameOver) return; }
         if (Supplies.Winter.Vitals.Ended) return;
         var kb = Keyboard.current;
@@ -99,7 +100,7 @@ public sealed class MarketAdventure : MonoBehaviour
             nearby = candidate;
             if (nearby) nearby.SetHighlighted(true);
         }
-        if (nearby != null && kb.eKey.wasPressedThisFrame)
+        if (nearby != null && kb[GameOptions.Current.interact].wasPressedThisFrame)
         {
             if (kb.leftShiftKey.isPressed && nearby is SupplyTarget fire && fire.kind == SupplyKind.Fire && fire.Activated)
             {
@@ -148,27 +149,16 @@ public sealed class MarketAdventure : MonoBehaviour
     {
         WinterUI.Prepare();
         var winter = Supplies.Winter;
-        if (Story && Story.State == JourneyState.NewGame)
-        {
-            var intro = new Rect(0,0,Mathf.Min(440,Screen.width),Mathf.Min(220,Screen.height));
-            intro.center = new Vector2(Screen.width,Screen.height)*.5f;
-            WinterUI.Fill(intro,WinterUI.Pine);
-            GUILayout.BeginArea(new Rect(intro.x+12,intro.y+8,intro.width-24,intro.height-16));
-            GUILayout.Label(T("Kelrodės šukės","The broken guiding star"),WinterUI.Title);
-            Body(T("Gruodžio 23-iosios naktį užgeso kelrodė žvaigždė. Grinčas ją sudaužė į 12 šukių. Iki Kūčių vidurnakčio surink jas ir grįžk prie auksinio kelrodžio. Pradėk nuo kurjerio laiško.",
-                "On the night of December 23 the guiding star went dark. The Grinch broke it into 12 shards. Recover them before Christmas Eve midnight and return to the golden beacon. Start with the courier’s letter."));
-            if(Action(T("Naujas žaidimas","New game"))) Story.Begin();
-            if(Story.CanResume && Action(T("Tęsti išsaugotą žygį","Continue saved journey")) && !Story.LoadCheckpoint())
-                Notify(T("Nepavyko atkurti žygio.","Could not restore the journey."));
-            if(Time.unscaledTime < noticeUntil) Body(notice);
-            GUILayout.EndArea();
-            return;
-        }
+        if(GameOptions.Current.counter && fpsAverage>0)
+            WinterUI.Badge(new Rect(Screen.width-115,48,105,24),Mathf.RoundToInt(1/fpsAverage)+" FPS");
+        if(draft!=null) { Options(); return; }
+        if(Story && Story.State==JourneyState.NewGame) { Home(); return; }
         if (winter.Vitals.Ended || (Story && Story.State == JourneyState.Victory))
         {
-            var cardEnd = new Rect((Screen.width-300)/2f,(Screen.height-110)/2f,300,110);
+            var cardEnd = Frame(430,210);
             WinterUI.Fill(cardEnd, WinterUI.Pine);
             GUILayout.BeginArea(cardEnd);
+            GUILayout.Label(Story && Story.State == JourneyState.Victory ? T("Pergalė","Victory") : T("Žygis baigtas","Game over"),WinterUI.Title);
             Body(Story && Story.State == JourneyState.Victory ? T("Kelrodis įžiebtas. Bandomasis etapas įveiktas.", "The beacon is lit. Trial complete.") : winter.Vitals.Health <= 0 ? T("Kelionė baigėsi nuo išsekimo.", "You collapsed from exposure or exhaustion.") :
 
                 T("Išmušė Kūčių vidurnaktis.", "Christmas Eve midnight has arrived."));
@@ -196,7 +186,7 @@ public sealed class MarketAdventure : MonoBehaviour
             }
             winterHud.Draw(winter, stamina ? stamina.Fraction : 1, English);
             if (nearby != null)
-                DrawTargetBadge(nearby, "E   " + nearby.Prompt(this));
+                DrawTargetBadge(nearby, GameOptions.Current.interact + "   " + nearby.Prompt(this));
             if (Time.unscaledTime < noticeUntil) WinterUI.Badge(new Rect(16, 16, 320, 28), notice);
             return;
         }
@@ -217,7 +207,7 @@ public sealed class MarketAdventure : MonoBehaviour
         var inset = new Rect(card.x+18,card.y+10,card.width-36,card.height-20);
         GUILayout.BeginArea(inset);
         GUILayout.Label(page == Page.Talk ? Shop(speaker.stallId) : "TECHIN  /  2026", WinterUI.Kicker);
-        string title = page == Page.Menu ? T("Kalėdų miestelis","Christmas Village") :
+        string title = page == Page.Journal ? T("Žygio žurnalas","Journey journal") : page == Page.Menu ? T("Kalėdų miestelis","Christmas Village") :
             page == Page.Bag ? T("Inventorius","Inventory") :
             page == Page.Chest ? T("Skrynia", "Chest") : page == Page.Letter ? (dialogue ? T("Laiškanešys","Courier") : T("Laiškas", "Letter")) :
             page == Page.Skills ? T("Gebėjimai","Skills") : MarketVendor.Names[speaker.stallId];
@@ -228,22 +218,14 @@ public sealed class MarketAdventure : MonoBehaviour
             Body(T("Iki Kūčių vidurnakčio surink 12 Grinčo sudaužytos kelrodės žvaigždės šukių.", "Recover the 12 shards of the guiding star the Grinch shattered before Christmas Eve midnight."));
             if(Story)
             {
-                if(Action(T("Išsaugoti žygį","Save journey"))) { Story.SaveCheckpoint(); Notify(T("Žygis išsaugotas.","Journey saved.")); }
+                if(Action(T("Išsaugoti žygį","Save journey"))) { Notify(Story.SaveCheckpoint() ? T("Žygis išsaugotas.","Journey saved.") : T("Įrašyti nepavyko.","Save failed.")); }
                 if(Time.unscaledTime < noticeUntil) Body(notice);
-                GUILayout.Label(T("Žygio žurnalas","Journey journal"),WinterUI.Kicker);
-                foreach(var q in Story.book.quests)
-                    Body((Story.Complete(q) ? "✓ " : "○ ") + (q.optional ? T("Papildoma · ","Optional · ") : "") + T(q.lt,q.en));
-                foreach(var s in Story.book.shards)
-                {
-                    string condition = s.requiredEvent switch {
-                        "letter"=>T("laiškas","letter"), "dial"=>T("laiškas ir diskas","letter and dial"),
-                        "courier"=>T("laiškanešys","courier"), "stove"=>T("užkurta krosnelė","stove lit"), _=>"" };
-                    if(s.minimumWarmth>0) condition += " · " + T("šiluma ","warmth ") + s.minimumWarmth.ToString("P0");
-                    Body((Story.HasShard(s.id) ? "✓ " : "○ ") + T(s.lt,s.en) + "  " + condition);
-                }
+                if(Action(T("Žygio žurnalas    [J]","Journal    [J]"))) Switch(Page.Journal);
+                if(Action(T("Į pagrindinį meniu","Main menu"))) UnityEngine.SceneManagement.SceneManager.LoadScene("StoryTrial");
             }
             else if(Application.CanStreamedLevelBeLoaded("StoryTrial") && Action(T("Istorijos bandymas","Story trial")))
                 UnityEngine.SceneManagement.SceneManager.LoadScene("StoryTrial");
+            if(Action(T("Nustatymai","Settings"))) OpenOptions();
             GUILayout.Label(T("Sudėtingumas", "Difficulty"), WinterUI.Kicker);
             GUILayout.BeginHorizontal();
             for (int i = 0; i < 3; i++)
@@ -261,6 +243,20 @@ public sealed class MarketAdventure : MonoBehaviour
             if (GUILayout.Button("Lietuvių", English ? WinterUI.Button : WinterUI.Selected)) SetLanguage(false);
             if (GUILayout.Button("English", English ? WinterUI.Selected : WinterUI.Button)) SetLanguage(true);
             GUILayout.EndHorizontal();
+        }
+        else if(page==Page.Journal)
+        {
+                GUILayout.Label(T("Šukės · ","Shards · ") + Story.Count + "/12",WinterUI.Kicker);
+                foreach(var q in Story.book.quests)
+                    Body((Story.Complete(q) ? "✓ " : "○ ") + (q.optional ? T("Papildoma · ","Optional · ") : "") + T(q.lt,q.en));
+                foreach(var s in Story.book.shards)
+                {
+                    string condition = s.requiredEvent switch {
+                        "letter"=>T("laiškas","letter"), "dial"=>T("laiškas ir diskas","letter and dial"),
+                        "courier"=>T("laiškanešys","courier"), "stove"=>T("užkurta krosnelė","stove lit"), _=>"" };
+                    if(s.minimumWarmth>0) condition += " · " + T("šiluma ","warmth ") + s.minimumWarmth.ToString("P0");
+                    Body((Story.HasShard(s.id) ? "✓ " : "○ ") + T(s.lt,s.en) + "  " + condition);
+                }
         }
         else if (page == Page.Letter) Body(letter);
         else if (page == Page.Skills)

@@ -29,3 +29,9 @@ HUD rodo sveikatą, šilumą, ištvermę, alkį, troškulį, nuovargį, juntamą
 Atverk `Assets/Scenes/StoryTrial.unity` ir spausk **Play → Naujas žaidimas**. Iš turgaus į šią sceną patenkama per **Esc → Istorijos bandymas**. Klavišu **E** paimk degtukus, perskaityk laišką prie vartų ir ieškok laiškanešio vakariniame take. **Esc** atveria užduotis, radinių sąlygas ir išsaugojimo mygtuką. Iš naujo atidaręs sceną pasirink **Tęsti išsaugotą žygį**.
 
 Pergalei reikia 12 skirtingų šukių ir sąveikos su auksiniu kelrodžiu prie vartų. Neprivaloma užduotis veda prie seno dirbtuvių žurnalo į rytus nuo vartų. Greitam pralaimėjimo bandymui šiaurinėje trobelėje prie tamsaus stovo pasirink **Laukti iki vidurnakčio**. Jei nori grįžti į tą pačią vietą, prieš laukdamas išsaugok žygį.
+
+## 09 · Meniu, nustatymai ir žygio įrašai
+
+Pirmoji Windows žaidimo scena yra `StoryTrial`. Laikinas pavadinimas „Kelrodės šukės“. Pasirink **Naujas žaidimas** arba **Tęsti**. Žaidime **Esc** atveria pauzę ir rankinį išsaugojimą, **J** – užduotis bei šukių sąlygas, **I** – inventorių. Sąveikai galima pasirinkti E, F arba R. Grįžus į meniu tęsiama nuo paskutinio išsaugoto taško.
+
+Nustatymuose spausk reikšmę, kad pasirinktum kitą variantą. **Taikyti** įrašo nuostatas, **Atšaukti** atmeta pakeitimus. Pakeitus raišką ar lango režimą, pasirinkimą patvirtink per 15 sekundžių. V-Sync perduoda kadrų dažnio valdymą ekranui. Glotninimui ir švytėjimui reikia įjungtų vaizdo efektų. Ratuko jautrumas keičia ortografinės kameros priartinimo žingsnį. FOV skirtas perspektyvinei kamerai.

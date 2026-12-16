@@ -5,7 +5,7 @@ public sealed class InventoryGridView
 {
     private const float Cell = 48;
     private static readonly Vector2 BagOrigin = new(25, 117), ChestOrigin = new(252, 117);
-    private static readonly Color Slate = new(.13f,.19f,.18f), CellColor = new(.10f,.15f,.145f);
+    private static readonly Color Slate = new(.105f,.17f,.26f), CellColor = new(.067f,.11f,.195f);
     private static readonly Color[] Tints = {
         new(.32f,.25f,.19f), new(.21f,.30f,.27f), new(.20f,.27f,.32f), new(.25f,.29f,.22f), new(.23f,.27f,.37f)
     };
