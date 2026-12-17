@@ -158,5 +158,11 @@ MonoBehaviour:
     shards: 0
     events:
     - challenge-08.completed
+  - lt: Žalias rūkas grąžina į pradžią · gali jį apeiti
+    en: Green mist sends you back · skirt its edge
+    optional: 1
+    shards: 0
+    events:
+    - challenge-09.completed
   trialMinutes: 90
   searchSeconds: 2
