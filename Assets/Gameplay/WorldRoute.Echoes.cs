@@ -20,6 +20,7 @@ public sealed partial class WorldRoute
         if(bells==null || bells.Length!=3) return;
         foreach(var n in FindObjectsByType<SupplyTarget>(FindObjectsInactive.Exclude))
             if(n.kind==SupplyKind.Beacon) beacon=n;
+        gameObject.AddComponent<PolarEvening>().Initialize(this);
         choir=gameObject.AddComponent<AudioSource>();
         tones=new AudioClip[3];
         for(int i=0;i<3;i++)

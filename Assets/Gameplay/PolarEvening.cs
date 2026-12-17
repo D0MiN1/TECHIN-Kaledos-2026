@@ -1,0 +1,182 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+
+// Batches halos and airborne sparks without creating a light or object per particle.
+public sealed class PolarEvening : MonoBehaviour
+{
+    const int Max=256;
+    readonly Vector3[] vertices=new Vector3[Max*4];
+    readonly Vector2[] corners=new Vector2[Max*4], data=new Vector2[Max*4];
+    readonly Color[] tints=new Color[Max*4];
+    readonly int[] indices=new int[Max*6];
+    Mesh mesh,sole;
+    Material additive,track;
+    Light[] lights;
+    WorldRoute route;
+    MarketAdventure player;
+    CharacterController body;
+    AudioSource boots;
+    AudioClip crunch;
+    int count,print;
+    readonly Matrix4x4[] prints=new Matrix4x4[36];
+    readonly float[] ages=new float[36];
+    Vector3 previous;
+    float stride;
+    static readonly int Ink=Shader.PropertyToID("_NightInk"), Wave=Shader.PropertyToID("_ChimeWave");
+    public void Initialize(WorldRoute owner)
+    {
+        route=owner;
+        player=GetComponent<MarketAdventure>();
+        body=GetComponent<CharacterController>();
+        lights=FindObjectsByType<Light>(FindObjectsInactive.Include);
+        additive=new Material(Resources.Load<Shader>("EchoLight"));
+        mesh=new Mesh{name="Polar lights"};
+        mesh.MarkDynamic();
+        for(int i=0;i<Max;i++)
+        {
+            int v=i*4,t=i*6;
+            corners[v]=new(-1,-1); corners[v+1]=new(1,-1); corners[v+2]=new(1,1); corners[v+3]=new(-1,1);
+            indices[t]=v; indices[t+1]=v+1; indices[t+2]=v+2;
+            indices[t+3]=v; indices[t+4]=v+2; indices[t+5]=v+3;
+        }
+        mesh.vertices=vertices; mesh.uv=corners;
+        sole=new Mesh{name="Boot sole"};
+        var points=new Vector3[12];
+        int[] triangles=new int[30];
+        for(int i=0;i<12;i++)
+        {
+            float a=i*Mathf.PI/6;
+            points[i]=new Vector3(.093f*Mathf.Cos(a),0,.169f*Mathf.Sin(a));
+            if(i<10){triangles[i*3+1]=i+2; triangles[i*3+2]=i+1;}
+        }
+        sole.vertices=points; sole.triangles=triangles; sole.RecalculateNormals();
+        track=new Material(owner.paint); track.SetColor("_BaseColor",new Color(.44f,.56f,.76f));
+        previous=transform.position;
+        boots=gameObject.AddComponent<AudioSource>();
+        var random=new System.Random(87);
+        float[] samples=new float[5072];
+        float f=0;
+        for(int i=0;i<samples.Length;i++)
+        {
+            float t=i/22050f;
+            f=Mathf.Lerp(f,(float)random.NextDouble()-.5f,.34f);
+            samples[i]=(f+.12f*Mathf.Sin(530*t))*Mathf.Exp(-19*t)*Mathf.Min(1,t*150);
+        }
+        crunch=AudioClip.Create("Packed snow",samples.Length,1,22050,false);
+        crunch.SetData(samples,0);
+    }
+    void Spark(Vector3 p,float radius,Color tint,float star=0)
+    {
+        if(count>=Max) return;
+        for(int j=0;j<4;j++)
+        {
+            int index=count*4+j;
+            vertices[index]=p; data[index]=new Vector2(radius,p.x+p.z);
+            tint.a=star; tints[index]=tint;
+        }
+        count++;
+    }
+    void Steps(Vector3 pos,bool moving)
+    {
+        var step=pos-previous;
+        previous=pos;
+        if(moving && body.isGrounded && step.sqrMagnitude<2)
+        {
+            stride+=step.magnitude;
+            if(stride>.84f)
+            {
+                stride=0;
+                var point=pos+transform.right*(print%2==0?.113f:-.113f);
+                if(Physics.Raycast(point+Vector3.up*.27f,Vector3.down,out var hit,.8f,~0,QueryTriggerInteraction.Ignore))
+                {
+                    if(hit.transform.name=="Shelf" && WorldRoute.Region(pos)!=6)
+                    {
+                        prints[print]=Matrix4x4.TRS(hit.point+hit.normal*.064f,
+                            Quaternion.FromToRotation(Vector3.up,hit.normal)*transform.rotation,Vector3.one);
+                        ages[print]=9; print=(print+1)%prints.Length;
+                    }
+                    boots.pitch=1+.12f*Mathf.Sin(pos.x*21+pos.z*13);
+                    boots.PlayOneShot(crunch,GameOptions.Current.effects*.35f);
+                }
+            }
+        }
+        for(int i=0;i<ages.Length;i++)
+        {
+            if(ages[i]<=0) continue;
+            if(moving) ages[i]-=Time.deltaTime;
+            Graphics.DrawMesh(sole,prints[i],track,0,null,0,null,ShadowCastingMode.Off,false);
+        }
+    }
+    void LateUpdate()
+    {
+        if(!route || !player || !player.Story) return;
+        var pos=transform.position;
+        float t=Time.time;
+        int area=WorldRoute.Region(pos);
+        float night=1-Mathf.Clamp01(player.Supplies.Winter.Vitals.MinutesLeft/240);
+        var ink=Color.Lerp(new Color(.79f,.84f,1.04f),new Color(.29f,.42f,.78f),.34f+.66f*night);
+        if(area==6) ink=new Color(.32f,.74f,.79f);
+        Shader.SetGlobalColor(Ink,ink);
+        Steps(pos,!player.BlocksMovement);
+        count=0;
+        foreach(var light in lights)
+        {
+            if(!light || !light.isActiveAndEnabled || light.type!=LightType.Point ||
+                (light.transform.position-pos).sqrMagnitude>900) continue;
+            var p=light.transform.position;
+            Spark(p,2.1f,light.color.linear*.52f);
+            Spark(p,.69f,light.color.linear*.8f,.3f);
+        }
+        foreach(var hut in route.huts)
+        {
+            if(!hut.GetComponent<Renderer>().enabled || (hut.position-pos).sqrMagnitude>784) continue;
+            if(WorldRoute.Region(hut.position) is 2 or 3) continue;
+            foreach(int side in Sides)
+                Spark(hut.TransformPoint(new Vector3(side*1.2f,1.37f,-1.7f)),1.9f,new Color(.4f,.139f,.022f));
+        }
+        foreach(var n in route.shards)
+        {
+            if(!n.isActiveAndEnabled || (n.transform.position-pos).sqrMagnitude>900) continue;
+            Vector3 p=n.transform.position+Vector3.up*(.95f+.1f*Mathf.Sin(t*2));
+            Spark(p,1.8f,new Color(.06f,.53f,.41f),.86f);
+            for(int j=0;j<5;j++)
+            {
+                float a=j*5+t;
+                Spark(p+new Vector3(Mathf.Cos(a)*.47f,Mathf.Sin(a*.67f)*.7f,Mathf.Sin(a)*.47f),.14f,Color.cyan,.68f);
+            }
+        }
+        for(int j=0;j<Mathf.Min(76,GameOptions.Current.particles*65);j++)
+        {
+            var p=new Vector3(Mathf.Floor(pos.x/6)*6,0,Mathf.Floor(pos.z/6)*6);
+            float a=j*12.69f;
+            p+=new Vector3(Mathf.Sin(a)*15+.26f*Mathf.Cos(t+a),pos.y+.13f+2.5f*Mathf.Repeat(j*.316f+t*.096f,1),Mathf.Cos(j*137.4f)*15);
+            Spark(p,.1f+.09f*Mathf.Sin(t*2+a),area==6?Color.green:new Color(1,.72f,.28f),.7f);
+        }
+        var pulse=route.Pulse;
+        Shader.SetGlobalVector(Wave,pulse);
+        if(pulse.w>0 && route.Bearing)
+        {
+            var dir=(route.Bearing.position-pos).normalized;
+            for(int j=0;j<17;j++)
+            {
+                float u=Mathf.Repeat(t*.55f+j/17f,1);
+                var p=pos+dir*(u*5)+Vector3.up*(.56f+.42f*Mathf.Sin(u*Mathf.PI));
+                Spark(p,.27f,new Color(.32f,.82f,1)*((1-u)*pulse.w),.9f);
+            }
+        }
+        mesh.vertices=vertices; mesh.uv2=data; mesh.colors=tints;
+        mesh.SetTriangles(indices,0,count*6,0,false);
+        mesh.bounds=new Bounds(pos,Vector3.one*80);
+        Graphics.DrawMesh(mesh,Matrix4x4.identity,additive,0,null,0,null,ShadowCastingMode.Off,false);
+    }
+    static readonly int[] Sides={-1,1};
+    void OnDisable()
+    {
+        Shader.SetGlobalColor(Ink,Color.clear);
+        Shader.SetGlobalVector(Wave,Vector4.zero);
+    }
+    void OnDestroy()
+    {
+        Destroy(mesh); Destroy(sole); Destroy(additive); Destroy(track); Destroy(crunch);
+    }
+}
