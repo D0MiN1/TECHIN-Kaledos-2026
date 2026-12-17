@@ -140,5 +140,11 @@ MonoBehaviour:
     shards: 0
     events:
     - challenge-05.completed
+  - lt: Pereik ledą žaliais pėdsakais
+    en: Cross on green footprints
+    optional: 1
+    shards: 0
+    events:
+    - challenge-06.completed
   trialMinutes: 90
   searchSeconds: 2
