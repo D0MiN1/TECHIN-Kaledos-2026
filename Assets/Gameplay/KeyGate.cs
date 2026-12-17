@@ -24,6 +24,15 @@ public sealed class KeyGate : TrailStop
             piece.localRotation=Quaternion.Euler(0,0,35);
             TrailAction.Attach(piece,"Paimti rakto dalį","Take key piece",()=>Take(index));
         }
+        if(world.Route)
+        {
+            foreach(int s in new[]{-1,1})
+            {
+                var panel=Object.Instantiate(world.Route.shutter,center+new Vector3(s*2.5f,0,4),Quaternion.identity);
+                panel.SetParent(gate,true);
+            }
+            for(int i=0;i<3;i++) gate.GetChild(i).localPosition+=Vector3.back*.72f;
+        }
     }
     void Take(int index)
     {

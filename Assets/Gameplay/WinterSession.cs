@@ -6,7 +6,15 @@ public sealed class WinterSession
     public readonly WinterBalance Balance;
     public readonly WinterVitals Vitals;
     public WinterMode Mode { get; set; }
-    public WinterSky Sky { get; private set; }
+    WinterSky outside;
+    WinterSky? localSky;
+    public WinterSky Sky => localSky ?? outside;
+    public void SetLocalSky(WinterSky? sky)
+    {
+        if(localSky==sky) return;
+        localSky=sky;
+        RefreshWeather();
+    }
     public WinterRules Rules => Balance.Rules(Mode);
     public bool Inside { get; private set; }
     public float InteractionRange => Mathf.Min(4.3f, Balance.Forecast(Sky).sight * Balance.interactionSightFactor);
@@ -30,7 +38,7 @@ public sealed class WinterSession
         foreach (var target in Object.FindObjectsByType<SupplyTarget>(FindObjectsInactive.Exclude))
             if (target.kind == SupplyKind.Fire) fires.Add(target);
         view = new WinterWeatherView(supplies.transform);
-        Sky = balance.initialWeather;
+        outside = balance.initialWeather;
         weatherLeft = balance.Forecast(Sky).seconds;
     }
 
@@ -39,10 +47,10 @@ public sealed class WinterSession
         public WinterSky sky;
         public float secondsLeft, partialTick;
     }
-    public WeatherState CaptureWeather() => new WeatherState { sky=Sky, secondsLeft=weatherLeft, partialTick=elapsed };
+    public WeatherState CaptureWeather() => new WeatherState { sky=outside, secondsLeft=weatherLeft, partialTick=elapsed };
     public void RestoreWeather(WeatherState state)
     {
-        Sky=state.sky;
+        outside=state.sky;
         weatherLeft=Mathf.Max(.1f,state.secondsLeft);
         elapsed=Mathf.Clamp(state.partialTick,0,Balance.tickSeconds);
         visualSky=(WinterSky)(-1);
@@ -84,8 +92,8 @@ public sealed class WinterSession
             weatherLeft -= dt;
             if (weatherLeft <= .0001f)
             {
-                Sky = (WinterSky)(((int)Sky + 1) % 5);
-                weatherLeft = Mathf.Max(.1f,Balance.Forecast(Sky).seconds);
+                outside = (WinterSky)(((int)outside + 1) % 5);
+                weatherLeft = Mathf.Max(.1f,Balance.Forecast(outside).seconds);
             }
         }
         if (visualSky != Sky || visualInside != Inside)

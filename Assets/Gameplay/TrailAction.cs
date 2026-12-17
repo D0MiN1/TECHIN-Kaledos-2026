@@ -4,6 +4,8 @@ using UnityEngine;
 public sealed class TrailAction : WorldTarget
 {
     string lt,en;
+    public Vector3 focusOffset;
+    public override Vector3 Point=>transform.position+focusOffset;
     Action use;
     public static TrailAction Attach(Transform part,string lt,string en,Action use)
     {

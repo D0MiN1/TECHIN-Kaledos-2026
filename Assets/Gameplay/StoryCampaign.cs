@@ -77,7 +77,8 @@ public sealed class StoryCampaign : MonoBehaviour
         if(FinaleOpen)
         {
             Record("finale-open");
-            player.Notify(player.T("Visos 12 šukių! Grįžk prie auksinio kelrodžio.", "All 12 shards! Return to the golden beacon."));
+            if(Trail.Route) player.Notify(player.T("Įžiebk kelrodį olos gilumoje.","Light the beacon deep in the cave."));
+            else player.Notify(player.T("Visos 12 šukių! Grįžk prie auksinio kelrodžio.", "All 12 shards! Return to the golden beacon."));
         }
         return true;
     }

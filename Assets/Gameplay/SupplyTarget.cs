@@ -18,6 +18,7 @@ public sealed class SupplyTarget : WorldTarget
     }
     public string itemId;
     public string storyNode;
+    public string unlockEvent, lockedLt, lockedEn;
     public void RestoreStoryNode(int remaining, float fuel, bool active, bool switched)
     {
         quantity = remaining;
@@ -97,6 +98,11 @@ public sealed class SupplyTarget : WorldTarget
     {
         if (p.Story && p.Story.State != JourneyState.Playing) return;
         if (!ProximityTarget.Reachable(p.transform, this, Range)) return;
+        if(p.Story && !string.IsNullOrEmpty(unlockEvent) && !p.Story.HasEvent(unlockEvent))
+        {
+            p.Notify(p.T(lockedLt,lockedEn));
+            return;
+        }
         var supplies = p.Supplies;
         var bag = supplies.Bag;
         var balance = supplies.Winter.Balance;

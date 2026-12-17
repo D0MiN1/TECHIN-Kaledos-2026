@@ -32,12 +32,24 @@ public sealed class ChallengeTrail : MonoBehaviour
         part.GetComponent<Renderer>().sharedMaterial=vapor;
         Tint(part,color);
     }
+    public WorldRoute Route { get; private set; }
+    public Vector3 Station(int id) => Route ? Route.stations[id].position : Center(id);
     Transform land;
     void Awake()
     {
         Player=GetComponent<MarketAdventure>();
         StartPoint=transform.position;
         land=new GameObject("Winter pass").transform;
+        Route=GetComponent<WorldRoute>();
+        if(Route)
+        {
+            material=new Material(Route.paint);
+            material.SetColor("_BaseColor",Color.white);
+            vapor=new Material(Resources.Load<Shader>("TrailMist"));
+            spruce=Route.spruce;
+            Install();
+            return;
+        }
         var source=GameObject.Find("Snowfield").GetComponent<Renderer>().sharedMaterial;
         material=new Material(source);
         material.SetColor("_BaseColor",Color.white);
@@ -101,6 +113,20 @@ public sealed class ChallengeTrail : MonoBehaviour
         if(!solid) { var c=go.GetComponent<Collider>(); c.enabled=false; Destroy(c); }
         go.GetComponent<Renderer>().sharedMaterial=material;
         Tint(go.transform,color);
+        if(Route)
+        {
+            if(name=="Three seals" || name=="Enchanted hedge" || name=="Basalt" || name=="Cave arch" || name=="Frozen ford")
+                go.GetComponent<Renderer>().enabled=false;
+            if(name=="Enchanted hedge")
+                for(int i=-2;i<=2;i++)
+                    Spruce(position+new Vector3(i*2,-1.5f,0),.91f).SetParent(go.transform,true);
+            if(name=="Basalt" || name=="Cave arch")
+            {
+                var stone=Instantiate(Route.boulder,position-Vector3.up*size.y*.46f,Quaternion.identity,land);
+                stone.localScale=new Vector3(size.x*.57f,size.y*1.1f,size.z*.59f);
+                stone.GetComponent<Collider>().enabled=false;
+            }
+        }
         return go.transform;
     }
     static MaterialPropertyBlock ink;
@@ -133,6 +159,11 @@ public sealed class ChallengeTrail : MonoBehaviour
         if(!Player || Player.BlocksMovement) return;
         WinterUI.Prepare();
         foreach(var stop in stops) stop.Draw();
+        if(Route)
+        {
+            foreach(var stop in stops) if(stop.InArea) { stop.DrawObjective(); break; }
+            return;
+        }
         var position=Player.transform.position;
         int index=Mathf.FloorToInt((position.z+7)/14);
         if(Mathf.Abs(position.x-East)<6 && index>=0 && index<stops.Count)
@@ -154,6 +185,7 @@ public abstract class TrailStop
     protected StoryCampaign Story => world.Story;
     protected Vector3 center;
     protected Vector3 Local => Player.transform.position-center;
+    public bool InArea => Near;
     protected bool Near => Mathf.Abs(Local.x)<5.5f && Mathf.Abs(Local.z)<7;
     public abstract int Number { get; }
     string entered,completed,objectiveLt,objectiveEn;
@@ -166,7 +198,7 @@ public abstract class TrailStop
     public void Setup(ChallengeTrail trail)
     {
         world=trail;
-        center=ChallengeTrail.Center(Number);
+        center=trail.Station(Number);
         entered=$"challenge-{Number:00}.encountered";
         completed=$"challenge-{Number:00}.completed";
         foreach(var quest in Story.book.quests)

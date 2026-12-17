@@ -159,7 +159,7 @@ public sealed partial class MarketAdventure : MonoBehaviour
             WinterUI.Fill(cardEnd, WinterUI.Pine);
             GUILayout.BeginArea(cardEnd);
             GUILayout.Label(Story && Story.State == JourneyState.Victory ? T("Pergalė","Victory") : T("Žygis baigtas","Game over"),WinterUI.Title);
-            Body(Story && Story.State == JourneyState.Victory ? T("Kelrodis įžiebtas. Bandomasis etapas įveiktas.", "The beacon is lit. Trial complete.") : winter.Vitals.Health <= 0 ? T("Kelionė baigėsi nuo išsekimo.", "You collapsed from exposure or exhaustion.") :
+            Body(Story && Story.State == JourneyState.Victory ? T("Kelrodis įžiebtas. Rogės vėl ras kelią.", "The beacon is lit. The sleigh can find its way again.") : winter.Vitals.Health <= 0 ? T("Kelionė baigėsi nuo išsekimo.", "You collapsed from exposure or exhaustion.") :
 
                 T("Išmušė Kūčių vidurnaktis.", "Christmas Eve midnight has arrived."));
             if (Action(T("Pradėti iš naujo", "Start again")))
@@ -221,7 +221,7 @@ public sealed partial class MarketAdventure : MonoBehaviour
                 if(Action(T("Išsaugoti žygį","Save journey"))) { Notify(Story.SaveCheckpoint() ? T("Žygis išsaugotas.","Journey saved.") : T("Įrašyti nepavyko.","Save failed.")); }
                 if(Time.unscaledTime < noticeUntil) Body(notice);
                 if(Action(T("Žygio žurnalas    [J]","Journal    [J]"))) Switch(Page.Journal);
-                if(Action(T("Į pagrindinį meniu","Main menu"))) UnityEngine.SceneManagement.SceneManager.LoadScene("StoryTrial");
+                if(Action(T("Į pagrindinį meniu","Main menu"))) UnityEngine.SceneManagement.SceneManager.LoadScene(gameObject.scene.name);
             }
             else if(Application.CanStreamedLevelBeLoaded("StoryTrial") && Action(T("Istorijos bandymas","Story trial")))
                 UnityEngine.SceneManagement.SceneManager.LoadScene("StoryTrial");
@@ -254,6 +254,7 @@ public sealed partial class MarketAdventure : MonoBehaviour
                     string condition = s.requiredEvent switch {
                         "letter"=>T("laiškas","letter"), "dial"=>T("laiškas ir diskas","letter and dial"),
                         "courier"=>T("laiškanešys","courier"), "stove"=>T("užkurta krosnelė","stove lit"), _=>"" };
+                    if(Story.Trail.Route) condition+=" · "+Story.Trail.Route.Clue(s.id);
                     if(s.minimumWarmth>0) condition += " · " + T("šiluma ","warmth ") + s.minimumWarmth.ToString("P0");
                     Body((Story.HasShard(s.id) ? "✓ " : "○ ") + T(s.lt,s.en) + "  " + condition);
                 }
