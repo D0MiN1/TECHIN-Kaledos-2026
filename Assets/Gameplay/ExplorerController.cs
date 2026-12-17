@@ -65,7 +65,9 @@ public sealed class ExplorerController : MonoBehaviour
         var input = new ExplorerInput(Keyboard.current, Gamepad.current);
         SetCrouch(input.Crouch);
         bool sprint = input.Sprint && input.Move.sqrMagnitude > 0 && endurance.CanSprint && !IsCrouched;
-        Vector3 direction = rig ? rig.GroundDirection(input.Move) : new Vector3(input.Move.x, 0, input.Move.y);
+        var movement = input.Move;
+        if (adventure.Story && adventure.Story.Trail.Reversed) movement.x = -movement.x;
+        Vector3 direction = rig ? rig.GroundDirection(movement) : new Vector3(movement.x, 0, movement.y);
         float speed = moveSpeed * (IsCrouched ? .46f : sprint ? sprintMultiplier : 1f);
         travel = Vector3.MoveTowards(travel, direction * speed, acceleration * Time.deltaTime);
         if(travel.sqrMagnitude>.015f)

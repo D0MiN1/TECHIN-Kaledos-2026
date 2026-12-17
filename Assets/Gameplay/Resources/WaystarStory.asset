@@ -128,5 +128,11 @@ MonoBehaviour:
     shards: 0
     events:
     - challenge-03.completed
+  - lt: Atgauk kryptį palietęs apsuktą ženklą
+    en: Recover your bearings after touching the sign
+    optional: 1
+    shards: 0
+    events:
+    - challenge-04.completed
   trialMinutes: 90
   searchSeconds: 2
