@@ -29,3 +29,15 @@ Septyni numeruoti „prefab“ failai yra **Assets/World/Atlas**. Jų šaknys tu
 ## Patikra 2026-12-17
 
 „Unity“ redaktoriuje praėjo 51 iš 51 „Techin.EditTests“ testų. „WalkBothBranchesAndBothSlopes“ naudoja tikrą „CharacterController“ atskiruose tako ruožuose, tikrina kamerą, pastogę ir vietinių orų pasikeitimus. „RestoreWorldThenLightCaveBeacon“ naudoja sąveikas, atkuria žygį su 8 šukėmis po scenos perkrovimo, patikrina vartus, keltuvą, 12 šukių inventoriuje ir pergalę. Testai perkelia veikėją tarp kai kurių vietų ir valdo atskirų galvosūkių laiką. Visas žygis rankomis dar nepereitas. Galutiniai našumo matavimai ir „Windows Release“ atidėti.
+
+## Varpų sutartinė
+
+Pagrindinėje scenoje laikyk **M**, kad atvertum kelionės atlasą. Žydras rombas rodo veikėją. Skaičius šalia vietovės pavadinimo rodo, kiek ten liko šukių. Užsidegusi auksinė žvaigždė žymi jau pažadintą varpą. Punktyras atsiranda atrakinus keltuvą.
+
+Paspaudus **Q**, šviesos banga ir kibirkščių virtinė parodo kryptį link artimiausios nesurinktos šukės tame regione. Aidas rodo kryptį tiesia linija. Aplink uolas ar vartus kelią reikia rasti pačiam. Surinkus dvylika šukių aidas nukreipia link kelrodžio. Žemėlapis ir aidas nepakeičia užduočių sąlygų.
+
+Savanoriškai ieškok trijų varpų. Kiekvieną pirmą kartą palietus sąveikos klavišu **E**, grįžta iki 24 procentinių punktų šilumos, atrakinama užuomina ir aido laukimas sutrumpėja 3 sekundėmis. Nuo 18 sekundžių jis sutrumpėja iki 9. Pažadinus visus tris varpus sėkmingas aidas grąžina iki 3,5 procentinio punkto šilumos. Žygio įraše saugomi atskiri varpų įvykiai. Nauji orientyrai yra papildomas žygio turinys. Oficialus 15 trukdžių sąrašas ir 12 tikrų šukių misija išlieka tie patys.
+
+[Pradžios ekranas](Title.png) · [Šukių paieška](Echo.png) · [Atlasas](Atlas.png) · [Miško varpas](Bell.png)
+
+2026-12-17 papildomoje patikroje praėjo 52 iš 52 „Techin.EditTests“ testų. „EchoTests“ apima tris varpus, apsaugą nuo pakartotinio atlygio, pauzę, navigacijos kryptį miestelyje ir varpų atkūrimą iš įrašo. Trumpalaikė banga ir laukimo laikmatis iš naujo įkėlus žygį prasideda iš naujo. Vaizdai užfiksuoti „Unity Game View“. Varpų sodai redaguojami per „Chapel paths“ surenkamąjį objektą.
