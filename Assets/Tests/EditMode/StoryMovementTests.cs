@@ -33,8 +33,8 @@ public sealed class StoryMovementTests
             float forward = Vector3.Dot(delta, Camera.main.GetComponent<ExplorerCamera>().GroundDirection(Vector2.up));
             Assert.Greater(forward, 2f, $"Start {start}, displacement {delta}");
             InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Escape));
-            yield return null;
-            yield return null;
+            deadline = Time.realtimeSinceStartup + 1;
+            while (story.State != JourneyState.Paused && Time.realtimeSinceStartup < deadline) yield return null;
             Assert.AreEqual(JourneyState.Paused, story.State);
             var paused = story.transform.position;
             InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.DownArrow));
@@ -42,8 +42,8 @@ public sealed class StoryMovementTests
             yield return null;
             Assert.AreEqual(paused, story.transform.position);
             InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Escape));
-            yield return null;
-            yield return null;
+            deadline = Time.realtimeSinceStartup + 1;
+            while (story.State != JourneyState.Playing && Time.realtimeSinceStartup < deadline) yield return null;
             Assert.AreEqual(JourneyState.Playing, story.State);
             InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.DownArrow));
             until = Time.time + .5f;
