@@ -122,5 +122,11 @@ MonoBehaviour:
     shards: 0
     events:
     - challenge-02.completed
+  - lt: Išlauk, kol išsisklaidys anglių dūmai
+    en: Wait for the coal smoke to clear
+    optional: 1
+    shards: 0
+    events:
+    - challenge-03.completed
   trialMinutes: 90
   searchSeconds: 2

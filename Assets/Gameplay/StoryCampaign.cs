@@ -20,9 +20,11 @@ public sealed class StoryCampaign : MonoBehaviour
     public bool CanResume => JourneyFiles.Exists(saveKey);
     public event Action<string> StoryEvent;
 
+    public ChallengeTrail Trail { get; private set; }
     void Start()
     {
         player = GetComponent<MarketAdventure>();
+        Trail = gameObject.AddComponent<ChallengeTrail>();
         Winter.Vitals.Midnight += Midnight;
     }
     void OnDestroy()
@@ -102,6 +104,7 @@ public sealed class StoryCampaign : MonoBehaviour
         public Vector3 position;
         public float heading;
         public FallingIcicle.Snapshot[] icicles;
+        public ChallengeTrail.Save[] trail;
         public List<Node> nodes = new();
     }
     [Serializable] class Drop { public string item; public Vector3 position; }
@@ -122,6 +125,7 @@ public sealed class StoryCampaign : MonoBehaviour
         foreach (var target in FindObjectsByType<SupplyTarget>(FindObjectsInactive.Exclude))
             if (target.IsDrop) data.drops.Add(new Drop { item=target.itemId, position=target.transform.position });
         var hazards = FindObjectsByType<FallingIcicle>(FindObjectsInactive.Exclude);
+        data.trail = Trail.Capture();
         data.icicles = Array.ConvertAll(hazards, hazard => hazard.Capture());
         foreach(var n in Nodes()) data.nodes.Add(new Node{ id=n.storyNode, quantity=n.quantity, fuel=n.FuelLeft,
             active=n.gameObject.activeSelf, switched=n.Activated });
@@ -169,6 +173,7 @@ public sealed class StoryCampaign : MonoBehaviour
                     int index = Array.FindIndex(d.icicles, saved => saved.id == hazard.rockId);
                     if (index >= 0) hazard.Restore(d.icicles[index]);
                 }
+            Trail.Restore(d.trail);
             GetComponent<ExplorerController>().RestorePosition(d.position,Quaternion.Euler(0,d.heading,0));
             State=JourneyState.Playing;
             return true;

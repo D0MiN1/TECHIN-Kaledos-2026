@@ -47,7 +47,7 @@ public sealed partial class MarketAdventure
     {
         Story.Begin();
         ReturnToWorld();
-        Notify(T("Judėk su WASD arba rodyklėmis", "Move with WASD or arrow keys"));
+        Notify(T("Žiemos perėja · prie žalio žibinto kairėje", "Winter pass · green lamp on the left"));
     }
 
     bool MenuInput()
