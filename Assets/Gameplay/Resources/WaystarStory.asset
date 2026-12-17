@@ -164,5 +164,11 @@ MonoBehaviour:
     shards: 0
     events:
     - challenge-09.completed
+  - lt: Nubaidyk šikšnosparnius žibintu
+    en: Drive the bats away with the lantern
+    optional: 1
+    shards: 0
+    events:
+    - challenge-10.completed
   trialMinutes: 90
   searchSeconds: 2

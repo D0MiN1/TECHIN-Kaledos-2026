@@ -78,6 +78,7 @@ public sealed class ChallengeTrail : MonoBehaviour
         Add(new FalseStar());
         Add(new BlizzardBanks());
         Add(new EmeraldMist());
+        Add(new CaveBats());
     }
     void Add(TrailStop stop)
     {
