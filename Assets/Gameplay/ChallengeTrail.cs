@@ -75,6 +75,7 @@ public sealed class ChallengeTrail : MonoBehaviour
         Add(new TwistedSign());
         Add(new KeyGate());
         Add(new FrostTracks());
+        Add(new FalseStar());
     }
     void Add(TrailStop stop)
     {

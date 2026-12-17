@@ -146,5 +146,11 @@ MonoBehaviour:
     shards: 0
     events:
     - challenge-06.completed
+  - lt: Perskaityk po anglimi rastą raštelį
+    en: Read the note beside the coal
+    optional: 1
+    shards: 0
+    events:
+    - challenge-07.completed
   trialMinutes: 90
   searchSeconds: 2
