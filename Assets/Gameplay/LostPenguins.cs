@@ -60,7 +60,7 @@ public sealed class LostPenguins : TrailStop
     }
     public override void Draw()
     {
-        if(Near && !Paid) WinterUI.Badge(new Rect(16,54,270,30),Player.T("Kelionės taškai · ","Journey points · ")+Points);
+        if(Near && !Paid) WinterUI.Badge(new Rect(16,world.Route?150:54,270,30),Player.T("Kelionės taškai · ","Journey points · ")+Points);
     }
     public override string Capture() => Points.ToString();
     public override void Restore(string json) { Points=int.Parse(json); if(Paid) Retire(); }

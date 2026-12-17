@@ -56,7 +56,7 @@ public sealed class CaveBats : TrailStop
     }
     public override void Draw()
     {
-        if(Charge>0) WinterUI.Badge(new Rect(16,54,170,28),Player.T("Žibintas · ","Lantern · ")+Mathf.CeilToInt(Charge)+" s");
+        if(Charge>0) WinterUI.Badge(new Rect(16,world.Route?150:54,170,28),Player.T("Žibintas · ","Lantern · ")+Mathf.CeilToInt(Charge)+" s");
     }
     public override string Capture() => Charge.ToString("R",System.Globalization.CultureInfo.InvariantCulture);
     public override void Restore(string json)

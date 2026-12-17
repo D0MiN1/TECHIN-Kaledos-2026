@@ -47,7 +47,7 @@ public sealed partial class MarketAdventure
     {
         Story.Begin();
         ReturnToWorld();
-        if(Story.Trail.Route) Notify(T("Laikyk M – žemėlapis · E – sąveika","Hold M for map · E to interact"));
+        if(Story.Trail.Route) Notify(T("M – atlasas · Q – šukių aidas","Hold M for atlas · Q to seek shards"));
         else Notify(T("Žiemos perėja · prie žalio žibinto kairėje", "Winter pass · green lamp on the left"));
     }
 

@@ -24,7 +24,18 @@ public sealed class IsometricCamera : ExplorerCamera
         if (!target) return;
         bool paused = Time.timeScale == 0 || MarketMenuOpen();
         UpdateCursor(paused);
-        if (paused) return;
+        if (paused)
+        {
+            if(target.TryGetComponent<StoryCampaign>(out var campaign) && campaign.State==JourneyState.NewGame && campaign.Trail && campaign.Trail.Route)
+            {
+                float pan=smoothCamera ? Mathf.Sin(Time.unscaledTime*.14f)*.7f : 0;
+                transform.rotation=Quaternion.Euler(pitch,yaw+pan*3,0);
+                focus=new Vector3(0,1.3f,-1)-transform.right*(4.4f+pan);
+                transform.position=focus-transform.forward*distance;
+                Lens.orthographicSize=7.6f;
+            }
+            return;
+        }
         var mouse = Mouse.current;
         float scroll = mouse == null ? 0f : mouse.scroll.ReadValue().y;
         if (scroll != 0f)

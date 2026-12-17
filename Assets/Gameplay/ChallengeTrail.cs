@@ -156,7 +156,7 @@ public sealed class ChallengeTrail : MonoBehaviour
     }
     void OnGUI()
     {
-        if(!Player || Player.BlocksMovement) return;
+        if(!Player || Player.BlocksMovement || (Route && Route.AtlasOpen)) return;
         WinterUI.Prepare();
         foreach(var stop in stops) stop.Draw();
         if(Route)

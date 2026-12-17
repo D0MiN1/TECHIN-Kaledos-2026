@@ -56,7 +56,7 @@ public sealed class MemoryForest : TrailStop
     }
     public override void Draw()
     {
-        if(Near && !Open) WinterUI.Badge(new Rect(16,54,300,30),
+        if(Near && !Open) WinterUI.Badge(new Rect(16,world.Route?150:54,300,30),
             (show>0?Player.T("Įsimink","Watch"):Player.T("Paliesk egles","Touch the trees"))+$" · {index}/{Length}");
     }
     public override string Capture() => Length.ToString();

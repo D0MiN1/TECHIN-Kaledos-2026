@@ -150,9 +150,13 @@ public sealed partial class MarketAdventure : MonoBehaviour
         WinterUI.Prepare();
         var winter = Supplies.Winter;
         if(GameOptions.Current.counter && fpsAverage>0)
-            WinterUI.Badge(new Rect(Screen.width-115,48,105,24),Mathf.RoundToInt(1/fpsAverage)+" FPS");
+            WinterUI.Badge(new Rect(Screen.width-115,151,105,24),Mathf.RoundToInt(1/fpsAverage)+" FPS");
         if(draft!=null) { Options(); return; }
-        if(Story && Story.State==JourneyState.NewGame) { Home(); return; }
+        if(Story && Story.State==JourneyState.NewGame)
+        {
+            if(Story.Trail && Story.Trail.Route && !credits) Frontispiece(); else Home();
+            return;
+        }
         if (winter.Vitals.Ended || (Story && Story.State == JourneyState.Victory))
         {
             var cardEnd = Frame(430,210);
@@ -178,16 +182,19 @@ public sealed partial class MarketAdventure : MonoBehaviour
         }
         if (page == Page.World)
         {
-            if(Story)
+            var route=Story && Story.Trail ? Story.Trail.Route : null;
+            if(route && route.AtlasOpen) return;
+            if(route) route.JourneyHud(stamina ? stamina.Fraction : 1);
+            else if(Story)
             {
                 var left = Mathf.CeilToInt(winter.Vitals.MinutesLeft);
                 WinterUI.Badge(new Rect(Screen.width-255,10,245,30),
                     T("Šukės ", "Shards ") + Story.Count + "/12 · " + left + T(" min iki vidurnakčio"," min to midnight"));
             }
-            winterHud.Draw(winter, stamina ? stamina.Fraction : 1, English);
+            if(!route) winterHud.Draw(winter, stamina ? stamina.Fraction : 1, English);
             if (nearby != null)
                 DrawTargetBadge(nearby, GameOptions.Current.interact + "   " + nearby.Prompt(this));
-            if (Time.unscaledTime < noticeUntil) WinterUI.Badge(new Rect(16, 16, 320, 28), notice);
+            if (Time.unscaledTime < noticeUntil) WinterUI.Badge(route?new Rect(Screen.width*.5f-190,16,380,46):new Rect(16,16,320,28),notice);
             return;
         }
 

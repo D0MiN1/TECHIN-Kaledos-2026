@@ -10,7 +10,7 @@ public static class WinterUI
 
     public static void Prepare()
     {
-        if (Title != null && Button.normal.background != null) return;
+        if (Title != null && Title.font && Button.normal.background != null) return;
         Kicker = Label(12, Gold, FontStyle.Bold);
         Title = Label(33, Ivory, FontStyle.Normal);
         Title.font = Font.CreateDynamicFontFromOSFont(new[]{"Georgia","Cambria","Times New Roman"},33);
