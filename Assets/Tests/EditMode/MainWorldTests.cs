@@ -61,15 +61,18 @@ public class MainWorldTests
         Assert.IsTrue(s.Trail.Route.huts.Any(t=>!t.GetComponent<Renderer>().enabled));
         var weather=player.Supplies.Winter;
         var outside=weather.Sky;
-        s.Trail.Move(new Vector3(-28,0,72)); yield return null;
-        Assert.AreEqual(WinterSky.Wind,weather.Sky);
-        s.Trail.Move(new Vector3(0,11,166)); yield return null;
-        Assert.AreEqual(WinterSky.Blizzard,weather.Sky);
-        s.Trail.Move(new Vector3(0,11,195)); yield return null;
-        Assert.AreEqual(WinterSky.Fog,weather.Sky);
+        // The editor test coroutine can advance before the next player LateUpdate.
+        IEnumerator Arrive(WinterSky expected)
+        {
+            float timeout=Time.realtimeSinceStartup+2;
+            do { yield return null; } while(weather.Sky!=expected && Time.realtimeSinceStartup<timeout);
+            Assert.AreEqual(expected,weather.Sky);
+        }
+        s.Trail.Move(new Vector3(-28,0,72)); yield return Arrive(WinterSky.Wind);
+        s.Trail.Move(new Vector3(0,11,166)); yield return Arrive(WinterSky.Blizzard);
+        s.Trail.Move(new Vector3(0,11,195)); yield return Arrive(WinterSky.Fog);
         Assert.AreEqual(outside,weather.CaptureWeather().sky);
-        s.Trail.Move(s.Trail.StartPoint); yield return null;
-        Assert.AreEqual(outside,weather.Sky);
+        s.Trail.Move(s.Trail.StartPoint); yield return Arrive(outside);
         yield return new ExitPlayMode();
     }
 
