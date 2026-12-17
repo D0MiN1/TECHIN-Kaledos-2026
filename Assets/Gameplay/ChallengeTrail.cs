@@ -80,6 +80,7 @@ public sealed class ChallengeTrail : MonoBehaviour
         Add(new EmeraldMist());
         Add(new CaveBats());
         Add(new FrozenSpruces());
+        Add(new SnowKeeper());
     }
     void Add(TrailStop stop)
     {

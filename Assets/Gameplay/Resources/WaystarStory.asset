@@ -176,5 +176,11 @@ MonoBehaviour:
     shards: 0
     events:
     - challenge-11.completed
+  - lt: Atsakyk sniego seniui
+    en: Answer the snow keeper
+    optional: 1
+    shards: 0
+    events:
+    - challenge-12.completed
   trialMinutes: 90
   searchSeconds: 2
