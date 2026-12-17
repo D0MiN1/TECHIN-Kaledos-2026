@@ -134,5 +134,11 @@ MonoBehaviour:
     shards: 0
     events:
     - challenge-04.completed
+  - lt: Surink tris rakto dalis
+    en: Collect the three key pieces
+    optional: 1
+    shards: 0
+    events:
+    - challenge-05.completed
   trialMinutes: 90
   searchSeconds: 2
