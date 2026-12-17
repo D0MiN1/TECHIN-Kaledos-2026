@@ -83,6 +83,7 @@ public sealed class ChallengeTrail : MonoBehaviour
         Add(new SnowKeeper());
         Add(new LostPenguins());
         Add(new FallingLaughter());
+        Add(new MemoryForest());
     }
     void Add(TrailStop stop)
     {

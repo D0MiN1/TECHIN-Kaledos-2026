@@ -194,5 +194,11 @@ MonoBehaviour:
     shards: 0
     events:
     - challenge-14.completed
+  - lt: Atkartok tris ilgėjančias eglių sekas
+    en: Repeat three growing spruce sequences
+    optional: 1
+    shards: 0
+    events:
+    - challenge-15.completed
   trialMinutes: 90
   searchSeconds: 2
