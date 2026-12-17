@@ -185,3 +185,7 @@ Pasigirsta sintezuotas garsas, auksinės žymės perspėja apie tris krentanči�
 Stebėk keturias egles, tada paliesk jas parodyta tvarka. Etapai turi 3, 4 ir 5 prisilietimus. Suklydus vėl pradedama nuo trijų. Žibintas leidžia pakartoti demonstraciją.
 
 **Patikra** `MemoryForestTests` praėjo.
+
+## Pagrindinio pasaulio integracija 2026-12-17
+
+„MainWorld“ trukdžiai išdėstyti aplinkoje pagal [teritorijų lentelę](World/README.md). Ankstesnė tiesi perėja prie žalio žibinto lieka „StoryTrial“ bandymams. Pusnys ir varvekliai naudoja savo komponentus, 03–15 naudoja perkeltus „Challenge N“ žymeklius. Pagrindinėje scenoje patikrinta eglių seka, rakto vartai, ledo brasta, žibintas, sargas, šukių sąlygos ir žygio atkūrimas. Integracijos įrašai `9114218` ir `ac58063`. Visi 51 redaktoriaus testai praėjo.

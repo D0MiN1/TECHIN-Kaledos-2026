@@ -43,3 +43,7 @@ Fazės yra užrakinta, prieinama, sutikta ir įvykdyta. Istorijos režime jos nu
 `JourneyFiles` saugo vieną žygį Unity `persistentDataPath` kataloge. Failo vardas nustatomas pagal lizdo rakto SHA-256. Įrašomas laikinas failas, patikrinama turinio kontrolinė suma, tada pakeičiamas pagrindinis failas ir išlaikoma ankstesnė kopija su plėtiniu `.bak`. Pirmam įrašui sukuriama identiška kopija. Skaitymo eilė – pagrindinis failas, atsarginė kopija, senasis PlayerPrefs įrašas. V2 papildo V1 duomenis ištverme, apranga, įrankiu ir išmestais daiktais. Pusnių progresas lieka įvykių registre, varvekliai turi atskiras būsenas.
 
 `TECHIN.Options.v1` yra atskiras PlayerPrefs raktas. Vaizdo nuostatos taikomos vykdymo metu sukurtai URP profilio kopijai, kamerai, apšvietimui ir orų efektams. Aplinkos šešėliavimo pasirinkimas priklauso nuo aktyvaus rendererio funkcijų. `WinterSound` kuria varpelių melodiją, vėjo foną ir istorijos įvykių skambesį.
+
+## Pagrindinis pasaulis
+
+„MainWorld“ naudoja atskirą „TECHIN.MainWorld.v1“ lizdą ir „Northern Star“ istorijos duomenis. „Atlas“ Editor įrankis įrašo septynis redaguojamus modulius ir scenos nuorodas. „WorldRoute“ valdo užtvaras, keltuvą, namų matomumą bei žemėlapį. „WinterSession“ išlaiko bendrą orų ciklą ir atskirai pritaiko vietinę prognozę. „ChallengeTrail“ naudoja scenos žymeklius. „StoryTrial“ išlaiko kompaktišką bandymų išdėstymą. [Redagavimo instrukcija](docs/World/README.md).

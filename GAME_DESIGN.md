@@ -22,3 +22,9 @@ Toliau numatomi medžiotojų prieglobsčiai, užšalęs ežeras, užburtas eglyn
 Gruodžio 23-iosios naktį užgeso Kalėdų Senelio kelrodė žvaigždė. Grinčas ją sudaužė į 12 šukių. Istorijos bandymas prasideda Kūčių vakarą. Skaityk kurjerio laišką, pasikalbėk su laiškanešiu ir pagal laiško nuorodą pasirink senojo disko ženklą. Prieglobsčio krosnelei reikia degtukų ir malkų. Žarijos šukei reikia užkurtos krosnelės ir bent 65 % kūno šilumos.
 
 Bandomojoje `StoryTrial` scenoje visos 12 šukių laikinai sutelktos miestelio pakraštyje. Surinkus jas atsirakina auksinis kelrodis prie vartų. Įžiebus jį iki vidurnakčio pasiekiama bandymo pergalė. Vidurnaktis arba sveikatos netektis užbaigia žygį. Prieš 50 metų siųsto laiško antspaudas yra įkaltis. Paslapties paaiškinimas ir galutinė pabaiga laukia autoriaus sprendimo.
+
+## Pagrindinis pasaulis
+
+„MainWorld“ žygis prasideda 20 val. Siūlomas pradinis balansas yra 240 žaidimo minučių. Iki Kūčių vidurnakčio reikia aplankyti abi miško atšakas, surinkti 12 tikrų šukių ir įžiebti kelrodį olos gilumoje. Vakaruose galima apeiti ežerą, bet vienai šukei reikia pereiti brastą. Rytuose mėnulio diskas atrakina archyvą, rakto dalys atveria trumpesnę ledo perėją. Viršutinė stotis atrakina grįžimą į miestelį. Prieš 50 metų įvykusio nutikimo paaiškinimas lieka atviras.
+
+[Žemėlapis ir vietų sąrašas](docs/World/README.md)

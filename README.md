@@ -2,7 +2,7 @@
 Atmospheric 3D winter survival adventure developed with Unity and URP for the TECHIN Christmas Vibe Coding 2026 challenge.
 
 ## Paleidimas
-Atidaryti projektą su Unity 6000.6.11f1. Paleisti Assets/Scenes/SampleScene.unity arba mažą Assets/Scenes/IsometricLab.unity sceną. WASD judėti, Shift bėgti, ratukas priartinti, E sąveikauti, I inventorius, K gebėjimai, Esc meniu.
+Atidaryti projektą su Unity 6000.6.11f1. Pagrindinis pasaulis yra **Assets/Scenes/MainWorld.unity**. Paspausk Play ir Enter. Laikyk M, kad pamatytum žemėlapį. [Teritorijos, maršrutai ir ekrano nuotraukos](docs/World/README.md). WASD judėti, Shift bėgti, ratukas priartinti, E sąveikauti, I inventorius, K gebėjimai, Esc meniu.
 
 Naudojamas URP 17.6.0, Windows x64 ir Unity Input System. Projekto taisyklės AGENTS.md. Istorija ir darbų seka GAME_DESIGN.md ir ROADMAP.md. Veikiant redaktoriui testus vykdyti su Unity Test Runner (EditMode) arba Pipeline komanda unity command test run --mode EditMode. Atskirame projekto checkout galima naudoti unity test --mode EditMode.
 
@@ -32,6 +32,6 @@ Pergalei reikia 12 skirtingų šukių ir sąveikos su auksiniu kelrodžiu prie v
 
 ## 09 · Meniu, nustatymai ir žygio įrašai
 
-Pirmoji Windows žaidimo scena yra `StoryTrial`. Laikinas pavadinimas „Kelrodės šukės“. Pasirink **Naujas žaidimas** arba **Tęsti**. Žaidime **Esc** atveria pauzę ir rankinį išsaugojimą, **J** – užduotis bei šukių sąlygas, **I** – inventorių. Sąveikai galima pasirinkti E, F arba R. Grįžus į meniu tęsiama nuo paskutinio išsaugoto taško.
+Pirmoji scena kūrimo nustatymuose yra `MainWorld`. Laikinas pavadinimas „Kelrodės šukės“. Pasirink **Naujas žaidimas** arba **Tęsti**. Žaidime **Esc** atveria pauzę ir rankinį išsaugojimą, **J** – užduotis bei šukių sąlygas, **I** – inventorių. Sąveikai galima pasirinkti E, F arba R. Grįžus į meniu tęsiama nuo paskutinio išsaugoto taško.
 
 Nustatymuose spausk reikšmę, kad pasirinktum kitą variantą. **Taikyti** įrašo nuostatas, **Atšaukti** atmeta pakeitimus. Pakeitus raišką ar lango režimą, pasirinkimą patvirtink per 15 sekundžių. V-Sync perduoda kadrų dažnio valdymą ekranui. Glotninimui ir švytėjimui reikia įjungtų vaizdo efektų. Ratuko jautrumas keičia ortografinės kameros priartinimo žingsnį. FOV skirtas perspektyvinei kamerai.

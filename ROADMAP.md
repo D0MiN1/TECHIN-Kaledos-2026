@@ -6,6 +6,6 @@
 5. Windows x64 stabilumo, našumo ir istorijos patikra iki 2027-01-04 23:59 Lietuvos laiku.
 
 
-## Meninės krypties patvirtinimas
+## Pagrindinio pasaulio peržiūra
 
-Paruošta žaidžiama `LanternGrove` scena. Kitas etapas – autoriaus peržiūra įprastu ir artimu kameros masteliu. Platesnis turgaus ir misijos vietovių apipavidalinimas laukia patvirtinimo.
+2026-12-17 septynios teritorijos sujungtos „MainWorld“. Kitas žingsnis – ištisinis žygis klaviatūra, nuorodų ir išteklių balanso peržiūra pagal sudėtingumą. Baigus žaidimo turinį numatyta galutinė našumo patikra ir „Windows x64 Release“.
