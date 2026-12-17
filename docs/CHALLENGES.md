@@ -45,3 +45,143 @@
 **Našumas.** Istorijos scenoje matuotos dvi laukiančios atbrailos. Po apšilimo, per 15 serijų po 10 000 patikrų, serijų mediana buvo 0,197 µs vienai patikrai. Matuotame cikle skirta 0 B valdomos atminties. Nukritusio objekto atnaujinimas išjungiamas.
 
 **Mechanikos commit** `b7f30ba`.
+
+## Žiemos perėja · 03–15
+
+„StoryTrial“ scenoje pradėk žaidimą ir prie žalio žibinto kairėje naudok sąveikos klavišą (pradinis E). Perėjoje eik į kairę aukštyn (W + A esant pradinei kamerai). Abiejuose tako galuose žibintai grąžina į miestelį. Pasirenkamų tikslų būseną rodo žurnalas (J). Pagrindinei misijai tebėra reikalingos 12 tikrų šukių. Perėjoje laikas ir išgyvenimo rodikliai toliau keičiasi.
+
+**Patikra 2026-12-17.** „Unity“ redaktoriuje praėjo 49 iš 49 „Techin.EditTests“ testų. Kiekvieno trukdžio testas nurodytas žemiau. Papildomas „PassCheckpointTests“ patikrino žibintą, dalinai surinktą raktą ir apverstą valdymą po scenos perkrovimo. Įrašomi istorijos įvykiai ir atskirų trukdžių būsenos. Atkūrus eglių užduotį dabartinis etapas rodomas iš pradžių. Testai perkelia veikėją į atskiras vietas. Visas takas vienu žygiu rankiniu būdu nepatikrintas.
+
+**Našumas.** Veikėjui stovint miestelyje matuoti visų 13 trukdžių „Tick“ iškvietimai po apšilimo. 15 serijų po 1 000 ciklų mediana siekė 1,73 µs vienam visų trukdžių ciklui. Cikluose skirta 0 B valdomos atminties. Matavimas neapima piešimo, fizikos, HUD ar aktyvių efektų.
+
+Toliau nurodyta užduočių gavimo data. Atskiros paskelbimo datos nepateiktos.
+
+### 03 · Anglių lietus
+
+**Gauta** 2026-12-16. **ID** `challenge-03`. **Commit** `f083001`.
+
+> Anglių lietus. Grinčas mėto anglis, kurios kelia juodus dūmus. Užduotis: anglis sudūžta ir kelias sekundes ekranas aptemsta.
+
+Trys anglys krenta sekundę, skyla į gabaliukus ir pakelia juodus dūmus. Vaizdas pritemsta trims sekundėms ir palaipsniui pašviesėja.
+
+**Patikra** `CoalRainTests` praėjo.
+
+### 04 · Apversti ženklai
+
+**Gauta** 2026-12-16. **ID** `challenge-04`. **Commit** `7b68de5`.
+
+> Apversti ženklai. Grinčas apsuko kelio rodykles į priešingą pusę. Užduotis: veikėjui palietus apverstą ženklą, valdymas kelioms sekundėms susikeičia: kairė tampa dešine, o dešinė – kaire.
+
+Palietus rodyklės stulpą keturioms sekundėms apsiverčia horizontali judėjimo ašis. Stovint vietoje poveikis nesikartoja.
+
+**Patikra** `TwistedSignTests` praėjo.
+
+### 05 · Trys rakto dalys
+
+**Gauta** 2026-12-16. **ID** `challenge-05`. **Commit** `e6cea81`.
+
+> Grinčas paslėpė tris rakto dalis. Užduotis: vartai atsidaro tik surinkus visas tris dalis.
+
+Auksinės dalys renkamos sąveikos klavišu bet kuria tvarka. Kiekviena turi atskirą įvykį. Tik trečioji pašalina vartų kliūtį.
+
+**Patikra** `KeyGateTests` praėjo.
+
+### 06 · Pėdsakai
+
+**Gauta** 2026-12-16. **ID** `challenge-06`. **Commit** `13c4a0e`.
+
+> Grinčas palieka pėdsakus ant ledo. Užduotis: saugu eiti tik žaliais Grinčo pėdsakais, o kitur ledas lūžta.
+
+Saugus takas vingiuoja per brastą. Nukrypus atsiveria eketė, veikėjas sušlampa ir grįžta į krantą.
+
+**Patikra** `FrostTracksTests` praėjo.
+
+### 07 · Netikra šukė
+
+**Gauta** 2026-12-16. **ID** `challenge-07`. **Commit** `74c9846`.
+
+> Grinčas sumaišė šukes. Užduotis: paimta netikra šukė pavirsta anglimi, o šalia pasirodo raštelis su užuomina apie tai, kas nutiko prieš 50 metų.
+
+Vietoje šukės lieka anglis. Šalia galima perskaityti užuominą apie ištrintą parašą. Tikrosios šukės nepridedamos, paslapties atsakymas lieka atviras.
+
+**Patikra** `FalseStarTests` praėjo.
+
+### 08 · Užpustytas kelias
+
+**Gauta** 2026-12-16. **ID** `challenge-08`. **Commit** `6c88d68`.
+
+> Grinčas sukėlė pūgą, kuri užpusto kelią. Užduotis: pūgos metu ant kelio atsiranda sniego kauburiai, kuriuos reikia peršokti.
+
+Įžengus į ruožą prasideda pūga. Dvi pusnys su fizinėmis kliūtimis laikosi, kol siaučia pūga. Šok tarpo klavišu.
+
+**Patikra** `BlizzardBanksTests` praėjo.
+
+### 09 · Žalias rūkas
+
+**Gauta** 2026-12-16. **ID** `challenge-09`. **Commit** `22d7dad`.
+
+> Žalias rūkas. Grinčas leidžia žalią rūką. Užduotis: jei veikėjas patenka į rūką, jis teleportuojamas į žaidimo pradžią.
+
+Žalias sūkurys grąžina į pradinę miestelio vietą. Rūką galima apeiti pakraščiu.
+
+**Patikra** `EmeraldMistTests` praėjo.
+
+### 10 · Šviesos bijantys šikšnosparniai
+
+**Gauta** 2026-12-16. **ID** `challenge-10`. **Commit** `7197c91`.
+
+> Šviesos bijantys šikšnosparniai. Šikšnosparniai saugo kelią olose. Užduotis: juos galima nubaidyti tik paėmus žibintą, kuris dega ribotą laiką.
+
+Prie olos paimtas žibintas šviečia 8 sekundes. Priėjus su šviesa būrys pasitraukia. Užgesus žibintą galima vėl paimti prie įėjimo.
+
+**Patikra** `CaveBatsTests` praėjo.
+
+### 11 · Ledo kerai
+
+**Gauta** 2026-12-16. **ID** `challenge-11`. **Commit** `6fba430`.
+
+> Ledo kerai. Grinčas užkerėjo eglių mišką. Užduotis: veikėjui praeinant, eglės sustingsta į ledą ir paleidžia aštrias ledo adatas.
+
+Šešios eglės pamėlynuoja ir po 0,7 s iššauna adatas skersai tako. Pataikymas atima 9 procentinius punktus sveikatos vieną kartą per salvę.
+
+**Patikra** `FrozenSprucesTests` praėjo.
+
+### 12 · Sargas su mįsle
+
+**Gauta** 2026-12-16. **ID** `challenge-12`. **Commit** `bd68085`.
+
+> Sargas su mįsle. Sniego senis užtveria kelią ir užduoda klausimą apie Kalėdas. Užduotis: teisingai atsakius jis pasitraukia, o neteisingai atsakius veikėjas grąžinamas atgal į žaidimo pradžią.
+
+Pasirink vieną iš trijų gruodžio datų. Teisingai atsakius kelias lieka laisvas, klaida grąžina į miestelį.
+
+**Patikra** `SnowKeeperTests` praėjo.
+
+### 13 · Pikti pingvinai
+
+**Gauta** 2026-12-16. **ID** `challenge-13`. **Commit** `565d6b6`.
+
+> Pikti pingvinai. Kalėdų Senelis per Kalėdas pamiršo pingvinus. Užduotis: pingvinai puola veikėją, kol šis neatiduoda jiems dovanos - dalies surinktų taškų.
+
+Trys pingvinai persekioja savo ruože. Pirmąkart sutikus skiriama po tašką už tikrą šukę ir įveiktą 03–12 trukdį. Dovana kainuoja trečdalį taškų, apvalinant žemyn, bent vieną. Šukės lieka.
+
+**Patikra** `LostPenguinsTests` praėjo.
+
+### 14 · Grinčo juokas
+
+**Gauta** 2026-12-16. **ID** `challenge-14`. **Commit** `71d30fb`.
+
+> Grinčo juokas. Grinčas garsiai juokiasi iš savo olos. Užduotis: iš dangaus krenta didelės raidės „CHA CHA CHA“, kurios yra kliūtys, ir nuo jų reikia išsisukti.
+
+Pasigirsta sintezuotas garsas, auksinės žymės perspėja apie tris krentančių raidžių bangas. Raidės užstoja kelią, pataikius bandymas kartojamas.
+
+**Patikra** `FallingLaughterTests` praėjo.
+
+### 15 · Eglių atmintis
+
+**Gauta** 2026-12-16. **ID** `challenge-15`. **Commit** `a83ef0f`.
+
+> Grinčas užbūrė eglutes ir užrakino kelią per mišką. Užduotis: eglių lemputės sumirksi tam tikra tvarka, o veikėjas turi tą tvarką atsiminti ir paliesti egles ta pačia seka. Kiekvieną kartą seka pailgėja viena egle, o suklydus viskas prasideda iš naujo.
+
+Stebėk keturias egles, tada paliesk jas parodyta tvarka. Etapai turi 3, 4 ir 5 prisilietimus. Suklydus vėl pradedama nuo trijų. Žibintas leidžia pakartoti demonstraciją.
+
+**Patikra** `MemoryForestTests` praėjo.
