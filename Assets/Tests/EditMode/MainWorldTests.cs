@@ -1,0 +1,177 @@
+using System.Collections;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.SceneManagement;
+using UnityEditor.SceneManagement;
+using NUnit.Framework;
+
+public class MainWorldTests
+{
+    const string Scene="Assets/Scenes/MainWorld.unity";
+
+    [UnityTest]
+    public IEnumerator WalkBothBranchesAndBothSlopes()
+    {
+        EditorSceneManager.OpenScene(Scene);
+        yield return new EnterPlayMode();
+        yield return null;
+        var s=Object.FindAnyObjectByType<StoryCampaign>();
+        var controller=s.GetComponent<CharacterController>();
+        Physics.SyncTransforms();
+
+        void Path(string label,float y,params (float x,float z)[] points)
+        {
+            s.Trail.Move(new Vector3(points[0].x,y,points[0].z));
+            controller.Move(Vector3.down*.24f);
+            foreach(var p in points)
+            {
+                for(int i=0;i<320;i++)
+                {
+                    var offset=new Vector3(p.x-s.transform.position.x,0,p.z-s.transform.position.z);
+                    if(offset.magnitude<.13f)break;
+                    controller.Move(offset.normalized*.112f+Vector3.down*.07f);
+                    if(i==319 || s.transform.position.y < -1)
+                    {
+                        Assert.Fail($"{label} blocked towards {p} at {s.transform.position}");
+                        return;
+                    }
+                }
+            }
+            Assert.AreEqual(y+(label=="lake" || label=="ice"?6:label=="summit"?5:0),s.transform.position.y,.55f,label);
+        }
+        Path("road",0,(0,-9),(0,17),(3,24),(0,30),(-2,36),(-2,40),(2,46),(0,53));
+        Path("lake",0,(0,53),(-10,55),(-18,53),(-26,60),(-36,63),(-44,73),(-44,87),(-37,95),(-17,102),(-8,107),(-8,131));
+        Path("workshop",0,(0,53),(10,55),(18,53),(26,60),(21,66),(12,74),(10,78),(7,85),(9,97),(17,102),(8,106));
+        Path("ice",0,(8,112),(8,131));
+        Path("summit",6,(0,142),(0,156),(0,161));
+        Path("cave",11,(0,163),(0,183),(0,185));
+        Path("vault",11,(0,188),(0,194),(-3,197),(0,199),(2,204),(0,210),(0,217));
+        Path("shelter",0,(8,1),(8,5));
+        Path("island",0,(-28,87),(-34,85),(-39,83));
+        Assert.IsTrue(Camera.main.orthographic);
+        Assert.AreEqual(s.transform,Camera.main.GetComponent<IsometricCamera>().target);
+        s.Begin();
+        s.Trail.Move(new Vector3(8,.42f,5));
+        yield return null;
+        yield return null;
+        var player=s.GetComponent<MarketAdventure>();
+        player.Supplies.Winter.Simulate(.6f,false,false);
+        Assert.IsTrue(player.Supplies.Winter.Inside);
+        Assert.IsTrue(s.Trail.Route.huts.Any(t=>!t.GetComponent<Renderer>().enabled));
+        var weather=player.Supplies.Winter;
+        var outside=weather.Sky;
+        s.Trail.Move(new Vector3(-28,0,72)); yield return null;
+        Assert.AreEqual(WinterSky.Wind,weather.Sky);
+        s.Trail.Move(new Vector3(0,11,166)); yield return null;
+        Assert.AreEqual(WinterSky.Blizzard,weather.Sky);
+        s.Trail.Move(new Vector3(0,11,195)); yield return null;
+        Assert.AreEqual(WinterSky.Fog,weather.Sky);
+        Assert.AreEqual(outside,weather.CaptureWeather().sky);
+        s.Trail.Move(s.Trail.StartPoint); yield return null;
+        Assert.AreEqual(outside,weather.Sky);
+        yield return new ExitPlayMode();
+    }
+
+    [UnityTest]
+    public IEnumerator RestoreWorldThenLightCaveBeacon()
+    {
+        EditorSceneManager.OpenScene(Scene);
+        yield return new EnterPlayMode();
+        yield return null;
+        var s=Object.FindAnyObjectByType<StoryCampaign>();
+        var p=s.GetComponent<MarketAdventure>();
+        var slot="TECHIN.test.world."+System.Guid.NewGuid().ToString("N");
+        void Place(float x,float z,float y=0)
+        {
+            s.Trail.Move(new Vector3(x,y,z));
+            Physics.SyncTransforms();
+        }
+        void UseTarget(WorldTarget n)
+        {
+            Assert.IsNotNull(n);
+            Assert.AreSame(n,ProximityTarget.Nearest(s.transform,WorldTarget.Active,p.Supplies.Winter.InteractionRange),n.name);
+            n.Interact(p);
+        }
+        void Use(string id)
+        {
+            var n=Object.FindObjectsByType<SupplyTarget>(FindObjectsInactive.Exclude)
+                .Single(t=>t.storyNode==id || t.storyNode.StartsWith(id+".01 "));
+            var v=n.transform.position;
+            Place(v.x,v.z-.74f,v.y);
+            UseTarget(n);
+            if(n.kind==SupplyKind.Witness || n.kind==SupplyKind.Letter) p.ReturnToWorld();
+            if(n.itemId=="shard") Assert.IsTrue(s.HasShard(id),id);
+        }
+        TrailStop Stop(int i)=>s.Trail.stops.Single(t=>t.Number==i);
+        try
+        {
+            s.Begin();
+            Assert.AreEqual(13,s.Trail.stops.Count);
+            Assert.AreEqual(7,s.Trail.Route.shards.Select(t=>WorldRoute.Region(t.transform.position)).Distinct().Count());
+            Use("beacon"); Assert.IsFalse(s.FinaleOpen);
+            Use("letter"); Use("courier"); Use("gate"); Use("matches"); Use("wood"); Use("stove");
+            Assert.IsTrue(s.HasEvent("stove"));
+            p.Supplies.Winter.Simulate(24,false,false);
+            Use("ember"); Use("split-stone");
+            var puzzle=(MemoryForest)Stop(15);
+            Place(-13,40);
+            for(int len=3;len<=5;len++)
+            {
+                puzzle.Tick(6);
+                int[] order={2,0,3,1,2};
+                for(int i=0;i<len;i++)
+                {
+                    Place(-13+(order[i]-1.5f)*2.3f,42.37f); puzzle.Tick(.05f);
+                    Place(-13,41); puzzle.Tick(.05f);
+                }
+            }
+            Assert.IsTrue(puzzle.Open);
+            Use("fox-track");
+            for(int j=0;j<=10;j++)
+            {
+                Place(-28+1.35f*Mathf.Sin(j*.55f),75+j);
+                Stop(6).Tick(.3f);
+            }
+            Place(-28,86); Stop(6).Tick(.1f);
+            Use("blue-ice"); Use("hoarfrost");
+            Use("archive"); Use("dial");
+            foreach(int i in new[]{0,2,1})
+            {
+                Place(29+(i-1)*3,i==1?78.6f:75.6f);
+                UseTarget(ProximityTarget.Nearest(s.transform,WorldTarget.Active,2));
+            }
+            Assert.IsFalse(((KeyGate)Stop(5)).Locked);
+            yield return null;
+            Use("old-dial"); Use("postmark");
+            Assert.AreEqual(8,s.Count);
+            s.saveKey=slot; Assert.IsTrue(s.SaveCheckpoint());
+            SceneManager.LoadScene("MainWorld");
+            yield return null; yield return null;
+            s=Object.FindAnyObjectByType<StoryCampaign>(); p=s.GetComponent<MarketAdventure>();
+            s.saveKey=slot;
+            Assert.IsTrue(s.LoadCheckpoint()); yield return null;
+            Assert.AreEqual(8,s.Count);
+            Assert.IsTrue(s.Trail.Route.seals.All(t=>!t.activeSelf));
+            Assert.IsTrue(((MemoryForest)Stop(15)).Open);
+            Use("moon"); Use("deep-snow");
+            Place(-8,139,6); UseTarget(s.Trail.Route.crossings[1].GetComponent<TrailAction>());
+            Assert.AreEqual(0,WorldRoute.Region(s.transform.position));
+            UseTarget(s.Trail.Route.crossings[0].GetComponent<TrailAction>());
+            Assert.AreEqual(4,WorldRoute.Region(s.transform.position));
+            Place(0,160,11); Stop(12).Tick(.01f); ((SnowKeeper)Stop(12)).Answer(25);
+            Assert.IsTrue(s.HasEvent("challenge-12.completed"));
+            Use("north");
+            Place(0,182.5f,11);
+            UseTarget(ProximityTarget.Nearest(s.transform,WorldTarget.Active,2));
+            Place(0,185,11); Stop(10).Tick(.4f);
+            Use("hearth");
+            Assert.AreEqual(12,s.Count);
+            Assert.AreEqual(12,p.Supplies.Bag.Count("shard"));
+            Use("beacon");
+            Assert.AreEqual(JourneyState.Victory,s.State);
+        }
+        finally { JourneyFiles.RemoveTestSlot(slot); }
+        yield return new ExitPlayMode();
+    }
+}

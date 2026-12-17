@@ -1,0 +1,204 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad23c4f468f14a6690304f0999d42e20, type: 3}
+  m_Name: Northern Star
+  m_EditorClassIdentifier: 
+  shards:
+  - id: split-stone
+    lt: "Perskilusio akmens \u0161uk\u0117"
+    en: Split Stone shard
+    requiredEvent: 
+    minimumWarmth: 0
+  - id: hoarfrost
+    lt: "\u0160erk\u0161no \u0161uk\u0117"
+    en: Hoarfrost shard
+    requiredEvent: 
+    minimumWarmth: 0
+  - id: gate
+    lt: "Vart\u0173 \u0161uk\u0117"
+    en: Gatepost shard
+    requiredEvent: 
+    minimumWarmth: 0
+  - id: blue-ice
+    lt: "M\u0117lyno ledo \u0161uk\u0117"
+    en: Blue Ice shard
+    requiredEvent: letter
+    minimumWarmth: 0
+  - id: fox-track
+    lt: "Lap\u0117s p\u0117dos \u0161uk\u0117"
+    en: Fox Track shard
+    requiredEvent: courier
+    minimumWarmth: 0
+  - id: deep-snow
+    lt: "Pusnies \u0161uk\u0117"
+    en: Snowdrift shard
+    requiredEvent: 
+    minimumWarmth: 0
+  - id: postmark
+    lt: "Pa\u0161to \u017Eenklo \u0161uk\u0117"
+    en: Postmark shard
+    requiredEvent: letter
+    minimumWarmth: 0
+  - id: ember
+    lt: "\u017Darijos \u0161uk\u0117"
+    en: Ember shard
+    requiredEvent: stove
+    minimumWarmth: 0.65
+  - id: north
+    lt: "\u0160iaurin\u0117 \u0161uk\u0117"
+    en: North shard
+    requiredEvent: courier
+    minimumWarmth: 0
+  - id: moon
+    lt: "M\u0117nulio \u0161uk\u0117"
+    en: Moon shard
+    requiredEvent: dial
+    minimumWarmth: 0
+  - id: old-dial
+    lt: "Senojo disko \u0161uk\u0117"
+    en: Old Dial shard
+    requiredEvent: dial
+    minimumWarmth: 0
+  - id: hearth
+    lt: "\u017Didinio \u0161uk\u0117"
+    en: Hearth shard
+    requiredEvent: stove
+    minimumWarmth: 0
+  quests:
+  - lt: "Surask dvylika \u0161uki\u0173"
+    en: Recover twelve shards
+    optional: 0
+    shards: 12
+    events: []
+  - lt: "\u012E\u017Eiebk kelrod\u012F olos gilumoje"
+    en: Light the beacon in the cave
+    optional: 0
+    shards: 12
+    events:
+    - beacon
+  - lt: "Perskaityk lai\u0161k\u0105 ir i\u0161klausyk liudytoj\u0105"
+    en: Read the letter and hear the witness
+    optional: 0
+    shards: 0
+    events:
+    - letter
+    - courier
+  - lt: "Atverk sen\u0105j\u012F disk\u0105"
+    en: Unlock the old dial
+    optional: 0
+    shards: 0
+    events:
+    - dial
+  - lt: "U\u017Ekurk prieglobs\u010Dio krosnel\u0119"
+    en: Light the refuge stove
+    optional: 0
+    shards: 0
+    events:
+    - stove
+  - lt: "Surask sen\u0105 dirbtuvi\u0173 \u017Eurnal\u0105 \u012F rytus nuo vart\u0173"
+    en: Find the old workshop ledger east of the gate
+    optional: 1
+    shards: 0
+    events:
+    - archive
+  - lt: "\u012E\u017Eenk \u012F klampi\u0105 pusn\u012F ir i\u0161 jos i\u0161brisk"
+    en: Enter the deep drift and make your way out
+    optional: 1
+    shards: 0
+    events:
+    - challenge-01.completed
+  - lt: "Surask uol\u0105 su varvekliu ir sulauk jo kritimo"
+    en: Find an icicle ledge and witness the fall
+    optional: 1
+    shards: 0
+    events:
+    - challenge-02.completed
+  - lt: "I\u0161lauk, kol i\u0161sisklaidys angli\u0173 d\u016Bmai"
+    en: Wait for the coal smoke to clear
+    optional: 1
+    shards: 0
+    events:
+    - challenge-03.completed
+  - lt: "Atgauk krypt\u012F paliet\u0119s apsukt\u0105 \u017Eenkl\u0105"
+    en: Recover your bearings after touching the sign
+    optional: 1
+    shards: 0
+    events:
+    - challenge-04.completed
+  - lt: Surink tris rakto dalis
+    en: Collect the three key pieces
+    optional: 1
+    shards: 0
+    events:
+    - challenge-05.completed
+  - lt: "Pereik led\u0105 \u017Ealiais p\u0117dsakais"
+    en: Cross on green footprints
+    optional: 1
+    shards: 0
+    events:
+    - challenge-06.completed
+  - lt: "Perskaityk po anglimi rast\u0105 ra\u0161tel\u012F"
+    en: Read the note beside the coal
+    optional: 1
+    shards: 0
+    events:
+    - challenge-07.completed
+  - lt: "Per\u0161ok p\u016Bgos supustyt\u0105 keli\u0105"
+    en: Jump over the blizzard banks
+    optional: 1
+    shards: 0
+    events:
+    - challenge-08.completed
+  - lt: "\u017Dalias r\u016Bkas gr\u0105\u017Eina \u012F prad\u017Ei\u0105 \xB7 gali j\u012F apeiti"
+    en: "Green mist sends you back \xB7 skirt its edge"
+    optional: 1
+    shards: 0
+    events:
+    - challenge-09.completed
+  - lt: "Nubaidyk \u0161ik\u0161nosparnius \u017Eibintu"
+    en: Drive the bats away with the lantern
+    optional: 1
+    shards: 0
+    events:
+    - challenge-10.completed
+  - lt: "I\u0161gyvenk egli\u0173 ledo adat\u0173 salv\u0119"
+    en: Pass the ice needles
+    optional: 1
+    shards: 0
+    events:
+    - challenge-11.completed
+  - lt: Atsakyk sniego seniui
+    en: Answer the snow keeper
+    optional: 1
+    shards: 0
+    events:
+    - challenge-12.completed
+  - lt: "Padovanok pingvinams kelion\u0117s ta\u0161k\u0173"
+    en: Gift journey points to the penguins
+    optional: 1
+    shards: 0
+    events:
+    - challenge-13.completed
+  - lt: "I\u0161sisuk nuo trij\u0173 CHA bang\u0173"
+    en: Dodge three waves of CHA
+    optional: 1
+    shards: 0
+    events:
+    - challenge-14.completed
+  - lt: "Atkartok tris ilg\u0117jan\u010Dias egli\u0173 sekas"
+    en: Repeat three growing spruce sequences
+    optional: 1
+    shards: 0
+    events:
+    - challenge-15.completed
+  trialMinutes: 240
+  searchSeconds: 2

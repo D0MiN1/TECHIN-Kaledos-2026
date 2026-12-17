@@ -1,0 +1,126 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using static StorybookMesh;
+using static UnityEngine.Mathf;
+using Object = UnityEngine.Object;
+
+internal static partial class Atlas
+{
+    const string Dir="Assets/World/Atlas/";
+    const string Scene="Assets/Scenes/MainWorld.unity";
+    static Transform root;
+    static readonly Dictionary<string,Material> palette=new();
+    static Material Ink(string name)
+    {
+        if(!palette.TryGetValue(name,out var mat))
+            palette[name]=mat=AssetDatabase.LoadAssetAtPath<Material>("Assets/Storybook/"+name+".mat");
+        return mat?mat:throw new Exception(name);
+    }
+    static Material snow=>Ink("Blue porcelain snow");
+    static Material rock=>Ink("Amethyst slate");
+    static Material ice=>Ink("Glacier ink");
+    static Material bark=>Ink("Ink bark");
+    static Material wood=>Ink("Honey larch");
+    static Material gold=>Ink("Old gold");
+    static Material red=>Ink("Madder lacquer");
+    static Material glow=>Ink("Amber lamplight");
+    static Material pine=>Ink("Midnight needles");
+    static Material magic=>Ink("Grinch phosphor");
+    static Vector3 P(float x,float y,float z)=>new(x,y,z);
+    static float Height(float z)=>Clamp01((z-112)/16)*6+Clamp01((z-144)/12)*5;
+    static Vector3 At(float x,float z,float y=0)=>P(x,Height(z)+y,z);
+    static Transform Group(string name,float x=0,float z=0,float y=0)
+    {
+        var t=new GameObject(name).transform;
+        t.SetParent(root,false); t.position=At(x,z,y);
+        return t;
+    }
+    static T Asset<T>(T obj,string path) where T:UnityEngine.Object
+    {
+        var old=AssetDatabase.LoadAssetAtPath<T>(path);
+        if(!old) { AssetDatabase.CreateAsset(obj,path); return obj; }
+        EditorUtility.CopySerialized(obj,old);
+        EditorUtility.SetDirty(old);
+        Object.DestroyImmediate(obj);
+        return old;
+    }
+    static void Render(Transform t,StorybookMesh b,string name)
+    {
+        var mesh=Asset(b.Bake(name),Dir+name+".asset");
+        t.gameObject.AddComponent<MeshFilter>().sharedMesh=mesh;
+        t.gameObject.AddComponent<MeshRenderer>().sharedMaterials=b.materials.ToArray();
+    }
+    static BoxCollider Solid(Transform t,Vector3 center,Vector3 size)
+    {
+        var box=t.gameObject.AddComponent<BoxCollider>(); box.center=center; box.size=size;
+        return box;
+    }
+    static Transform Prop(string name,float x,float z,float scale=1,float yaw=0,float y=0)
+    {
+        var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(Dir+name+".prefab");
+        if(!prefab) prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Storybook/"+name+".prefab");
+        var t=((GameObject)PrefabUtility.InstantiatePrefab(prefab,root)).transform;
+        t.position=At(x,z,y); t.localScale=Vector3.one*scale; t.rotation=Quaternion.Euler(0,yaw,0);
+        return t;
+    }
+    static void Begin(string name)=>root=new GameObject(name).transform;
+    static void End()
+    {
+        PrefabUtility.SaveAsPrefabAssetAndConnect(root.gameObject,Dir+root.name+".prefab",InteractionMode.AutomatedAction,out bool ok);
+        if(!ok) throw new Exception(root.name);
+    }
+    static void Model(string name,Action<StorybookMesh> build,Vector3 size=default)
+    {
+        var b=new StorybookMesh(); build(b);
+        var t=new GameObject(name).transform;
+        Render(t,b,name);
+        if(size!=default) Solid(t,Vector3.up*size.y/2,size);
+        PrefabUtility.SaveAsPrefabAsset(t.gameObject,Dir+name+".prefab");
+        Object.DestroyImmediate(t.gameObject);
+    }
+    [MenuItem("TECHIN/World/Rebuild MainWorld from atlas")]
+    public static void Bake()
+    {
+        if(EditorApplication.isPlaying || EditorSceneManager.GetActiveScene().isDirty)
+            throw new InvalidOperationException("Save edits and leave Play mode before rebuilding.");
+        if(!AssetDatabase.IsValidFolder("Assets/World/Atlas")) AssetDatabase.CreateFolder("Assets/World","Atlas");
+        var scene=EditorSceneManager.OpenScene("Assets/Scenes/StoryTrial.unity");
+        foreach(var go in scene.GetRootGameObjects())
+            if(!go.GetComponent<ExplorerController>() && !go.GetComponent<Camera>() && !go.GetComponent<Light>() && go.name!="Global Volume")
+                Object.DestroyImmediate(go);
+        var player=Object.FindAnyObjectByType<ExplorerController>();
+        player.transform.position=P(0,.12f,-9);
+        var story=player.GetComponent<StoryCampaign>();
+        story.saveKey="TECHIN.MainWorld.v1";
+        var book=Object.Instantiate(Resources.Load<StoryBook>("WaystarStory"));
+        book.name="Northern Star"; book.trialMinutes=240;
+        book.quests[1].lt="Įžiebk kelrodį olos gilumoje"; book.quests[1].en="Light the beacon in the cave";
+        story.book=Asset(book,Dir+"Northern Star.asset");
+        var route=player.gameObject.AddComponent<WorldRoute>();
+        route.paint=snow;
+        route.spruce=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Storybook/Quill spruce.prefab").transform;
+        Models();
+        route.shutter=AssetDatabase.LoadAssetAtPath<GameObject>(Dir+"Portcullis.prefab").transform;
+        route.boulder=AssetDatabase.LoadAssetAtPath<GameObject>(Dir+"Basalt crown.prefab").transform;
+        Village(); Forest(); Lake(); Workshop(); Pass(); Summit(); Lair();
+        for(int i=3;i<=15;i++) route.stations[i]=GameObject.Find("Challenge "+i).transform;
+        route.huts=Array.ConvertAll(Object.FindObjectsByType<WinterShelter>(FindObjectsInactive.Exclude),s=>s.transform.parent);
+        route.shards=Array.FindAll(Object.FindObjectsByType<SupplyTarget>(FindObjectsInactive.Exclude),s=>s.itemId=="shard");
+        if(route.shards.Length!=12) throw new Exception("Expected twelve shards");
+        route.seals=new[]{GameObject.Find("Archive hatch"),GameObject.Find("Pass shutter")};
+        route.keys=new[]{"dial","challenge-05.completed"};
+        route.crossings=new[]{GameObject.Find("Lower lift").transform,GameObject.Find("Upper lift").transform};
+        RenderSettings.skybox=Ink("Violet hour");
+        EditorSceneManager.MarkSceneDirty(scene);
+        if(!EditorSceneManager.SaveScene(scene,Scene,true)) throw new Exception(Scene);
+        var scenes=new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+        scenes.RemoveAll(s=>s.path==Scene);
+        scenes.Insert(0,new EditorBuildSettingsScene(Scene,true));
+        EditorBuildSettings.scenes=scenes.ToArray();
+        AssetDatabase.SaveAssets();
+        EditorSceneManager.OpenScene(Scene);
+    }
+}
