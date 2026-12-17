@@ -170,5 +170,11 @@ MonoBehaviour:
     shards: 0
     events:
     - challenge-10.completed
+  - lt: Išgyvenk eglių ledo adatų salvę
+    en: Pass the ice needles
+    optional: 1
+    shards: 0
+    events:
+    - challenge-11.completed
   trialMinutes: 90
   searchSeconds: 2
