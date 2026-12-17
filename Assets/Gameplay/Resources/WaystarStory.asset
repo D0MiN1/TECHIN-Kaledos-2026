@@ -182,5 +182,11 @@ MonoBehaviour:
     shards: 0
     events:
     - challenge-12.completed
+  - lt: Padovanok pingvinams kelionės taškų
+    en: Gift journey points to the penguins
+    optional: 1
+    shards: 0
+    events:
+    - challenge-13.completed
   trialMinutes: 90
   searchSeconds: 2
