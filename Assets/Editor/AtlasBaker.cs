@@ -105,7 +105,7 @@ internal static partial class Atlas
         Models();
         route.shutter=AssetDatabase.LoadAssetAtPath<GameObject>(Dir+"Portcullis.prefab").transform;
         route.boulder=AssetDatabase.LoadAssetAtPath<GameObject>(Dir+"Basalt crown.prefab").transform;
-        Village(); Forest(); Lake(); Workshop(); Pass(); Summit(); Lair();
+        Village(); Forest(); Lake(); Workshop(); Pass(); Summit(); Lair(); Decorate(route);
         for(int i=3;i<=15;i++) route.stations[i]=GameObject.Find("Challenge "+i).transform;
         route.huts=Array.ConvertAll(Object.FindObjectsByType<WinterShelter>(FindObjectsInactive.Exclude),s=>s.transform.parent);
         route.shards=Array.FindAll(Object.FindObjectsByType<SupplyTarget>(FindObjectsInactive.Exclude),s=>s.itemId=="shard");

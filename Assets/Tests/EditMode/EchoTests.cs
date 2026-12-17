@@ -1,0 +1,68 @@
+using System.Collections;
+using NUnit.Framework;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+public class EchoTests
+{
+    [UnityTest]
+    public IEnumerator RingEachBellOnceAndRestoreTheChord()
+    {
+        EditorSceneManager.OpenScene("Assets/Scenes/MainWorld.unity");
+        yield return new EnterPlayMode();
+        yield return null;
+        var s=Object.FindAnyObjectByType<StoryCampaign>();
+        var p=s.GetComponent<MarketAdventure>();
+        var r=s.Trail.Route;
+        var key="TECHIN.test.chord."+System.Guid.NewGuid().ToString("N");
+        try
+        {
+            s.Begin();
+            yield return null; yield return null;
+            Assert.IsTrue(r.SoundCompass());
+            Assert.AreEqual("gate",r.Bearing.name);
+            Assert.AreEqual(18,r.Cooldown,.2f);
+            Assert.IsFalse(r.SoundCompass());
+            for(int i=0;i<3;i++)
+            {
+                var t=r.bells[i];
+                s.Trail.Move(t.position+Vector3.back*1.52f);
+                Physics.SyncTransforms();
+                var target=ProximityTarget.Nearest(s.transform,WorldTarget.Active,2.8f);
+                Assert.IsNotNull(target);
+                Assert.AreEqual(t.GetComponent<TrailAction>(),target);
+                p.Supplies.Winter.Vitals.Warmth=.25f;
+                target.Interact(p);
+                Assert.AreEqual(i+1,r.Voices);
+                Assert.AreEqual(.49f,p.Supplies.Winter.Vitals.Warmth,.001f);
+                float left=r.Cooldown;
+                yield return null; yield return null;
+                Assert.AreEqual(left,r.Cooldown);
+                p.ReturnToWorld();
+                target.Interact(p);
+                Assert.AreEqual(.49f,p.Supplies.Winter.Vitals.Warmth,.001f);
+                p.ReturnToWorld();
+            }
+            s.saveKey=key;
+            Assert.IsTrue(s.SaveCheckpoint());
+            SceneManager.LoadScene("MainWorld");
+            yield return null; yield return null;
+            s=Object.FindAnyObjectByType<StoryCampaign>();
+            s.saveKey=key;
+            Assert.IsTrue(s.LoadCheckpoint());
+            yield return null; yield return null;
+            r=s.Trail.Route;
+            Assert.AreEqual(3,r.Voices);
+            var v=s.GetComponent<MarketAdventure>().Supplies.Winter.Vitals;
+            float before=v.Warmth;
+            Assert.IsTrue(r.SoundCompass());
+            Assert.AreEqual(9,r.Cooldown,.2f);
+            Assert.AreEqual(before+.035f,v.Warmth,.001f);
+            Assert.Zero(s.Count);
+        }
+        finally { JourneyFiles.RemoveTestSlot(key); }
+        yield return new ExitPlayMode();
+    }
+}

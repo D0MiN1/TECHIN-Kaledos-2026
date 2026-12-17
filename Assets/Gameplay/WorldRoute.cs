@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // A campaign uses authored locations. The compact trial keeps its original coordinate system.
-public sealed class WorldRoute : MonoBehaviour
+public sealed partial class WorldRoute : MonoBehaviour
 {
     public Material paint;
     public Transform shutter, boulder;
@@ -36,6 +36,7 @@ public sealed class WorldRoute : MonoBehaviour
     {
         story=GetComponent<StoryCampaign>();
         player=GetComponent<MarketAdventure>();
+        StartEchoes();
         for(int i=0;i<crossings.Length;i++)
         {
             int index=i;
@@ -60,6 +61,7 @@ public sealed class WorldRoute : MonoBehaviour
             player.Supplies.Winter.Vitals.Wetness=1;
             player.Notify(player.T("Nukritai į tarpeklį. Grįžai prie tilto.","You fell into the gorge. Back at the bridge."));
         }
+        UpdateEchoes();
         var pos=transform.position;
         int next=Region(pos);
         if(next!=region)

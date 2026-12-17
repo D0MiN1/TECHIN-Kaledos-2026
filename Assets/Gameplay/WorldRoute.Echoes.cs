@@ -1,0 +1,125 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public sealed partial class WorldRoute
+{
+    public Transform[] bells;
+    static readonly string[] sealsFound={"echo.wood","echo.lake","echo.brass"};
+    public int Voices { get; private set; }
+    public Transform Bearing { get; private set; }
+    public Vector4 Pulse { get; private set; }
+    public float Cooldown { get; private set; }
+    float waveAge=9;
+    Vector3 origin;
+    AudioSource choir;
+    AudioClip[] tones;
+    SupplyTarget beacon;
+    bool restored;
+    void StartEchoes()
+    {
+        if(bells==null || bells.Length!=3) return;
+        foreach(var n in FindObjectsByType<SupplyTarget>(FindObjectsInactive.Exclude))
+            if(n.kind==SupplyKind.Beacon) beacon=n;
+        choir=gameObject.AddComponent<AudioSource>();
+        tones=new AudioClip[3];
+        for(int i=0;i<3;i++)
+        {
+            int k=i;
+            var target=TrailAction.Attach(bells[i],"Skambinti varpu","Ring the bell",()=>Ring(k));
+            target.focusOffset=Vector3.up*1.52f;
+            float frequency=i==0?392:i==1?493.88f:587.33f;
+            var samples=new float[44100];
+            for(int j=0;j<samples.Length;j++)
+            {
+                float t=j/22050f, a=t*frequency*2*Mathf.PI;
+                samples[j]=.235f*Mathf.Min(1,t*120)*Mathf.Exp(-2.6f*t)*
+                    (Mathf.Sin(a)+.46f*Mathf.Sin(2.003f*a)+.19f*Mathf.Sin(3.82f*a));
+            }
+            tones[i]=AudioClip.Create(sealsFound[i],samples.Length,1,22050,false);
+            tones[i].SetData(samples,0);
+        }
+    }
+    void OnDestroy()
+    {
+        if(tones!=null) foreach(var clip in tones) if(clip) Destroy(clip);
+    }
+    void SyncVoices()
+    {
+        Voices=0;
+        for(int i=0;i<3;i++)
+        {
+            bool lit=story.HasEvent(sealsFound[i]);
+            Light lamp=bells[i].GetComponentInChildren<Light>();
+            lamp.intensity=lit?5:1.75f;
+            lamp.color=lit?new Color(1,.52f,.18f):new Color(.25f,.76f,1);
+            if(lit) Voices++;
+        }
+    }
+    void Ring(int i)
+    {
+        if(!story.HasEvent(sealsFound[i]))
+        {
+            story.Record(sealsFound[i]);
+            SyncVoices();
+            // The one-time warmth reward is recorded with each bell, so loading can't farm it.
+            var v=player.Supplies.Winter.Vitals;
+            v.Warmth=Mathf.Min(1,v.Warmth+.24f);
+        }
+        choir.PlayOneShot(tones[i],GameOptions.Current.effects);
+        string text=i switch
+        {
+            0=>player.T("Po žieve įrėžta sena data. Kitas balsas aidi už ežero salos, šiaurės vakaruose.","An old date is carved in the bark. Another voice echoes northwest beyond the lake island."),
+            1=>player.T("Žvejo žurnale trūksta tos pačios žiemos puslapio. Rytinėse dirbtuvėse ieškok varpo už kaminų.","The fishing log is missing that winter’s page. Look beyond the chimneys at the eastern workshop."),
+            _=>player.T("Ant varpo – pusmėnulio antspaudas. Trečiojo balso ieškok į vakarus nuo miško rodyklės.","A crescent is stamped into the bronze. Look west of the forest sign for another voice.")
+        };
+        player.ReadLetter(text+"\n\n"+player.T("Varpų sutartinė","The winter chord")+"   "+Voices+"/3\n"+
+            player.T("Kiekvienas balsas trumpina Q laukimą. Suradus visus tris, aidas grąžina truputį šilumos.",
+            "Each voice shortens the Q cooldown. With all three, sounding the chord restores a little warmth."));
+    }
+    public bool SoundCompass()
+    {
+        if(!restored || player.BlocksMovement || Cooldown>0) return false;
+        origin=transform.position;
+        Bearing=null;
+        float best=float.MaxValue;
+        foreach(var n in shards)
+        {
+            if(!n.isActiveAndEnabled || Region(n.transform.position)!=Region(origin)) continue;
+            float d=(origin-n.transform.position).sqrMagnitude;
+            if(d<best){best=d;Bearing=n.transform;}
+        }
+        if(!Bearing && story.FinaleOpen && beacon) Bearing=beacon.transform;
+        if(!Bearing)
+        {
+            player.Notify(player.T("Čia viskas surinkta. Laikyk M.","This region is clear. Hold M."));
+            return false;
+        }
+        Cooldown=18-Voices*3; waveAge=0;
+        var target=Bearing.GetComponent<SupplyTarget>();
+        if(target && target.itemId=="shard")
+        {
+            var shard=story.book.Find(target.storyNode);
+            if(!string.IsNullOrEmpty(target.unlockEvent) && !story.HasEvent(target.unlockEvent))
+                player.Notify(player.T(target.lockedLt,target.lockedEn));
+            else if(shard!=null) player.Notify(player.T(shard.lt,shard.en));
+        }
+        if(Voices==3)
+        {
+            var v=player.Supplies.Winter.Vitals;
+            v.Warmth=Mathf.Min(1,v.Warmth+.035f);
+        }
+        for(int i=0;i<3;i++)
+            if(i==0 || story.HasEvent(sealsFound[i])) choir.PlayOneShot(tones[i],GameOptions.Current.effects*.62f);
+        return true;
+    }
+    void UpdateEchoes()
+    {
+        if(!choir) return;
+        if(!restored){SyncVoices();restored=true;}
+        float dt=Time.deltaTime;
+        Cooldown=Mathf.Max(0,Cooldown-dt);
+        if(Keyboard.current?.qKey.wasPressedThisFrame==true) SoundCompass();
+        waveAge+=dt;
+        Pulse=new Vector4(origin.x,origin.z,waveAge*6,Mathf.Clamp01(4-waveAge));
+    }
+}
