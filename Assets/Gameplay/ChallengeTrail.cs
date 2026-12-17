@@ -76,6 +76,7 @@ public sealed class ChallengeTrail : MonoBehaviour
         Add(new KeyGate());
         Add(new FrostTracks());
         Add(new FalseStar());
+        Add(new BlizzardBanks());
     }
     void Add(TrailStop stop)
     {

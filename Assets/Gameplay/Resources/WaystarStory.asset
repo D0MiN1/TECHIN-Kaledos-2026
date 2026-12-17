@@ -152,5 +152,11 @@ MonoBehaviour:
     shards: 0
     events:
     - challenge-07.completed
+  - lt: Peršok pūgos supustytą kelią
+    en: Jump over the blizzard banks
+    optional: 1
+    shards: 0
+    events:
+    - challenge-08.completed
   trialMinutes: 90
   searchSeconds: 2
