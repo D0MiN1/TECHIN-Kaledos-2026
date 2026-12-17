@@ -188,5 +188,11 @@ MonoBehaviour:
     shards: 0
     events:
     - challenge-13.completed
+  - lt: Išsisuk nuo trijų CHA bangų
+    en: Dodge three waves of CHA
+    optional: 1
+    shards: 0
+    events:
+    - challenge-14.completed
   trialMinutes: 90
   searchSeconds: 2
