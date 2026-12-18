@@ -92,6 +92,44 @@ public class MainWorldTests
     }
 
     [UnityTest]
+    public IEnumerator OrbitEachRegionAndExerciseTraveller()
+    {
+        EditorSceneManager.OpenScene(Scene);
+        yield return new EnterPlayMode();
+        yield return null;
+        var s=Object.FindAnyObjectByType<StoryCampaign>();
+        s.Begin();
+        var rig=Camera.main.GetComponent<ThirdPersonCamera>();
+        rig.smoothCamera=false;
+        var actor=s.GetComponent<ExplorerController>();
+        yield return null;
+        yield return null;
+        var animator=actor.animator;
+        foreach(string clip in new[]{"Idle","Walk","Run","Sprint","Crouch","Jump","Fall","Land","Gather","Interact"})
+            Assert.IsTrue(animator.runtimeAnimatorController.animationClips.Any(c=>c.name==clip),clip);
+        foreach(var point in new[]{new Vector3(0,0,-9),new Vector3(0,0,31),new Vector3(-37,0,95),
+                new Vector3(21,0,66),new Vector3(-8,0,110),new Vector3(0,11,166),new Vector3(0,11,196)})
+        {
+            s.Trail.Move(point);
+            for(int angle=0;angle<360;angle+=45)
+            {
+                rig.yaw=angle;
+                rig.pitch=14;
+                // The editor coroutine can tick several times per rendered frame.
+                Physics.SyncTransforms();
+                int frame=Time.frameCount;
+                yield return new WaitUntil(()=>Time.frameCount>=frame+2);
+                var pivot=s.transform.position+Vector3.up*1.45f;
+                Assert.Less(Mathf.Abs(Mathf.DeltaAngle(angle,rig.transform.eulerAngles.y)),.1f);
+                if(Physics.Linecast(pivot,rig.transform.position,out var obstruction,~0,QueryTriggerInteraction.Ignore))
+                    Assert.Fail($"Hit {obstruction.collider.name} at {pivot} heading {angle}, camera {rig.transform.position}");
+                Assert.Greater(Camera.main.WorldToViewportPoint(pivot).z,.05f);
+            }
+        }
+        yield return new ExitPlayMode();
+    }
+
+    [UnityTest]
     public IEnumerator RestoreWorldThenLightCaveBeacon()
     {
         EditorSceneManager.OpenScene(Scene);

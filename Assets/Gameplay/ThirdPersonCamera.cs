@@ -35,6 +35,22 @@ public sealed class ThirdPersonCamera : ExplorerCamera
         menu=target.GetComponent<MarketAdventure>();
         story=target.GetComponent<StoryCampaign>();
         body=target.GetComponentsInChildren<Renderer>(true);
+        // Add camera-only volumes to the branches, keeping trunk collision and interaction rays unchanged.
+        if(target.TryGetComponent<WorldRoute>(out var route) && route.spruce)
+        {
+            var mesh=route.spruce.GetComponent<MeshFilter>().sharedMesh;
+            foreach(var trunk in Object.FindObjectsByType<CapsuleCollider>(FindObjectsInactive.Exclude))
+            {
+                if(!trunk.TryGetComponent<MeshFilter>(out var filter) || filter.sharedMesh!=mesh ||
+                   trunk.TryGetComponent<CameraObstacle>(out _)) continue;
+                trunk.gameObject.AddComponent<CameraObstacle>();
+                var canopy=trunk.gameObject.AddComponent<CapsuleCollider>();
+                canopy.isTrigger=true;
+                canopy.radius=1.02f;
+                canopy.height=3.45f;
+                canopy.center=Vector3.up*2.15f;
+            }
+        }
     }
 
     void ShowBody(bool hide)
@@ -109,15 +125,27 @@ public sealed class ThirdPersonCamera : ExplorerCamera
         float limit=Clearance(pivot,back,distance,radius);
         if(snap || limit<=arm) { arm=limit; armVelocity=0; }
         else arm=Mathf.SmoothDamp(arm,limit,ref armVelocity,.14f);
-        transform.SetPositionAndRotation(pivot+back*arm,rotation);
-        ShowBody((transform.position-anchor).sqrMagnitude<(hidden ? .36f:.25f));
+        // Slide toward the shoulder as the arm retracts, without crossing the adjacent wall.
+        var position=pivot+back*arm;
+        if(arm<2.6f)
+        {
+            var right=rotation*Vector3.right;
+            float offset=.53f*Mathf.SmoothStep(0,1,Mathf.InverseLerp(2.6f,1,arm));
+            position+=right*Clearance(position,right,offset,radius);
+            var ray=position-anchor;
+            if(ray.sqrMagnitude>.0001f)
+                position=anchor+ray.normalized*Clearance(anchor,ray.normalized,ray.magnitude,radius);
+        }
+        transform.SetPositionAndRotation(position,rotation);
+        ShowBody(arm<(hidden ? .82f:.7f));
     }
 
     float Clearance(Vector3 from,Vector3 direction,float length,float radius)
     {
-        int count=Physics.SphereCastNonAlloc(from,radius,direction,hits,length,obstacles,QueryTriggerInteraction.Ignore);
+        int count=Physics.SphereCastNonAlloc(from,radius,direction,hits,length,obstacles,QueryTriggerInteraction.Collide);
         for(int i=0;i<count;i++)
-            if(!hits[i].transform.IsChildOf(target))
+            if(!hits[i].transform.IsChildOf(target) &&
+               (!hits[i].collider.isTrigger || hits[i].collider.TryGetComponent<CameraObstacle>(out _)))
                 length=Mathf.Min(length,Mathf.Max(0,hits[i].distance-.025f));
         return length;
     }

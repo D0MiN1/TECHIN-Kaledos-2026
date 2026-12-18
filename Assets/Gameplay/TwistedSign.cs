@@ -8,7 +8,9 @@ public sealed class TwistedSign : TrailStop
     public float Remaining { get; private set; }
     protected override void Build()
     {
-        Part("Post",0,.85f,0,.2f,1.7f,.2f,Slate);
+        var post=Part("Post",0,.85f,0,.2f,1.7f,.2f,Slate,true);
+        post.GetComponent<Collider>().isTrigger=true;
+        post.gameObject.AddComponent<CameraObstacle>();
         Part("Wrong way",0,1.55f,0,1.6f,.28f,.18f,Red);
         foreach(int side in new[]{-1,1})
             Part("Arrowhead",-.7f,1.55f+side*.17f,0,.59f,.18f,.22f,Gold).localRotation=Quaternion.Euler(0,0,side*40);
