@@ -82,9 +82,10 @@ public sealed class ThirdPersonCamera : ExplorerCamera
             transform.position=new Vector3(0,1.8f,1)-transform.right*4-transform.forward*11;
             return;
         }
-        if(paused) return;
-        float dt=Time.deltaTime;
-        if(!dialog && Application.isFocused)
+        bool ending=menu && menu.DefeatAge>=0;
+        if(paused && !ending) return;
+        float dt=ending ? Time.unscaledDeltaTime : Time.deltaTime;
+        if(!ending && !dialog && Application.isFocused)
         {
             var pad=Gamepad.current;
             var mouse=Mouse.current;
@@ -111,9 +112,18 @@ public sealed class ThirdPersonCamera : ExplorerCamera
                 -(pad?.dpad.y.ReadValue()??0)*dt*4,minDistance,maxDistance);
         }
         var anchor=target.position+Vector3.up*(actor && actor.IsCrouched ? .82f:1.45f);
+        if(ending)
+        {
+            float t=Mathf.SmoothStep(0,1,Mathf.Clamp01(menu.DefeatAge/1.85f));
+            anchor=Vector3.Lerp(anchor,target.position+Vector3.up*.13f+target.forward*.38f,t);
+            float blend=1-Mathf.Exp(-2.8f*dt);
+            pitch=Mathf.Lerp(pitch,29,blend);
+            distance=Mathf.Lerp(distance,3.55f,blend);
+            if(smoothCamera) yaw=Mathf.LerpAngle(yaw,target.eulerAngles.y+65,blend);
+        }
         bool snap=!smoothCamera || !tracking || (pivot-anchor).sqrMagnitude>16;
         if(snap) { pivot=anchor; velocity=Vector3.zero; }
-        else pivot=Vector3.SmoothDamp(pivot,anchor,ref velocity,followTime);
+        else pivot=Vector3.SmoothDamp(pivot,anchor,ref velocity,followTime,Mathf.Infinity,dt);
         tracking=true;
         var rotation=Quaternion.Euler(pitch,yaw,0);
         Vector3 back=rotation*Vector3.back;
@@ -124,7 +134,7 @@ public sealed class ThirdPersonCamera : ExplorerCamera
             pivot=anchor+lag.normalized*Clearance(anchor,lag.normalized,lag.magnitude,radius);
         float limit=Clearance(pivot,back,distance,radius);
         if(snap || limit<=arm) { arm=limit; armVelocity=0; }
-        else arm=Mathf.SmoothDamp(arm,limit,ref armVelocity,.14f);
+        else arm=Mathf.SmoothDamp(arm,limit,ref armVelocity,.14f,Mathf.Infinity,dt);
         // Slide toward the shoulder as the arm retracts, without crossing the adjacent wall.
         var position=pivot+back*arm;
         if(arm<2.6f)

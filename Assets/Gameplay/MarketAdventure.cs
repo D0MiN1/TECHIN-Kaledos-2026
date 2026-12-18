@@ -83,6 +83,12 @@ public sealed partial class MarketAdventure : MonoBehaviour
 
     private void Update()
     {
+        if (Supplies.Winter.Vitals.Ended && (!Story || Story.State!=JourneyState.Victory))
+        {
+            Story?.CheckEnd();
+            BeginDefeat();
+            return;
+        }
         if (MenuInput()) return;
         if (Story) { Story.CheckEnd(); if(Story.State is JourneyState.NewGame or JourneyState.Victory or JourneyState.GameOver) return; }
         if (Supplies.Winter.Vitals.Ended) return;
@@ -163,14 +169,19 @@ public sealed partial class MarketAdventure : MonoBehaviour
         }
         if (winter.Vitals.Ended || (Story && Story.State == JourneyState.Victory))
         {
-            var cardEnd = Frame(430,210);
-            WinterUI.Fill(cardEnd, WinterUI.Pine);
-            GUILayout.BeginArea(cardEnd);
-            GUILayout.Label(Story && Story.State == JourneyState.Victory ? T("Pergalė","Victory") : T("Žygis baigtas","Game over"),WinterUI.Title);
-            Body(Story && Story.State == JourneyState.Victory ? T("Kelrodis įžiebtas. Rogės vėl ras kelią.", "The beacon is lit. The sleigh can find its way again.") : winter.Vitals.Health <= 0 ? T("Kelionė baigėsi nuo išsekimo.", "You collapsed from exposure or exhaustion.") :
-
-                T("Išmušė Kūčių vidurnaktis.", "Christmas Eve midnight has arrived."));
-            if (Action(T("Pradėti iš naujo", "Start again")))
+            bool restart;
+            if(Story && Story.State==JourneyState.Victory)
+            {
+                var cardEnd = Frame(430,210);
+                WinterUI.Fill(cardEnd, WinterUI.Pine);
+                GUILayout.BeginArea(cardEnd);
+                GUILayout.Label(T("Pergalė","Victory"),WinterUI.Title);
+                Body(T("Kelrodis įžiebtas. Rogės vėl ras kelią.", "The beacon is lit. The sleigh can find its way again."));
+                restart=Action(T("Pradėti iš naujo","Start again"));
+                GUILayout.EndArea();
+            }
+            else restart=DefeatScreen();
+            if (restart)
             {
                 var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
 #if UNITY_EDITOR
@@ -181,7 +192,6 @@ public sealed partial class MarketAdventure : MonoBehaviour
 #endif
                     UnityEngine.SceneManagement.SceneManager.LoadScene(scene.buildIndex);
             }
-            GUILayout.EndArea();
             return;
         }
         if (page == Page.World)

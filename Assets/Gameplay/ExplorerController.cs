@@ -59,6 +59,13 @@ public sealed class ExplorerController : MonoBehaviour
         {
             travel = Vector3.zero;
             Speed = 0;
+            // Keep gravity long enough to finish a jump if the journey ends in mid-air.
+            if (motor.enabled && !motor.isGrounded && adventure.DefeatAge is >= 0 and < 1.85f)
+            {
+                float dt=Time.unscaledDeltaTime;
+                fall=Mathf.Min(0,fall)+Physics.gravity.y*dt;
+                motor.Move(Vector3.up*(fall*dt));
+            }
             UpdateAnimator();
             return;
         }
