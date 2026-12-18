@@ -1,6 +1,12 @@
 # Kelrodės žvaigždės kelias
 
-Atverk **Assets/Scenes/MainWorld.unity** ir pasirink **Play → Naujas žaidimas**. Laikyk **M**, kad matytum savo vietą bei likusių šukių skaičių. **J** rodo sąlygas, **E** leidžia sąveikauti, **I** atveria krepšį, **Esc** leidžia išsaugoti žygį. Esant pradiniam kameros kampui šiaurė yra į kairę aukštyn (**W + A**).
+Atverk **Assets/Scenes/MainWorld.unity** ir pasirink **Play → Naujas žaidimas**. Laikyk **M**, kad matytum savo vietą bei likusių šukių skaičių. **J** rodo sąlygas, **E** leidžia sąveikauti, **I** atveria krepšį, **Esc** leidžia išsaugoti žygį. Pradinė kryptis **W** veda šiaurėn. Pasukus kamerą žemėlapio brūkšnys rodo žvilgsnio kryptį. **C** grąžina kamerą už veikėjo.
+
+## Trečiojo asmens vaizdai
+
+[Miestelis](ThirdPerson.png) · [Trobelė](Refuge.png) · [Miškas](ForestView.png) · [Ežeras](LakeView.png) · [Dirbtuvės](Workshop.png) · [Perėja](Crossing.png) · [Kalnas](Summit.png) · [Ola](Vault.png)
+
+Tai „Unity Game View“ kadrai iš atskirų bandymo vietų. Senesni vaizdai lentelėje žemiau dokumentuoja ankstesnius etapus.
 
 ![Maršrutų schema](Map.svg)
 
