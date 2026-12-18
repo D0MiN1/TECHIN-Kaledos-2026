@@ -30,7 +30,7 @@ public sealed class SnowKeeper : TrailStop
     {
         if(!Asking) return;
         Asking=false;
-        if(day==25) { keeper.gameObject.SetActive(false); Complete(); }
+        if(day==25) { keeper.gameObject.SetActive(false); Complete(); world.Gift?.Handoff(); }
         else { world.Move(world.StartPoint); Hint("Sargas grąžino į miestelį.","The keeper sent you back."); }
     }
     public override void Draw()

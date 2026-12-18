@@ -110,7 +110,7 @@ public class MainWorldTests
         try
         {
             s.Begin();
-            Assert.AreEqual(13,s.Trail.stops.Count);
+            Assert.AreEqual(14,s.Trail.stops.Count);
             Assert.AreEqual(7,s.Trail.Route.shards.Select(t=>WorldRoute.Region(t.transform.position)).Distinct().Count());
             Use("beacon"); Assert.IsFalse(s.FinaleOpen);
             Use("letter"); Use("courier"); Use("gate"); Use("matches"); Use("wood"); Use("stove");
@@ -164,6 +164,7 @@ public class MainWorldTests
             Assert.AreEqual(4,WorldRoute.Region(s.transform.position));
             Place(0,160,11); Stop(12).Tick(.01f); ((SnowKeeper)Stop(12)).Answer(25);
             Assert.IsTrue(s.HasEvent("challenge-12.completed"));
+            Assert.IsTrue(s.Trail.Gift.Carrying);
             Use("north");
             Place(0,182.5f,11);
             UseTarget(ProximityTarget.Nearest(s.transform,WorldTarget.Active,2));
@@ -172,6 +173,7 @@ public class MainWorldTests
             Assert.AreEqual(12,s.Count);
             Assert.AreEqual(12,p.Supplies.Bag.Count("shard"));
             Use("beacon");
+            Assert.IsTrue(s.HasEvent("challenge-16.completed"));
             Assert.AreEqual(JourneyState.Victory,s.State);
         }
         finally { JourneyFiles.RemoveTestSlot(slot); }

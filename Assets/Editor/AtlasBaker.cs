@@ -98,6 +98,10 @@ internal static partial class Atlas
         var book=Object.Instantiate(Resources.Load<StoryBook>("WaystarStory"));
         book.name="Northern Star"; book.trialMinutes=240;
         book.quests[1].lt="Įžiebk kelrodį olos gilumoje"; book.quests[1].en="Light the beacon in the cave";
+        Array.Resize(ref book.quests,book.quests.Length+1);
+        book.quests[book.quests.Length-1]=new StoryBook.Quest {
+            lt="Nunešk sargo dovaną iki kelrodžio oloje", en="Carry the keeper’s gift to the cave beacon",
+            events=new[]{"challenge-16.completed"} };
         story.book=Asset(book,Dir+"Northern Star.asset");
         var route=player.gameObject.AddComponent<WorldRoute>();
         route.paint=snow;

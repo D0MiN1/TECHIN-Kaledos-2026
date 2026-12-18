@@ -9,6 +9,7 @@ public sealed class ChallengeTrail : MonoBehaviour
     public MarketAdventure Player { get; private set; }
     public StoryCampaign Story => Player.Story;
     public Vector3 StartPoint { get; private set; }
+    public HeavyGift Gift { get; private set; }
     public bool Reversed { get; set; }
     public const float East = 80;
     public static Vector3 Center(int number) => new Vector3(East,0,(number-3)*14);
@@ -96,6 +97,7 @@ public sealed class ChallengeTrail : MonoBehaviour
         Add(new LostPenguins());
         Add(new FallingLaughter());
         Add(new MemoryForest());
+        if(Route) Add(Gift=new HeavyGift());
     }
     void Add(TrailStop stop)
     {
@@ -188,6 +190,7 @@ public abstract class TrailStop
     public bool InArea => Near;
     protected bool Near => Mathf.Abs(Local.x)<5.5f && Mathf.Abs(Local.z)<7;
     public abstract int Number { get; }
+    protected virtual int Anchor=>Number;
     string entered,completed,objectiveLt,objectiveEn;
     public void DrawObjective()
     {
@@ -198,7 +201,7 @@ public abstract class TrailStop
     public void Setup(ChallengeTrail trail)
     {
         world=trail;
-        center=trail.Station(Number);
+        center=trail.Station(Anchor);
         entered=$"challenge-{Number:00}.encountered";
         completed=$"challenge-{Number:00}.completed";
         foreach(var quest in Story.book.quests)

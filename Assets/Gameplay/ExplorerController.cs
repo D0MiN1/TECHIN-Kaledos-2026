@@ -85,14 +85,22 @@ public sealed class ExplorerController : MonoBehaviour
             inDeepSnow = covered;
         }
         float terrainFactor = covered ? StickySnowdrift.MovementFactor : 1f;
+        if(adventure.Story && adventure.Story.Trail.Gift is HeavyGift gift)
+            terrainFactor *= gift.SpeedFactor;
         Vector3 groundTravel = travel * terrainFactor;
+        var down=Vector3.down;
         if(motor.isGrounded && Physics.Raycast(transform.position+Vector3.up*.25f,Vector3.down,out var hit,.7f,~0,QueryTriggerInteraction.Ignore)
             && Vector3.Angle(hit.normal,Vector3.up)<=motor.slopeLimit)
+        {
             groundTravel=Vector3.ProjectOnPlane(groundTravel,hit.normal).normalized*groundTravel.magnitude;
+            // Keep the ground contact bias perpendicular to the ramp so it doesn't brake uphill travel.
+            if(groundTravel.sqrMagnitude>.01f) down=-hit.normal;
+        }
         fall=motor.isGrounded?-2:fall+Physics.gravity.y*Time.deltaTime;
         if (motor.isGrounded && input.Jump && !IsCrouched)
             fall = Mathf.Sqrt(-2f * Physics.gravity.y * jumpHeight);
-        var collisions = motor.Move((groundTravel + Vector3.up * fall) * Time.deltaTime);
+        var vertical=motor.isGrounded && fall<0 ? down*(-fall) : Vector3.up*fall;
+        var collisions = motor.Move((groundTravel + vertical) * Time.deltaTime);
         if ((collisions & CollisionFlags.Above) != 0 && fall > 0) fall = 0;
         Speed=new Vector2(motor.velocity.x,motor.velocity.z).magnitude;
         bool running = sprint && Speed > moveSpeed * terrainFactor * input.Move.magnitude * .85f;

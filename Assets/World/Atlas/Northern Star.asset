@@ -200,5 +200,11 @@ MonoBehaviour:
     shards: 0
     events:
     - challenge-15.completed
+  - lt: Nunešk sargo dovaną iki kelrodžio oloje
+    en: Carry the keeper’s gift to the cave beacon
+    optional: 0
+    shards: 0
+    events:
+    - challenge-16.completed
   trialMinutes: 240
   searchSeconds: 2

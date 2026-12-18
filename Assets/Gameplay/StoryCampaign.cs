@@ -86,6 +86,7 @@ public sealed class StoryCampaign : MonoBehaviour
     {
         CheckEnd();
         if(State != JourneyState.Playing || !FinaleOpen) return false;
+        if(Trail.Gift!=null && !Trail.Gift.Delivered) return false;
         Record("beacon"); State = JourneyState.Victory;
         return true;
     }
@@ -177,6 +178,7 @@ public sealed class StoryCampaign : MonoBehaviour
             Trail.Restore(d.trail);
             GetComponent<ExplorerController>().RestorePosition(d.position,Quaternion.Euler(0,d.heading,0));
             State=JourneyState.Playing;
+            Trail.Gift?.Handoff();
             return true;
         }
         catch(ArgumentException) { return false; }

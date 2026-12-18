@@ -82,7 +82,10 @@ public sealed class SupplyTarget : WorldTarget
                     " · " + (p.English ? item.en : item.lt);
             case SupplyKind.Witness: return p.T("Kalbėtis su laiškanešiu", "Speak to the courier");
             case SupplyKind.Wait: return p.T("Laukti iki vidurnakčio", "Wait until midnight");
-            case SupplyKind.Beacon: return p.T("Įstatyti šukes į kelrodį", "Place shards in the beacon");
+            case SupplyKind.Beacon:
+                if(p.Story && p.Story.Trail.Gift is HeavyGift gift && gift.Carrying)
+                    return p.T("Pristatyti dovaną","Deliver the gift");
+                return p.T("Įstatyti šukes į kelrodį", "Place shards in the beacon");
             case SupplyKind.Container: return p.T("Atverti skrynią", "Open chest");
             case SupplyKind.Door: return Activated ? p.T("Uždaryti duris", "Close door") : p.T("Atidaryti duris", "Open door");
             case SupplyKind.Mechanism when p.Story && storyNode == "dial": return p.T("Pasukti mėnulio diską", "Turn the moon dial");
@@ -134,6 +137,19 @@ public sealed class SupplyTarget : WorldTarget
                 }
                 break;
             case SupplyKind.Beacon:
+                if(p.Story && p.Story.Trail.Gift is HeavyGift gift && !gift.Delivered)
+                {
+                    if(!gift.Deliver(this))
+                    {
+                        p.Notify(p.T("Gauk dovaną iš kalno sargo.","Get the gift from the mountain keeper."));
+                        break;
+                    }
+                    if(!p.Story.FinaleOpen)
+                    {
+                        p.Notify(p.T("Dovana pristatyta! Surink likusias šukes.","Gift delivered! Find the remaining shards."));
+                        break;
+                    }
+                }
                 if(p.Story && !p.Story.Finish()) p.Notify(p.T("Reikia visų 12 šukių.", "Gather all 12 shards."));
                 break;
             case SupplyKind.Mechanism:
