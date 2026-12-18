@@ -16,6 +16,7 @@ public static class ThirdPersonAuthoring
 
     public static void Install(ExplorerController player)
     {
+        TravellerMotion.Bind(player.animator);
         var lens=Camera.main;
         if(lens.TryGetComponent<WallDissolve>(out var cut)) Object.DestroyImmediate(cut);
         if(lens.TryGetComponent<IsometricCamera>(out var old)) Object.DestroyImmediate(old);

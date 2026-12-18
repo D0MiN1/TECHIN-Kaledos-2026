@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 internal readonly struct ExplorerInput
 {
     public readonly Vector2 Move;
-    public readonly bool Sprint, Jump, Crouch;
+    public readonly bool Sprint, Jump, Crouch, Walk;
 
     public ExplorerInput(Keyboard keyboard, Gamepad pad)
     {
@@ -22,6 +22,7 @@ internal readonly struct ExplorerInput
         }
         Vector2 stick = pad?.leftStick.ReadValue() ?? Vector2.zero;
         Move = Vector2.ClampMagnitude(keys.sqrMagnitude > stick.sqrMagnitude ? keys : stick, 1);
+        Walk = keyboard?.leftAltKey.isPressed == true || pad?.leftShoulder.isPressed == true;
         Sprint = keyboard?.leftShiftKey.isPressed == true || pad?.leftStickButton.isPressed == true;
         Jump = keyboard?.spaceKey.wasPressedThisFrame == true || pad?.buttonSouth.wasPressedThisFrame == true;
         Crouch = keyboard?.leftCtrlKey.isPressed == true || pad?.buttonEast.isPressed == true;

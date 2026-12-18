@@ -68,7 +68,7 @@ public sealed class ExplorerController : MonoBehaviour
         var movement = input.Move;
         if (adventure.Story && adventure.Story.Trail.Reversed) movement.x = -movement.x;
         Vector3 direction = rig ? rig.GroundDirection(movement) : new Vector3(movement.x, 0, movement.y);
-        float speed = moveSpeed * (IsCrouched ? .46f : sprint ? sprintMultiplier : 1f);
+        float speed = moveSpeed * (IsCrouched ? .46f : sprint ? sprintMultiplier : input.Walk ? .4f : 1f);
         travel = Vector3.MoveTowards(travel, direction * speed, acceleration * Time.deltaTime);
         if(travel.sqrMagnitude>.015f)
             transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(travel),turnSpeed*Time.deltaTime);
@@ -112,7 +112,19 @@ public sealed class ExplorerController : MonoBehaviour
     }
     private void UpdateAnimator()
     {
-        if (animator && animator.runtimeAnimatorController) animator.SetFloat("Speed", Speed);
+        if (!animator || !animator.runtimeAnimatorController) return;
+        animator.SetFloat("Speed",Speed,.08f,Time.deltaTime);
+        animator.SetFloat("Vertical",fall);
+        animator.SetBool("Grounded",motor.isGrounded);
+        animator.SetBool("Crouched",IsCrouched);
+    }
+
+    public void Reach(bool gather)
+    {
+        if (!animator || !animator.runtimeAnimatorController || !motor.isGrounded) return;
+        animator.ResetTrigger("Interact");
+        animator.ResetTrigger("Gather");
+        animator.SetTrigger(gather?"Gather":"Interact");
     }
 
     private void SetCrouch(bool requested)
