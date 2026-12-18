@@ -7,4 +7,4 @@
 - Work only on this project. Preserve original models and textures. Do not buy assets without permission or copy other games' assets or code. Keep Library, Temp, Logs, local settings, credentials and assets without redistribution rights out of Git. Use Git LFS for tracked large binary formats.
 - Record each released obstacle and its verification in docs/CHALLENGES.md. Track performance on the stated target hardware. Do not fabricate results.
 
-- Keep the Lantern Grove art approval scene isolated. Obtain owner approval before rolling its visual treatment out to campaign scenes.
+- Use original cel-shaded toon 3D art. Review the village in Assets/Scenes/ToonVillage.unity first. Keep legacy assets intact and wait for explicit visual approval before converting the other regions. Keep shared URP shaders, configurable outlines and the five existing quality profiles.

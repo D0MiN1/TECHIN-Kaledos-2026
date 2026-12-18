@@ -1,7 +1,19 @@
 # Meninė kryptis
-Magical Storybook 3D. AFK Journey yra nuotaikos nuoroda. Modeliai, personažai, spalviniai sprendimai ir tekstūros kuriami originaliai. Žiemos šešėliai melsvi, turgaus žibintai gintariniai. Tapyto paviršiaus įspūdį kuria stambūs tonų perėjimai ir santūri medžio bei audinio faktūra.
-Kamera sukasi 360°. Pastatų nugarėlės, pastogės, olų lubos ir tolimi šlaitai turi išlaikyti tapytos pasakos vientisumą. Šilti langai ir auksiniai orientyrai išsiskiria mėlynuose slėniuose.
 
+Patvirtinta stilizuota 3D cel-shading kryptis. Veikėjo siluetas turi išlikti aiškus judant, o sąveikos taškai turi išsiskirti įvairiu paros metu. [Unity stilių gidas](https://unity.com/blog/game-art-styles-guide) yra techninė nuoroda. Visi modeliai ir efektai kuriami projekte.
+
+## Miestelio peržiūra
+
+Pirmoji vertinama vieta yra Kalėdų Senelio miestelis scenoje „ToonVillage“. Kitos šešios teritorijos lauks vizualinio patvirtinimo. „MainWorld“ lieka palyginimo atskaitos tašku.
+
+- Šviesai skiriamos dvi arba trys pakopos. Sniego šešėliai melsvai violetiniai, ledas turkio, augmenija sodri žalia.
+- Šiltos gintaro ir kalėdinės raudonos detalės žymi saugias vietas. Nuodinga žalia skirta magijai.
+- Naudoti subtilų tamsiai mėlyną kontūrą tik ten, kur jis padeda atskirti siluetą. Audinys matinis, metalas ir ledas turi aiškias šviesos dėmes.
+- Tikrinti veikėją iš priekio ir nugaros, sniegą, skaitomus takus, šiltus langus, žibintus, rūką ir naktinį dangų.
+
+## Ankstesnių bandymų archyvas
+
+Toliau pateikti vaizdai ir medžiagų aprašai dokumentuoja senesnius bandymus.
 ## Žibintų giraitė
 
 Atverk `Assets/Scenes/LanternGrove.unity` ir spausk Play. Pirmame kadre šiltas trobelės langas žymi prieglobstį. Nuo jo žvilgsnį prie upelio veda mėlynas takas, o žalsva šukės šviesa išsiskiria iš gintarinių žibintų. Stambios, asimetriškos eglių šakos ir raudonas stogo frontonas išlieka įskaitomi atitolinus kamerą.
