@@ -60,7 +60,7 @@ Shader "TECHIN/Toon/Northern sky"
                 float curtain=smoothstep(-.02,.042,height)*exp(-max(0,height)*8);
                 float folds=.52+.35*noise(band*9+time*.2)+.13*sin(band.x*132+band.y*47+time);
                 color+=lerp(_Aurora.rgb,half3(.36,.09,.85),saturate(height*5))*curtain*folds*night*_ToonWeather.z;
-                float moon=length(d-normalize(float3(.36,.43,1)));
+                float moon=length(d-normalize(float3(.36,.375,1)));
                 color+=half3(.41,.6,1)*.52*exp(-moon*10);
                 color=lerp(color,half3(1.7,1.66,1.44),1-smoothstep(.064,.066,moon));
                 float2 p=d.xz/(.12+y)*2.35+time*float2(.017,.006);
@@ -68,7 +68,7 @@ Shader "TECHIN/Toon/Northern sky"
                 float coverage=n+_Clouds-1+.19*_ToonWeather.w;
                 float3 cloud=lerp(half3(1,.62,.48),half3(.46,.37,.69),smoothstep(.01,.055,coverage));
                 cloud=lerp(cloud,half3(.085,.115,.29),night*.91);
-                color=lerp(color,cloud,smoothstep(-.009,.008,coverage)*.83*smoothstep(.02,.13,y));
+                color=lerp(color,cloud,smoothstep(-.009,.008,coverage)*.77*smoothstep(.02,.13,y)*smoothstep(.082,.2,moon));
                 return half4(lerp(color,unity_FogColor.rgb,saturate((.09-y)*9+_ToonWeather.w*.54)),1);
             }
             ENDHLSL

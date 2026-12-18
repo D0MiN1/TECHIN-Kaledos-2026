@@ -33,6 +33,7 @@ internal static partial class Atlas
             AssetDatabase.CreateAsset(m,ToonDir+"Toon "+name+".mat");
         }
         Surface("Snow","F2FAFF","868CD9",.09f,.055f,.025f,1);
+        Surface("Bough snow","F2FAFF","868CD9",.09f,.055f,.025f,1,.042f);
         Surface("Ice","37CDE5","535BBD",.25f,.76f,.09f,2);
         Surface("Water","1375A8","383496",.25f,.94f,.035f,3);
         Surface("Rock","807EAC","654DA6",.065f);
