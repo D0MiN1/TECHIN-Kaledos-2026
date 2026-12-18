@@ -47,3 +47,9 @@ Fazės yra užrakinta, prieinama, sutikta ir įvykdyta. Istorijos režime jos nu
 ## Pagrindinis pasaulis
 
 „MainWorld“ naudoja atskirą „TECHIN.MainWorld.v1“ lizdą ir „Northern Star“ istorijos duomenis. „Atlas“ Editor įrankis įrašo septynis redaguojamus modulius ir scenos nuorodas. „WorldRoute“ valdo užtvaras, keltuvą ir žemėlapį. „WinterSession“ išlaiko bendrą orų ciklą ir atskirai pritaiko vietinę prognozę. „ChallengeTrail“ naudoja scenos žymeklius. „StoryTrial“ išlaiko kompaktišką bandymų išdėstymą. „TECHIN/World/Install third person“ susieja kamerą ir „Traveller.controller“ su esamu veikėju. „TravellerMotion“ sukuria du greičio medžius ir atskiras šuolio, kritimo, nusileidimo bei sąveikos būsenas. „TECHIN/World/Bake perspective scenery“ perkuria kalnų, skliauto ir sijų sluoksnį. „CameraObstacle“ leidžia kamerai aptikti šakas ir rodyklę nesustabdant keliautojo. [Redagavimo instrukcija](docs/World/README.md).
+
+## Veikėjo judesiai
+
+„CourierModel“ sugeneruoja aprangą ir sąnarių hierarchiją po „Traveller“. „TravellerMotion“ redaktoriuje apskaičiuoja kelių kampus pagal pėdų trajektoriją ir įrašo kreives į esamą „Traveller.controller“. Scenoje valdiklis išlaiko padėtį, o animacijos veikia tik jo vaikinius objektus. Keičiant generatorių „MainWorld“ scenoje pakartoti „TECHIN/World/Install third person“. Rankiniai procedūrinių dalių ir klipų pakeitimai bus pakeisti generuotais.
+
+„LastSnow“ vieną kartą paleidžia „Death“ būseną ir pagal realų laiką parodo pralaimėjimo kortelę. Užrašas abiem kalboms vienodas. Priežastis ir mygtukas lokalizuoti. Užgesus sveikatai arba pasibaigus laikui rodoma ta pati scena, o pergalė turi atskirą ekraną.
