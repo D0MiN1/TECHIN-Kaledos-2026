@@ -11,9 +11,28 @@ Pirmoji vertinama vieta yra Kalėdų Senelio miestelis scenoje „ToonVillage“
 - Naudoti subtilų tamsiai mėlyną kontūrą tik ten, kur jis padeda atskirti siluetą. Audinys matinis, metalas ir ledas turi aiškias šviesos dėmes.
 - Tikrinti veikėją iš priekio ir nugaros, sniegą, skaitomus takus, šiltus langus, žibintus, rūką ir naktinį dangų.
 
+### Kaip išbandyti
+
+Atverti `Assets/Scenes/ToonVillage.unity`, spausti Play ir Enter. F6 parodo saulėlydį, F7 naktį, F8 grąžina misijos laikrodžio valdomą perėjimą. Peržiūros klavišai nekeičia faktinio misijos laiko. „ToonVillage“ turi atskirą žygio įrašo lizdą. Grafikos nuostatos bendros visam projektui.
+
+„Low“ išjungia kontūrus, vėją, pašvaistę ir blyksnius. „Medium“, „High“ ir „Ultra“ juos įjungia. Kontūrų slankiklis ir papildomų efektų jungiklis pasiekiami peržiūros scenos nustatymuose. Nulis išjungia kontūrus. „Toon Ink“ nustato jų spalvą ir bazinį plotį pikseliais.
+
+### Kadrai iš „Unity Game View“
+
+[Pavakarys](docs/World/ToonDusk.png) · [Naktis](docs/World/ToonNight.png) · [Keliautojas](docs/World/ToonFace.png) · [Tvenkinys](docs/World/ToonPond.png) · [Varpinė](docs/World/ToonTower.png) · [Pašvaistė](docs/World/ToonAurora.png) · [Pūga](docs/World/ToonStorm.png)
+
+Kadrai gauti „Play Mode“ režimu. Pirmi du rodo tą pačią vietą ir skirtingą bandomąjį apšvietimą. HUD rodo faktinį žygio laiką.
+
+### Redagavimas
+
+Medžiagų paletė yra `Assets/Toon`. „Winter Cel“ naudoja pagrindinės šviesos šešėlius, papildomus šaltinius, atmosferinį rūką ir išsaugo sąveikos švytėjimą bei šukių aidą. „Shadow threshold“ ir „Third tone“ valdo tonus. „Surface“ parenka sniego, ledo, vandens arba paprastą variantą. „Northern sky“ valdo horizonto, zenito, pašvaistės ir debesų atspalvius.
+
+„TECHIN/Toon/Bake village preview“ iš naujo sukuria peržiūros sceną iš įrašytos „MainWorld“ kopijos. Komanda pakeičia tiesiogiai peržiūros scenoje atliktus pakeitimus. Medžiagų reikšmės išlieka. Ši scena nėra įtraukta į platinamą žaidimą.
+
 ## Ankstesnių bandymų archyvas
 
 Toliau pateikti vaizdai ir medžiagų aprašai dokumentuoja senesnius bandymus.
+
 ## Žibintų giraitė
 
 Atverk `Assets/Scenes/LanternGrove.unity` ir spausk Play. Pirmame kadre šiltas trobelės langas žymi prieglobstį. Nuo jo žvilgsnį prie upelio veda mėlynas takas, o žalsva šukės šviesa išsiskiria iš gintarinių žibintų. Stambios, asimetriškos eglių šakos ir raudonas stogo frontonas išlieka įskaitomi atitolinus kamerą.
