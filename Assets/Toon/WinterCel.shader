@@ -98,8 +98,8 @@ Shader "TECHIN/Toon/Winter Cel"
                 half3 value=lerp(shadow,lerp(1,key.color,.48),band)*sky;
                 float gleam=saturate(dot(n,SafeNormalize(key.direction+v)));
                 float edge=1-saturate(dot(n,v));
-                float line=smoothstep(.57,.69,edge)*saturate(.38+facing+n.y*.35);
-                half3 accent=_Rim*line*half3(.54,.87,1)+_Spec*smoothstep(.42,.55,pow(gleam,_Gloss))*lit;
+                float rimMask=smoothstep(.57,.69,edge)*saturate(.38+facing+n.y*.35);
+                half3 accent=_Rim*rimMask*half3(.54,.87,1)+_Spec*smoothstep(.42,.55,pow(gleam,_Gloss))*lit;
                 #if defined(_FINISH_ICE) || defined(_FINISH_WATER)
                 float2 uv=i.world.xz+i.world.y*.6;
                 float2 reflected=reflect(-v,n).xz;
