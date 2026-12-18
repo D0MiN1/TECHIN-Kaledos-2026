@@ -189,3 +189,9 @@ Stebėk keturias egles, tada paliesk jas parodyta tvarka. Etapai turi 3, 4 ir 5 
 ## Pagrindinio pasaulio integracija 2026-12-17
 
 „MainWorld“ trukdžiai išdėstyti aplinkoje pagal [teritorijų lentelę](World/README.md). Ankstesnė tiesi perėja prie žalio žibinto lieka „StoryTrial“ bandymams. Pusnys ir varvekliai naudoja savo komponentus, 03–15 naudoja perkeltus „Challenge N“ žymeklius. Pagrindinėje scenoje patikrinta eglių seka, rakto vartai, ledo brasta, žibintas, sargas, šukių sąlygos ir žygio atkūrimas. Integracijos įrašai `9114218` ir `ac58063`. Visi 51 redaktoriaus testai praėjo.
+
+## 16 · Sunkėjanti dovana (challenge-16)
+Gauta 2026-12-17. „16 Grinčo trukdis:  Veikėjas turi nunešti dovaną iki lygio pabaigos. Užduotis: kas kelias sekundes dovana sunkėja, todėl veikėjas juda vis sunkiau.“
+
+Įminus sargo mįslę [dovana](World/Gift.png) keliauja ant nugaros iki olos kelrodžio. Kas 3 žaidimo sekundes svoris didėja nuo 2 iki 12 kg po 2 kg, greitis mažėja iki 60 %. E pristato dovaną ir grąžina greitį. Pergalei dar reikia visų 12 šukių. Įrašomas nešimo laikas ir pristatymas.
+Commit 2e9d79a. Unity Edit Mode 54/54, įskaitant pusnį, tiltą, įrašo atkūrimą ir finalą.

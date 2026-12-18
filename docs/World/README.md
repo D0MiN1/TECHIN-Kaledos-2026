@@ -17,8 +17,8 @@ Miestelyje paimk degtukų, malkų ir paltą. Perskaityk laišką, pakalbėk su l
 | [Ežeras](03-Lake.png) | blue-ice, hoarfrost | Brasta iš pietų į šiaurę, sala ir ilgesnė vakarinė pakrantė. | 06, 13 | e9eefec |
 | [Dirbtuvės](04-Workshop.png) | old-dial, postmark | Mėnulio diskas atveria archyvą. Trys rakto dalys atrakina vartus ir ledo tiltą. | 05, 07 | 7131c52 |
 | [Perėjos](05-Pass.png) | deep-snow, moon | Medinis ir ledinis tiltas, šukės abipus tarpeklio viršutinės aikštelės. | 01, 08 | 93b0381 |
-| [Kalnas](06-Summit.png) | north | Sniego senis, observatorijos griuvėsiai ir pastogė. | 01, 12 | b8f1fe5 |
-| [Ola](07-Lair.png) | hearth | Nubaidyk šikšnosparnius, ieškok vakarinės nišos. Su 12 šukių įžiebk kelrodį šiaurėje. | 09, 10, 14 | 27c535f |
+| [Kalnas](06-Summit.png) | north | Sniego senis, observatorijos griuvėsiai ir pastogė. | 01, 12, 16 | b8f1fe5 |
+| [Ola](07-Lair.png) | hearth | Nubaidyk šikšnosparnius, ieškok vakarinės nišos. Pristatyk dovaną. Su 12 šukių įžiebk kelrodį šiaurėje. | 09, 10, 14, 16 | 27c535f |
 
 ## Kaip redaguoti
 
@@ -36,7 +36,7 @@ Pagrindinėje scenoje laikyk **M**, kad atvertum kelionės atlasą. Žydras romb
 
 Paspaudus **Q**, šviesos banga ir kibirkščių virtinė parodo kryptį link artimiausios nesurinktos šukės tame regione. Aidas rodo kryptį tiesia linija. Aplink uolas ar vartus kelią reikia rasti pačiam. Surinkus dvylika šukių aidas nukreipia link kelrodžio. Žemėlapis ir aidas nepakeičia užduočių sąlygų.
 
-Savanoriškai ieškok trijų varpų. Kiekvieną pirmą kartą palietus sąveikos klavišu **E**, grįžta iki 24 procentinių punktų šilumos, atrakinama užuomina ir aido laukimas sutrumpėja 3 sekundėmis. Nuo 18 sekundžių jis sutrumpėja iki 9. Pažadinus visus tris varpus sėkmingas aidas grąžina iki 3,5 procentinio punkto šilumos. Žygio įraše saugomi atskiri varpų įvykiai. Nauji orientyrai yra papildomas žygio turinys. Oficialus 15 trukdžių sąrašas ir 12 tikrų šukių misija išlieka tie patys.
+Savanoriškai ieškok trijų varpų. Kiekvieną pirmą kartą palietus sąveikos klavišu **E**, grįžta iki 24 procentinių punktų šilumos, atrakinama užuomina ir aido laukimas sutrumpėja 3 sekundėmis. Nuo 18 sekundžių jis sutrumpėja iki 9. Pažadinus visus tris varpus sėkmingas aidas grąžina iki 3,5 procentinio punkto šilumos. Žygio įraše saugomi atskiri varpų įvykiai. Nauji orientyrai yra papildomas žygio turinys. Oficialus 16 trukdžių sąrašas ir 12 tikrų šukių misija išlieka tie patys.
 
 [Pradžios ekranas](Title.png) · [Šukių paieška](Echo.png) · [Atlasas](Atlas.png) · [Miško varpas](Bell.png)
 
