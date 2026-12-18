@@ -146,7 +146,7 @@ public sealed class ExplorerController : MonoBehaviour
         IsCrouched = requested;
         motor.height = requested ? Mathf.Clamp(crouchHeight, motor.radius * 2, standingHeight) : standingHeight;
         motor.center = standingCenter + Vector3.up * ((motor.height - standingHeight) * .5f);
-        if (animator && animator.transform != transform)
+        if (animator && !animator.runtimeAnimatorController && animator.transform != transform)
             animator.transform.localScale = Vector3.Scale(avatarScale, new Vector3(1, motor.height / standingHeight, 1));
     }
 

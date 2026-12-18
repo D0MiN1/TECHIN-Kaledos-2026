@@ -22,7 +22,9 @@ public sealed class HeavyGift : TrailStop
         rules=Resources.Load<GiftChallenge>("HeavyGift");
         foreach(var n in Object.FindObjectsByType<SupplyTarget>(FindObjectsInactive.Exclude))
             if(n.kind==SupplyKind.Beacon) {beacon=n; break;}
-        parcel=Object.Instantiate(rules.parcel,Player.GetComponent<ExplorerController>().animator.transform,false);
+        var actor=Player.GetComponent<ExplorerController>().animator.transform;
+        var waist=actor.Find("Waist");
+        parcel=Object.Instantiate(rules.parcel,waist ? waist : actor,false);
         parcel.name="Keeper's parcel";
         parcel.gameObject.SetActive(false);
     }
@@ -39,8 +41,9 @@ public sealed class HeavyGift : TrailStop
     {
         float load=Stage/(float)rules.steps;
         // The traveller mesh faces local -Z; use the controller's back in model space.
-        var back=parcel.parent.InverseTransformDirection(-Player.transform.forward);
-        parcel.localPosition=Vector3.up*(.92f-.14f*load)+back*(.4f+.09f*load);
+        parcel.localPosition=parcel.parent.name=="Waist"
+            ? new Vector3(0,.15f-.07f*load,.58f+.09f*load)
+            : Vector3.up*(.92f-.14f*load)+parcel.parent.InverseTransformDirection(-Player.transform.forward)*(.4f+.09f*load);
         parcel.localScale=Vector3.one*(.77f+.37f*load);
         pulse=.45f;
         int speed=Mathf.RoundToInt(SpeedFactor*100);
