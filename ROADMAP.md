@@ -1,5 +1,5 @@
 # Darbų planas
-1. Projekto pagrindas ir izometrinė bandomoji scena. Išbandyti judėjimo kryptis, priartinimą, kameros užstojimą ir sąveiką.
+1. MainWorld trečiojo asmens kamera ir 360° aplinkos patikra. Išbandyti judėjimo kryptis, priartinimą, kameros užstojimą ir sąveiką.
 2. Išgyvenimo ciklas. Įdiegti kūno šilumą, sveikatą, resursų rinkimą, laiką, orus ir jų išsaugojimą.
 3. Oficiali misija. Sukurti 12 šukių progresą, keturias paieškos vietoves ir vidurnakčio baigtį.
 4. Gruodžio 2–22 d. registruoti paskelbtus trukdžius ir integruoti kiekvieną atskiru commit.
