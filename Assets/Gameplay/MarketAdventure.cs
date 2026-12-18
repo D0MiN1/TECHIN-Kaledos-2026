@@ -93,15 +93,19 @@ public sealed partial class MarketAdventure : MonoBehaviour
         if (kb.kKey.wasPressedThisFrame) { Switch(page == Page.Skills ? Page.World : Page.Skills); return; }
         if (page != Page.World) return;
 
-        var candidate = ProximityTarget.Nearest(transform, WorldTarget.Active, Supplies.Winter.InteractionRange);
+        var lens=Camera.main;
+        var candidate = ProximityTarget.Nearest(transform, WorldTarget.Active, Supplies.Winter.InteractionRange,
+            lens && !lens.orthographic ? lens : null);
         if (candidate != nearby)
         {
             if (nearby) nearby.SetHighlighted(false);
             nearby = candidate;
             if (nearby) nearby.SetHighlighted(true);
         }
-        if (nearby != null && kb[GameOptions.Current.interact].wasPressedThisFrame)
+        if (nearby != null && (kb[GameOptions.Current.interact].wasPressedThisFrame || Gamepad.current?.buttonWest.wasPressedThisFrame==true))
         {
+            if(TryGetComponent<ExplorerController>(out var actor))
+                actor.Reach(nearby is SupplyTarget {kind:SupplyKind.Resource or SupplyKind.Pickup});
             if (kb.leftShiftKey.isPressed && nearby is SupplyTarget fire && fire.kind == SupplyKind.Fire && fire.Activated)
             {
                 if (!fire.Refuel(Supplies)) Notify(T("Reikia malkų arba laužavietė jau pilna.", "Needs wood or the fire is full."));
@@ -320,7 +324,7 @@ public sealed partial class MarketAdventure : MonoBehaviour
     {
         Vector3 p = Camera.main.WorldToScreenPoint(vendor.Point + Vector3.up * .5f);
         if (p.z <= 0) return;
-        var badge = new Rect(Mathf.Clamp(p.x-112,0,Mathf.Max(0,Screen.width-224)), Screen.height-p.y-30,224,28);
+        var badge = new Rect(Mathf.Clamp(p.x-112,0,Mathf.Max(0,Screen.width-224)), Mathf.Clamp(Screen.height-p.y-30,8,Mathf.Max(8,Screen.height-40)),224,28);
         WinterUI.Badge(badge,text);
         WinterUI.Fill(new Rect(badge.center.x-10,badge.yMax,20,3),WinterUI.Gold);
     }

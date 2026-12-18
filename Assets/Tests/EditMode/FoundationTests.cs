@@ -25,6 +25,12 @@ public sealed class FoundationTests
         Physics.SyncTransforms();
         Assert.AreEqual(vendor,ProximityTarget.Nearest(player,new[]{vendor},4));
         Assert.IsNull(ProximityTarget.Nearest(player,new[]{vendor},2));
+        var lens=Camera.main;
+        lens.orthographic=false;
+        lens.transform.SetPositionAndRotation(vendor.Point+Vector3.back*4,Quaternion.identity);
+        Assert.AreSame(vendor,ProximityTarget.Nearest(player,new[]{vendor},4,lens));
+        lens.transform.Rotate(0,180,0);
+        Assert.IsNull(ProximityTarget.Nearest(player,new[]{vendor},4,lens));
     }
     [Test] public void MarketAndDieRemainAvailable()
     {
