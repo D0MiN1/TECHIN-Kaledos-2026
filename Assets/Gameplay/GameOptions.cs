@@ -12,6 +12,8 @@ public sealed class GameOptions
     public FullScreenMode mode;
     public float scale=1, shadowDistance=48, view=130, lod=1, particles=1, sensitivity=1, fov=65;
     public float master=.75f, music=.4f, effects=.7f, ambient=.5f;
+    public float inkWidth=1;
+    public bool toonAccents=true;
     public bool vsync, ao=true, bloom=true, fog=true, post=true, counter, smooth=true, english;
     public UnityEngine.InputSystem.Key interact = UnityEngine.InputSystem.Key.E;
     public GameOptions Copy() => (GameOptions)MemberwiseClone();
@@ -43,6 +45,8 @@ public sealed class GameOptions
         lod=.5f+level*.25f;
         particles=.5f+level*.25f;
         aa=level==3 ? 2 : level==1 ? 1 : 0;
+        inkWidth=level==0 ? 0 : 1;
+        toonAccents=level>0;
         post=level>0; bloom=ao=level>=2; fog=true;
     }
 }

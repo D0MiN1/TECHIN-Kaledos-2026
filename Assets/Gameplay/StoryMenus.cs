@@ -220,6 +220,11 @@ public sealed partial class MarketAdventure
             o.bloom=Toggle(T("Švytėjimas","Bloom"),o.bloom);
         }
         if(display.HasAO) o.ao=Toggle(T("Aplinkos šešėliai","Ambient occlusion"),o.ao);
+        if(TryGetComponent<ToonVillage>(out _))
+        {
+            o.inkWidth=Slider(T("Kontūrai (0 išjungia)","Outlines (0 disables)"),o.inkWidth,0,2);
+            o.toonAccents=Toggle(T("Pašvaistė, vėjas ir blyksniai","Aurora, wind and glints"),o.toonAccents);
+        }
         o.fog=Toggle(T("Rūkas","Fog"),o.fog);
         o.particles=Slider(T("Sniego tankis","Snow density"),o.particles,0,1.5f);
         if(GUI.changed) o.profile=4;
