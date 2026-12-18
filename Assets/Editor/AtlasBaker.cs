@@ -117,6 +117,7 @@ internal static partial class Atlas
         route.seals=new[]{GameObject.Find("Archive hatch"),GameObject.Find("Pass shutter")};
         route.keys=new[]{"dial","challenge-05.completed"};
         route.crossings=new[]{GameObject.Find("Lower lift").transform,GameObject.Find("Upper lift").transform};
+        Vista(route);
         ThirdPersonAuthoring.Install(player);
         RenderSettings.skybox=Ink("Violet hour");
         EditorSceneManager.MarkSceneDirty(scene);
