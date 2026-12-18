@@ -392,10 +392,10 @@ Camera:
     y: 0
     width: 1
     height: 1
-  near clip plane: 0.3
+  near clip plane: 0.055
   far clip plane: 155
   field of view: 60
-  orthographic: 1
+  orthographic: 0
   orthographic size: 8.2
   m_Depth: -1
   m_CullingMask:
@@ -420,8 +420,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.2778159, y: 0.3649717, z: -0.115075134, w: 0.88111955}
-  m_LocalPosition: {x: -13.901472, y: 14.865833, z: -23.50147}
+  m_LocalRotation: {x: 0.12186935, y: 0, z: 0, w: 0.99254614}
+  m_LocalPosition: {x: 0, y: 2.6828408, z: -13.46336}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -480,20 +480,22 @@ MonoBehaviour:
   m_GameObject: {fileID: 330585543}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f8934df6d7235864a859c58d7132c6eb, type: 3}
+  m_Script: {fileID: 11500000, guid: cc8a7a110278a9f4d9ba30e316cebf2c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Techin.Gameplay::IsometricCamera
+  m_EditorClassIdentifier: Techin.Gameplay::ThirdPersonCamera
   mouseSensitivity: 1
   perspectiveFov: 65
   smoothCamera: 1
   target: {fileID: 900000002}
-  yaw: 45
-  pitch: 35
-  distance: 24
-  followTime: 0.12
-  size: 8.2
-  minimumSize: 4.5
-  maximumSize: 11
+  yaw: 0
+  pitch: 14
+  distance: 4.6
+  minDistance: 1.6
+  maxDistance: 8
+  followTime: 0.075
+  obstacles:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -1274,7 +1276,7 @@ MonoBehaviour:
   sprintMultiplier: 1.45
   jumpHeight: 1.15
   crouchHeight: 1
-  rig: {fileID: 0}
+  rig: {fileID: 330585548}
   animator: {fileID: 1781607997}
 --- !u!114 &900000005
 MonoBehaviour:

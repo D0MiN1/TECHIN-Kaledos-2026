@@ -75,12 +75,6 @@ public sealed partial class WorldRoute : MonoBehaviour
         }
         for(int i=0;i<seals.Length;i++)
             if(seals[i].activeSelf && story.HasEvent(keys[i])) seals[i].SetActive(false);
-        foreach(var hut in huts)
-        {
-            var p=hut.InverseTransformPoint(pos);
-            bool inside=Mathf.Abs(p.x)<2 && p.z>-1.9f && p.z<1.6f;
-            var shell=hut.GetComponent<Renderer>();
-            if(shell.enabled==inside) shell.enabled=!inside;
-        }
+
     }
 }

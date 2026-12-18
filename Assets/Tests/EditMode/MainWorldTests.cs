@@ -49,8 +49,12 @@ public class MainWorldTests
         Path("vault",11,(0,188),(0,194),(-3,197),(0,199),(2,204),(0,210),(0,217));
         Path("shelter",0,(8,1),(8,5));
         Path("island",0,(-28,87),(-34,85),(-39,83));
-        Assert.IsTrue(Camera.main.orthographic);
-        Assert.AreEqual(s.transform,Camera.main.GetComponent<IsometricCamera>().target);
+        Assert.IsFalse(Camera.main.orthographic);
+        var rig=Camera.main.GetComponent<ThirdPersonCamera>();
+        Assert.AreEqual(s.transform,rig.target);
+        rig.yaw=90;
+        Assert.Less(Vector3.Distance(Vector3.right,rig.GroundDirection(Vector2.up)),.001f);
+        rig.yaw=0;
         s.Begin();
         s.Trail.Move(new Vector3(8,.42f,5));
         yield return null;
@@ -58,7 +62,18 @@ public class MainWorldTests
         var player=s.GetComponent<MarketAdventure>();
         player.Supplies.Winter.Simulate(.6f,false,false);
         Assert.IsTrue(player.Supplies.Winter.Inside);
-        Assert.IsTrue(s.Trail.Route.huts.Any(t=>!t.GetComponent<Renderer>().enabled));
+        Assert.IsTrue(s.Trail.Route.huts.All(t=>t.GetComponent<Renderer>().enabled));
+        rig.smoothCamera=false;
+        for(int angle=0;angle<360;angle+=45)
+        {
+            rig.yaw=angle;
+            rig.pitch=20;
+            yield return null;
+            yield return null;
+            var head=s.transform.position+Vector3.up*1.45f;
+            Assert.Less(Vector3.Distance(head,rig.transform.position),rig.distance+.01f);
+            Assert.IsFalse(Physics.Linecast(head,rig.transform.position,~0,QueryTriggerInteraction.Ignore),"Wall at "+angle);
+        }
         var weather=player.Supplies.Winter;
         var outside=weather.Sky;
         // The editor test coroutine can advance before the next player LateUpdate.

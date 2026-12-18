@@ -105,7 +105,7 @@ public sealed class HeavyGiftTests
         try
         {
             s.Trail.Move(new Vector3(-2,0,37));
-            InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.W,Key.A));
+            InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.W));
             float deadline=Time.time+2;
             while(controller.Speed<1.38f && Time.time<deadline) yield return null;
             Assert.IsTrue(StickySnowdrift.Covers(s.transform.position));

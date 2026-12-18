@@ -69,7 +69,9 @@ public sealed partial class WorldRoute
         for(int i=0;i<bells.Length;i++) Star(Pin(bells[i].position),10,story.HasEvent(sealsFound[i])?Gold:Muted);
         var here=Pin(transform.position);
         Gem(here,16,Ink); Gem(here,11,Mint); Gem(here,4,Ink);
-        Text(30,26,145,22,player.T("ŠIAURĖ   W + A","NORTH   W + A"),Small,Gold);
+        var view=Camera.main.transform.forward;
+        Line(here,here+new Vector2(view.x,-view.z).normalized*21,3,Mint);
+        Text(30,26,145,22,player.T("ŠIAURĖ   ↑","NORTH   ↑"),Small,Gold);
         Text(552,40,310,24,player.T("KELIONĖS ATLASAS","TRAVELLER’S ATLAS"),Small,Gold);
         Text(552,78,327,46,player.T(lt[region],en[region]),Heading,Snow);
         Text(552,131,310,32,player.T("Čia liko šukių","Shards left here")+"   "+remaining[region],Copy,Mint);

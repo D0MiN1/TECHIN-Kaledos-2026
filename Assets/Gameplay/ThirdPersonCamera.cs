@@ -1,0 +1,124 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public sealed class ThirdPersonCamera : ExplorerCamera
+{
+    public Transform target;
+    public float yaw, pitch=14, distance=4.6f;
+    public float minDistance=1.6f, maxDistance=8, followTime=.075f;
+    public LayerMask obstacles=~0;
+    readonly RaycastHit[] hits=new RaycastHit[32];
+    Vector3 pivot, velocity;
+    float arm, armVelocity;
+    ExplorerController actor;
+    MarketAdventure menu;
+    StoryCampaign story;
+    SnowKeeper keeper;
+    Renderer[] body;
+    bool hidden, tracking, resetting;
+
+    protected override CursorLockMode GameplayCursor => CursorLockMode.Locked;
+    public override Vector3 GroundDirection(Vector2 input) =>
+        Quaternion.Euler(0,yaw,0)*new Vector3(input.x,0,input.y);
+
+    protected override void OnEnable()
+    {
+        base.OnEnable();
+        Lens.orthographic=false;
+        Lens.nearClipPlane=.055f;
+        tracking=false;
+    }
+
+    void Start()
+    {
+        actor=target.GetComponent<ExplorerController>();
+        menu=target.GetComponent<MarketAdventure>();
+        story=target.GetComponent<StoryCampaign>();
+        body=target.GetComponentsInChildren<Renderer>(true);
+    }
+
+    void ShowBody(bool hide)
+    {
+        if(hidden==hide) return;
+        hidden=hide;
+        foreach(var part in body) if(part) part.forceRenderingOff=hide;
+    }
+
+    void OnDisable()
+    {
+        ShowBody(false);
+        UpdateCursor(true);
+    }
+
+    void LateUpdate()
+    {
+        if(!target) return;
+        if(keeper==null && story && story.Trail)
+            keeper=story.Trail.stops.Find(stop=>stop is SnowKeeper) as SnowKeeper;
+        bool paused=Time.timeScale==0 || (menu && menu.BlocksInput);
+        bool dialog=keeper?.Asking==true;
+        UpdateCursor(paused || dialog);
+        if(story && story.State==JourneyState.NewGame)
+        {
+            tracking=false;
+            ShowBody(false);
+            transform.rotation=Quaternion.Euler(16,18+(smoothCamera?Mathf.Sin(Time.unscaledTime*.14f)*3:0),0);
+            transform.position=new Vector3(0,1.8f,1)-transform.right*4-transform.forward*11;
+            return;
+        }
+        if(paused) return;
+        float dt=Time.deltaTime;
+        if(!dialog && Application.isFocused)
+        {
+            var pad=Gamepad.current;
+            var mouse=Mouse.current;
+            var look=(mouse?.delta.ReadValue()??Vector2.zero)*.115f+
+                     (pad?.rightStick.ReadValue()??Vector2.zero)*(155*dt);
+            if(look.sqrMagnitude>.0001f) resetting=false;
+            if(Keyboard.current?.cKey.wasPressedThisFrame==true || pad?.rightStickButton.wasPressedThisFrame==true)
+                resetting=true;
+            if(resetting)
+            {
+                float t=smoothCamera?1-Mathf.Exp(-16*dt):1;
+                yaw=Mathf.LerpAngle(yaw,target.eulerAngles.y,t);
+                pitch=Mathf.Lerp(pitch,14,t);
+                distance=4.6f;
+                resetting=Mathf.Abs(Mathf.DeltaAngle(yaw,target.eulerAngles.y))>.1f || Mathf.Abs(pitch-14)>.1f;
+            }
+            else
+            {
+                yaw=Mathf.Repeat(yaw+look.x*mouseSensitivity,360);
+                pitch=Mathf.Clamp(pitch-look.y*mouseSensitivity,-32,72);
+            }
+            float wheel=mouse?.scroll.ReadValue().y??0;
+            distance=Mathf.Clamp(distance-(wheel==0?0:Mathf.Sign(wheel)*.55f)
+                -(pad?.dpad.y.ReadValue()??0)*dt*4,minDistance,maxDistance);
+        }
+        var anchor=target.position+Vector3.up*(actor && actor.IsCrouched ? .82f:1.45f);
+        bool snap=!smoothCamera || !tracking || (pivot-anchor).sqrMagnitude>16;
+        if(snap) { pivot=anchor; velocity=Vector3.zero; }
+        else pivot=Vector3.SmoothDamp(pivot,anchor,ref velocity,followTime);
+        tracking=true;
+        var rotation=Quaternion.Euler(pitch,yaw,0);
+        Vector3 back=rotation*Vector3.back;
+        float halfHeight=Lens.nearClipPlane*Mathf.Tan(Lens.fieldOfView*Mathf.Deg2Rad*.5f);
+        float radius=.09f+halfHeight*Mathf.Sqrt(1+Lens.aspect*Lens.aspect);
+        var lag=pivot-anchor;
+        if(lag.sqrMagnitude>.00001f)
+            pivot=anchor+lag.normalized*Clearance(anchor,lag.normalized,lag.magnitude,radius);
+        float limit=Clearance(pivot,back,distance,radius);
+        if(snap || limit<=arm) { arm=limit; armVelocity=0; }
+        else arm=Mathf.SmoothDamp(arm,limit,ref armVelocity,.14f);
+        transform.SetPositionAndRotation(pivot+back*arm,rotation);
+        ShowBody((transform.position-anchor).sqrMagnitude<(hidden ? .36f:.25f));
+    }
+
+    float Clearance(Vector3 from,Vector3 direction,float length,float radius)
+    {
+        int count=Physics.SphereCastNonAlloc(from,radius,direction,hits,length,obstacles,QueryTriggerInteraction.Ignore);
+        for(int i=0;i<count;i++)
+            if(!hits[i].transform.IsChildOf(target))
+                length=Mathf.Min(length,Mathf.Max(0,hits[i].distance-.025f));
+        return length;
+    }
+}
