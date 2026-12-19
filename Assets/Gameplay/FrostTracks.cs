@@ -7,7 +7,7 @@ public sealed class FrostTracks : TrailStop
     readonly Vector3[] steps=new Vector3[11];
     Transform hole;
     float thaw;
-    bool started;
+    int nextStep;
     protected override void Build()
     {
         Part("Frozen ford",0,.01f,0,10,.02f,10,new Color(.23f,.58f,.81f));
@@ -22,6 +22,12 @@ public sealed class FrostTracks : TrailStop
         hole=Part("Broken ice",0,.08f,0,2,.1f,2,Dark,false,PrimitiveType.Sphere);
         hole.gameObject.SetActive(false);
     }
+    public override string Capture()=>nextStep.ToString();
+    public override void Restore(string json)
+    {
+        int.TryParse(json,out nextStep);
+        nextStep=Mathf.Clamp(nextStep,0,steps.Length);
+    }
     public bool Safe(Vector3 point)
     {
         point.y=0;
@@ -35,16 +41,31 @@ public sealed class FrostTracks : TrailStop
             thaw-=dt;
             if(thaw<=0) hole.gameObject.SetActive(false);
         }
-        if(!Near) return;
-        if(Local.z>5 && started) { Complete(); started=false; }
-        if(Mathf.Abs(Local.z)>5 || Local.y>.25f) return;
-        if(!started) { Enter(); started=true; }
-        if(Safe(Local)) return;
+        var p=Local;
+        if(!Near || p.z< -5.5f) { nextStep=0; return; }
+        if(p.z>5)
+        {
+            if(nextStep==steps.Length) Complete();
+            nextStep=0;
+            return;
+        }
+        if(p.z< -5 || p.y>.25f) return;
+        if(Safe(p))
+        {
+            p.y=0;
+            if(nextStep<steps.Length && (steps[nextStep]-p).sqrMagnitude<.81f)
+            {
+                if(nextStep==0) Enter();
+                nextStep++;
+            }
+            return;
+        }
+        Enter();
         hole.position=center+new Vector3(Local.x,.08f,Local.z);
         hole.gameObject.SetActive(true); thaw=1.6f;
         Player.Supplies.Winter.Vitals.Wetness=1;
         Hint("Ledas lūžo! Sek žaliais pėdsakais.","The ice broke! Follow the green tracks.");
         world.Move(center+Vector3.back*5.8f);
-        started=false;
+        nextStep=0;
     }
 }
