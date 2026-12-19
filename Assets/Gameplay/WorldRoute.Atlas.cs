@@ -46,6 +46,7 @@ public sealed partial class WorldRoute
             Line(new Vector2(131-dx,391+i*5),new Vector2(131+dx,391+i*5),4,new Color(.16f,.41f,.59f));
         }
         Chain(Gold,3,Pin(0,-10),Pin(1,20),Pin(-2,36),Pin(0,53),Pin(-26,60),Pin(-28,80),Pin(-17,102),Pin(0,107));
+        Chain(Gold,2,Pin(1,20),Pin(-15,23),Pin(-16,34),Pin(-2,36));
         Chain(Gold,3,Pin(0,53),Pin(26,60),Pin(29,78),Pin(17,102),Pin(0,107));
         Chain(Muted,1,Pin(-26,60),Pin(-44,73),Pin(-44,87),Pin(-17,102));
         Chain(Gold,3,Pin(0,107),Pin(-8,112),Pin(-8,128),Pin(0,139),Pin(0,166),Pin(0,217));
@@ -67,6 +68,10 @@ public sealed partial class WorldRoute
             Text(p.x-95,p.y-13,190,26,player.T(lt[i],en[i])+"   ·   "+remaining[i],Middle,i==region?Gold:Snow);
         }
         for(int i=0;i<bells.Length;i++) Star(Pin(bells[i].position),10,story.HasEvent(BellEvents[i])?Gold:Muted);
+        var gate=Pin(stations[5].position);
+        Gem(gate,14,Ink);
+        Gem(gate,10,story.Trail.Gate.Locked?Rose:Gold);
+        Gem(gate,5,Ink);
         var here=Pin(transform.position);
         Gem(here,16,Ink); Gem(here,11,Mint); Gem(here,4,Ink);
         var view=Camera.main.transform.forward;
@@ -84,6 +89,8 @@ public sealed partial class WorldRoute
         Text(582,482,298,26,player.T("Tavo vieta","Your position"),Copy,Mint);
         Star(new Vector2(561,533),9,Gold);
         Text(582,520,298,26,player.T("Pažadintas varpas","Awakened bell"),Copy,Gold);
+        Gem(new Vector2(561,565),10,story.Trail.Gate.Locked?Rose:Gold);
+        Text(582,552,298,26,player.T("Miestelio vartai","Village gate"),Copy,Snow);
         Text(552,587,320,64,player.T("J   Žurnalas      I   Krepšys\nAtleisk M, kad užvertum atlasą.","J   Journal      I   Inventory\nRelease M to close the atlas."),Copy,Muted);
         GUI.matrix=old;
     }

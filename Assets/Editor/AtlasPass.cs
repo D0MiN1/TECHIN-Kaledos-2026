@@ -65,7 +65,7 @@ internal static partial class Atlas
             foreach(int side in new[]{-1,1}) Solid(model,P(side*w*.49f,.5f,0),P(.15f,1,half*2));
             for(int i=0;i<8;i++) Crag(s*(16+i*4),119+3*Sin(i),3,5+i%5,3);
         }
-        Directions("bridges",1,106,"Kairėje medinis tiltas, dešinėje – užrakintas ledo takas. Vartus atidaro trijų dalių dirbtuvių raktas. Viršuje – keltuvas namo.","Timber bridge to the left. The three-piece workshop key opens the ice route to the right. Ride the lift home from the far side.");
+        Directions("bridges",1,106,"Kairėje medinis tiltas, dešinėje – užrakintas ledo takas. Vartus atidaro miestelio raktas. Viršuje – keltuvas namo.","Timber bridge to the left. The village key opens the ice route to the right. Ride the lift home from the far side.");
         Prop("Portcullis",8,111).name="Pass shutter";
         Prop("Aurora quartz",10,111,.59f);
         for(int i=0;i<4;i++) Prop("Split rail",-1+i*.43f,112+i*.82f,1,64+i*19,-.4f-i*.93f);
@@ -74,6 +74,9 @@ internal static partial class Atlas
         Mark(8,0,137); Drift(-7,134); Camp("Relay",7,139,true);
         Cache("water",4,141); Cache("food",5,140,2);
         Prop("Clockwork",-8,140).name="Upper lift"; Arch(-8,141);
+        IcicleAuthoring.Install(root);
+        root.Find("Icicle ledges/forest-ledge").position=At(-8,108);
+        root.Find("Icicle ledges/split-stone-ledge").position=At(8,108);
         End();
     }
 }

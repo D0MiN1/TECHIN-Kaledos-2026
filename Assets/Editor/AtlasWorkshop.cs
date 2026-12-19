@@ -41,7 +41,7 @@ internal static partial class Atlas
             Prop("Log cache",9+i*1.6f,81,.9f,i*11);
         }
         Lamp(23,69); Lamp(32,84); Lamp(18,86);
-        Mark(7,17,70); Mark(5,29,78);
+        Mark(7,16,85); Mark(3,30,78);
         var archive=Node(Prop("Post",21,72),"archive",SupplyKind.Letter);
         archive.letterLt="Prieš 50 metų, gruodžio 23 d. Senelio parašo vietoje liko tik pusmėnulio įspaudas. Antrasis įėjimas – po varpine.";
         archive.letterEn="December 23, fifty years ago. A crescent seal marks the place where Santa signed. The second entrance lies beneath the bell tower.";

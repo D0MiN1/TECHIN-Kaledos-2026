@@ -9,6 +9,32 @@ using Object = UnityEngine.Object;
 
 internal static partial class Atlas
 {
+    // Thin only background dressing, after naming the baked meshes. Keep paths, cover,
+    // fire rings, resource nodes and every piece of interactive snow intact.
+    static void SpaceScenery(Transform region)
+    {
+        bool forest=region.name=="02 Frostwood";
+        int reeds=0,snowballs=0,berries=0,firs=0,parcels=0;
+        var remove=new List<GameObject>();
+        foreach(Transform t in region)
+        {
+            var p=t.position;
+            bool approach=forest && p.x>-18 && p.x<-12.5f && p.z<34;
+            bool omit=t.name switch
+            {
+                "Candle reed"=>++reeds%3!=0,
+                "Rose hip spray"=>approach || ++berries%2!=0,
+                "Wind pillow"=>!t.GetComponent<StickySnowdrift>() && (approach || ++snowballs%3!=0),
+                "Quill spruce"=>approach || ++firs%3==0,
+                "Snowcap boulder"=>t.localScale.x>1 && ++snowballs%2==0,
+                "Ribbon parcel"=>!t.GetComponent<SupplyTarget>() && ++parcels%2==0,
+                _=>false
+            };
+            if(omit) remove.Add(t.gameObject);
+        }
+        foreach(var go in remove) Object.DestroyImmediate(go);
+    }
+
     static void Floor(float x,float z,float w,float d,Color tint,Material mat=null,float y=0)
     {
         var t=Group("Shelf",x,z,y);

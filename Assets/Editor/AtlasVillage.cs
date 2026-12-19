@@ -62,7 +62,6 @@ internal static partial class Atlas
         Node(Prop("Ribbon parcel",-11,5,1,0,.49f),"cot",SupplyKind.Bed);
         Shard("gate",3.9f,-10); Shard("ember",-8,-1);
         Prop("Clockwork",13,9).name="Lower lift"; Arch(13,10);
-        Mark(3,0,14); Drift(-1,9);
         End();
     }
 }

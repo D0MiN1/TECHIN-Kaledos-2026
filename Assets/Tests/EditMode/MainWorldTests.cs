@@ -26,6 +26,10 @@ public class MainWorldTests
         s.Begin();
         var controller=s.GetComponent<CharacterController>();
         Assert.IsTrue(s.Trail.Gate.Locked);
+        Assert.Less(Vector3.Distance(s.transform.position,GameObject.Find("hunters").transform.position),3);
+        Assert.IsTrue(GameObject.Find("hunters").GetComponent<WinterHeat>().isActiveAndEnabled);
+        Assert.IsTrue(s.Trail.stops.All(stop=>!stop.InArea));
+        s.Trail.Move(new Vector3(1,0,22.4f));
         Assert.Greater(s.transform.position.z,18);
         for(int i=0;i<80;i++) controller.Move(Vector3.back*.1f+Vector3.down*.03f);
         Assert.Greater(s.transform.position.z,18);
@@ -52,6 +56,7 @@ public class MainWorldTests
             }
             Assert.AreEqual(y+(label=="lake" || label=="ice"?6:label=="summit"?5:0),s.transform.position.y,.55f,label);
         }
+        Path("first bell",0,(-15.3f,23.2f),(-15.5f,28),(-16,32.45f));
         Path("road",0,(0,-9),(0,17),(3,24),(0,30),(-2,36),(-2,40),(2,46),(0,53));
         Path("lake",0,(0,53),(-10,55),(-18,53),(-26,60),(-36,63),(-44,73),(-44,87),(-37,95),(-17,102),(-8,107),(-8,131));
         Path("workshop",0,(0,53),(10,55),(18,53),(26,60),(21,66),(12,74),(10,78),(7,85),(9,97),(17,102),(8,106));

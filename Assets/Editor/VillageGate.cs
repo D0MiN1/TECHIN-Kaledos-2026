@@ -27,17 +27,17 @@ internal static partial class Atlas
         quest.en="Collect three bell keys and unlock the village";
         quest.optional=false;
         EditorUtility.SetDirty(book);
-        route.transform.SetPositionAndRotation(P(1,.12f,22.4f),Quaternion.Euler(0,180,0));
-        Camera.main.GetComponent<ThirdPersonCamera>().yaw=180;
+        route.transform.SetPositionAndRotation(P(-15.3f,.12f,23.2f),Quaternion.identity);
+        Camera.main.GetComponent<ThirdPersonCamera>().yaw=0;
         foreach(var shard in route.shards)
         {
             shard.gameObject.SetActive(false);
             PrefabUtility.RecordPrefabInstancePropertyModifications(shard.gameObject);
         }
         var sign=GameObject.Find("hunter").GetComponent<SupplyTarget>();
-        sign.transform.position=P(4.5f,0,20.8f);
-        sign.letterLt="Skambink trimis varpais. Pirmas į vakarus nuo miško tako, antras už ežero salos, trečias už dirbtuvių. Grįžk su trimis rakto dalimis.";
-        sign.letterEn="Ring three bells. West of the forest path, beyond the lake island and behind the workshop. Bring all three key pieces back here.";
+        sign.transform.position=P(-17.9f,0,26.8f);
+        sign.letterLt="Grinčas užrakino miestelį. Priešais stovyklą skamba pirmas varpas. Kitų ieškok už ežero salos ir už dirbtuvių. Su trimis dalimis grįžk prie vartų į pietryčius nuo stovyklos.";
+        sign.letterEn="The village is sealed. Ring the bell ahead, then find two more beyond the lake island and behind the workshop. Bring all three pieces to the gate southeast of camp.";
         PrefabUtility.RecordPrefabInstancePropertyModifications(sign.transform);
         PrefabUtility.RecordPrefabInstancePropertyModifications(sign);
         var entrance=new GameObject("North village gate").transform;

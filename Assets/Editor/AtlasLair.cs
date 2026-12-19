@@ -40,7 +40,7 @@ internal static partial class Atlas
             geode.Beam(i%3==0?magic:ice,p,p+P(Cos(a)*.69f,h,.3f),.48f,.012f,5);
         }
         Render(Group("Crown of the hollow"),geode,"Geode fan");
-        Mark(10,0,187); Mark(9,6,200); Mark(14,0,211);
+        Mark(10,0,187); Mark(9,0,198); Mark(14,0,211);
         Crag(-6,201,2.1f,4,2.6f); Crag(-2,203,2.5f,5,2);
         Prop("Aurora quartz",-8,199,.68f);
         Shard("hearth",-10,204);
@@ -48,6 +48,17 @@ internal static partial class Atlas
         Arch(0,219);
         Node(Prop("Clockwork",0,217,1.43f),"beacon",SupplyKind.Beacon);
         LightAt(Group("Last light",0,217,2),new Color(1,.68f,.19f),8,7);
+        BeaconRocks();
         End();
+    }
+
+    static void BeaconRocks()
+    {
+        // Leave lanes on either side of the impact marks, without a wide empty bypass.
+        foreach(int s in new[]{-1,1})
+        {
+            Crag(s*8.6f,210,4.6f,5.4f,3.8f);
+            Crag(s*7.7f,214,3.8f,3.8f,3.2f);
+        }
     }
 }

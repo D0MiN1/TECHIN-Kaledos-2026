@@ -28,7 +28,10 @@ internal static partial class Atlas
         Grove(-5,21,3,6); Grove(6,23,2,4); Grove(-6,45,2,4); Grove(5,34,2,4);
         Grove(-19,46,3,10); Grove(21,46,4,10); Grove(0,59,3,7);
         Hut(-11,28); Hut(12,31,1.29f,-25);
-        Camp("hunters",-8,24); Cache("wood",-6,26,8); Cache("matches",10,27,3);
+        Camp("hunters",-13.6f,25.3f,true);
+        var hearth=root.Find("hunters").GetComponent<WinterHeat>();
+        hearth.radius=5.5f; hearth.strength=1;
+        Cache("wood",-6,26,8); Cache("matches",10,27,3);
         Cache("water",13,35); Cache("medkit",-14,30);
         Camp("Lost camp",4,40); Cache("wood",6,41,5);
         Prop("Split rail",5,42,1.2f,17);
@@ -36,13 +39,17 @@ internal static partial class Atlas
         Shard("split-stone",17.75f,41);
         Directions("fork",-1.8f,52,"Vakaruose – ežeras, rytuose – dirbtuvės. Abu keliai veda prie tiltų. Eglių vainikėlis slepia šukę vakarinėje miško dalyje.","West to the lake, east to the workshop. Both lead to the bridges. Look for a shard behind the singing trees in the west.");
         Directions("hunter",2,21,"Prie upelio ieškok medžiotojų namų. Rytinis aplinkkelis veda prie perskilusio akmens.","Find the hunters by the brook. The eastern loop leads to the split stone.");
-        Mark(4,0,30); Mark(11,11,48); Mark(15,-13,43);
+        Mark(4,0,53); Mark(11,17.75f,36); Mark(15,-13,43);
         Shard("fox-track",-13,48.6f);
         foreach(int s in new[]{-1,1}) Prop("Aurora quartz",-13+s*4.4f,48,.65f);
         Drift(-2,38);
-        IcicleAuthoring.Install(root);
-        root.Find("Icicle ledges/forest-ledge").position=At(-3,33);
-        root.Find("Icicle ledges/split-stone-ledge").position=At(4,51);
+        HuntersTrail();
         End();
+    }
+
+    static void HuntersTrail()
+    {
+        Road(2.15f,snow,(-15.3f,23),(-15.5f,28),(-16,32.8f));
+        Road(1.7f,snow,(-14,23),(-9,22),(-4,25),(2,25));
     }
 }

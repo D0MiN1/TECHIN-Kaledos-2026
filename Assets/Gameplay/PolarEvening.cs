@@ -17,7 +17,7 @@ public sealed class PolarEvening : MonoBehaviour
     CharacterController body;
     AudioSource boots;
     AudioClip crunch;
-    int count,print;
+    int count,footprintIndex;
     readonly Matrix4x4[] prints=new Matrix4x4[36];
     readonly float[] ages=new float[36];
     Vector3 previous;
@@ -86,14 +86,14 @@ public sealed class PolarEvening : MonoBehaviour
             if(stride>.84f)
             {
                 stride=0;
-                var point=pos+transform.right*(print%2==0?.113f:-.113f);
+                var point=pos+transform.right*(footprintIndex%2==0?.113f:-.113f);
                 if(Physics.Raycast(point+Vector3.up*.27f,Vector3.down,out var hit,.8f,~0,QueryTriggerInteraction.Ignore))
                 {
                     if(hit.transform.name=="Shelf" && WorldRoute.Region(pos)!=6)
                     {
-                        prints[print]=Matrix4x4.TRS(hit.point+hit.normal*.064f,
+                        prints[footprintIndex]=Matrix4x4.TRS(hit.point+hit.normal*.064f,
                             Quaternion.FromToRotation(Vector3.up,hit.normal)*transform.rotation,Vector3.one);
-                        ages[print]=9; print=(print+1)%prints.Length;
+                        ages[footprintIndex]=9; footprintIndex=(footprintIndex+1)%prints.Length;
                     }
                     boots.pitch=1+.12f*Mathf.Sin(pos.x*21+pos.z*13);
                     boots.PlayOneShot(crunch,GameOptions.Current.effects*.35f);

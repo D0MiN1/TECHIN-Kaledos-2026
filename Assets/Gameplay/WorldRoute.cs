@@ -91,7 +91,9 @@ public sealed partial class WorldRoute : MonoBehaviour
             {
                 2=>WinterSky.Wind, 5=>WinterSky.Blizzard, 6=>WinterSky.Fog, _=>(WinterSky?)null
             });
-            if(next!=0) player.Notify(player.T(lt[next],en[next]));
+            if(next==1 && story.Trail.Gate.Count==0)
+                player.Notify(player.T("Medžiotojų stovykla · Skambink varpu priekyje. Q rodo kryptį.","Hunters’ camp · Ring the bell ahead. Q shows the way."));
+            else if(next!=0) player.Notify(player.T(lt[next],en[next]));
         }
         for(int i=0;i<seals.Length;i++)
             if(seals[i].activeSelf && story.HasEvent(keys[i])) seals[i].SetActive(false);

@@ -79,7 +79,7 @@ internal static partial class Atlas
             strokes.Add(line);
         }
         mood.outlines=strokes.ToArray();
-        Camera.main.GetComponent<ThirdPersonCamera>().pitch=8;
+        Camera.main.GetComponent<ThirdPersonCamera>().pitch=16;
         VillageFinery();
         InstallGate(actor.GetComponent<WorldRoute>());
     }

@@ -69,6 +69,7 @@ internal static partial class Atlas
     static void Begin(string name)=>root=new GameObject(name).transform;
     static void End()
     {
+        SpaceScenery(root);
         PrefabUtility.SaveAsPrefabAssetAndConnect(root.gameObject,Dir+root.name+".prefab",InteractionMode.AutomatedAction,out bool ok);
         if(!ok) throw new Exception(root.name);
     }
@@ -109,7 +110,7 @@ internal static partial class Atlas
         Models();
         route.boulder=AssetDatabase.LoadAssetAtPath<GameObject>(Dir+"Basalt crown.prefab").transform;
         Village(); Forest(); Lake(); Workshop(); Pass(); Summit(); Lair(); Decorate(route);
-        for(int i=3;i<=15;i++) route.stations[i]=GameObject.Find("Challenge "+i).transform;
+        for(int i=3;i<=15;i++) if(i!=5) route.stations[i]=GameObject.Find("Challenge "+i).transform;
         route.huts=Array.ConvertAll(Object.FindObjectsByType<WinterShelter>(FindObjectsInactive.Exclude),s=>s.transform.parent);
         route.shards=Array.FindAll(Object.FindObjectsByType<SupplyTarget>(FindObjectsInactive.Exclude),s=>s.itemId=="shard");
         if(route.shards.Length!=12) throw new Exception("Expected twelve shards");
