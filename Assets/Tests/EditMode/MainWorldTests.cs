@@ -244,6 +244,16 @@ public class MainWorldTests
             Assert.IsFalse(s.Trail.Gate.Locked);
             Assert.IsFalse(s.Trail.Route.shards.Single(n=>n.storyNode=="deep-snow").isActiveAndEnabled);
             Place(0,141,6); Stop(8).Tick(.1f);
+            Assert.IsFalse(s.HasEvent("challenge-08.completed"),"Coming from the summit is not a jump");
+            Place(0,133,6); Stop(8).Tick(.1f);
+            foreach(float crest in new[]{135f,140f})
+            {
+                Place(0,crest-1,6); Stop(8).Tick(.1f);
+                Place(0,crest-.25f,6.91f); Stop(8).Tick(.1f);
+                Place(0,crest+.25f,6.93f); Stop(8).Tick(.1f);
+                Place(0,crest+1,6); Stop(8).Tick(.1f);
+            }
+            Assert.IsTrue(s.HasEvent("challenge-08.completed"));
             Use("moon"); Use("deep-snow");
             Place(-8,139,6); UseTarget(s.Trail.Route.crossings[1].GetComponent<TrailAction>());
             Assert.AreEqual(0,WorldRoute.Region(s.transform.position));
