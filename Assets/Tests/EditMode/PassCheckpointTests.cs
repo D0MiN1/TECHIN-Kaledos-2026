@@ -33,7 +33,7 @@ public class PassCheckpointTests
             Assert.IsTrue(story.Trail.Reversed);
             story.saveKey=slot;
             Assert.IsTrue(story.SaveCheckpoint());
-            SceneManager.LoadScene("StoryTrial");
+            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode("Assets/Scenes/StoryTrial.unity",new LoadSceneParameters(LoadSceneMode.Single));
             yield return null;
             yield return null;
             story=Object.FindAnyObjectByType<StoryCampaign>();

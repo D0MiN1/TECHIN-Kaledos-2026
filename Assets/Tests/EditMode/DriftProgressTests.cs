@@ -37,7 +37,7 @@ public sealed class DriftProgressTests
             Assert.AreEqual(ChallengePhase.Encountered, definition.Phase(story.HasEvent));
             story.saveKey = slot;
             story.SaveCheckpoint();
-            SceneManager.LoadScene("StoryTrial");
+            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode("Assets/Scenes/StoryTrial.unity",new LoadSceneParameters(LoadSceneMode.Single));
             yield return null; yield return null;
             story = Object.FindAnyObjectByType<StoryCampaign>();
             story.saveKey = slot;
@@ -57,7 +57,7 @@ public sealed class DriftProgressTests
             Assert.IsTrue(StickySnowdrift.Covers(story.transform.position));
             Assert.AreEqual(1, signals);
             story.SaveCheckpoint();
-            SceneManager.LoadScene("StoryTrial");
+            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode("Assets/Scenes/StoryTrial.unity",new LoadSceneParameters(LoadSceneMode.Single));
             yield return null; yield return null;
             story = Object.FindAnyObjectByType<StoryCampaign>();
             story.saveKey = slot;

@@ -8,7 +8,7 @@ using UnityEditor.SceneManagement;
 
 public class ToonVillageTests
 {
-    const string Scene="Assets/Scenes/ToonVillage.unity";
+    const string Scene="Assets/Scenes/MainWorld.unity";
     [Test]
     public void PaletteAndFestivalMeshesAreComplete()
     {
@@ -31,11 +31,9 @@ public class ToonVillageTests
         var story=preview.GetComponent<StoryCampaign>();
         Assert.AreEqual(12,preview.GetComponent<WorldRoute>().shards.Length);
         Assert.Greater(preview.outlines.Length,12);
-        Assert.AreEqual("TECHIN.ToonReview.v1",story.saveKey);
+        Assert.AreEqual("TECHIN.MainWorld.v1",story.saveKey);
         Assert.IsFalse(Camera.main.orthographic);
-        EditorSceneManager.OpenScene("Assets/Scenes/MainWorld.unity");
-        Assert.IsNull(Object.FindAnyObjectByType<ToonVillage>());
-        Assert.AreEqual("TECHIN.MainWorld.v1",Object.FindAnyObjectByType<StoryCampaign>().saveKey);
+        Assert.AreEqual(1,EditorBuildSettings.scenes.Count(s=>s.enabled));
     }
 
     [UnityTest]

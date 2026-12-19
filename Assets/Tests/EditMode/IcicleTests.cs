@@ -66,7 +66,7 @@ public sealed class IcicleTests
         try
         {
             story.saveKey=key; story.SaveCheckpoint();
-            SceneManager.LoadScene("StoryTrial"); yield return null; yield return null;
+            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode("Assets/Scenes/StoryTrial.unity",new LoadSceneParameters(LoadSceneMode.Single)); yield return null; yield return null;
             story=Object.FindAnyObjectByType<StoryCampaign>(); story.saveKey=key;
             Assert.IsTrue(story.LoadCheckpoint());
             ice=Forest();
@@ -77,7 +77,7 @@ public sealed class IcicleTests
             ice.Advance(2); ice.Advance(2);
             Assert.AreEqual(health-ice.challenge.damage,vitals.Health,.00001f);
             story.SaveCheckpoint();
-            SceneManager.LoadScene("StoryTrial"); yield return null; yield return null;
+            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode("Assets/Scenes/StoryTrial.unity",new LoadSceneParameters(LoadSceneMode.Single)); yield return null; yield return null;
             story=Object.FindAnyObjectByType<StoryCampaign>(); story.saveKey=key;
             Assert.IsTrue(story.LoadCheckpoint());
             ice=Forest();

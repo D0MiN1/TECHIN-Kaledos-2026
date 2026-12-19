@@ -73,7 +73,7 @@ public sealed class StoryTrialTests
         time=player.Supplies.Winter.Vitals.MinutesLeft;
         try
         {
-            SceneManager.LoadScene("StoryTrial");
+            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode("Assets/Scenes/StoryTrial.unity",new LoadSceneParameters(LoadSceneMode.Single));
             yield return null; yield return null;
             story=Object.FindAnyObjectByType<StoryCampaign>();
             story.saveKey=slot;
