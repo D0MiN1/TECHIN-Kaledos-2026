@@ -70,10 +70,44 @@ internal static class Folio
 
 public sealed partial class MarketAdventure
 {
-    void Frontispiece()
+    Texture2D titleArt;
+
+    void TitleScreen()
     {
         Folio.Prepare();
+        if(!titleArt) titleArt=Resources.Load<Texture2D>("WinterTitle");
+        float w=Screen.width,h=Screen.height;
+        WinterUI.Fill(new Rect(0,0,w,h),Folio.Ink);
+        if(titleArt)
+        {
+            float scale=Mathf.Max(w/titleArt.width,h/titleArt.height);
+            float width=titleArt.width*scale,height=titleArt.height*scale;
+            GUI.DrawTexture(new Rect((w-width)*.72f,(h-height)*.19f,width,height),titleArt);
+        }
+        // Keep the illustration behind the whole title flow, including settings and credits.
+        if(Event.current.type==EventType.Repaint)
+        {
+            float t=Time.unscaledTime-openedAt;
+            int flakes=Mathf.RoundToInt(65*GameOptions.Current.particles);
+            for(int i=0;i<flakes;i++)
+            {
+                float size=1+i%3;
+                float x=Mathf.Repeat(i*.618034f+.012f*Mathf.Sin(t*.61f+i),1);
+                float y=Mathf.Repeat(i*.41421f+t*(.012f+size*.009f),1);
+                WinterUI.Fill(new Rect(w*x,h*y,size,size),new Color(.84f,.95f,1,.28f+size*.12f));
+            }
+        }
+        var color=GUI.color;
+        GUI.color=new Color(1,1,1,w/h<1.46f?.88f:.54f);
         Folio.Veil();
+        GUI.color=color;
+        if(draft!=null) Options();
+        else if(credits) Home();
+        else Frontispiece();
+    }
+
+    void Frontispiece()
+    {
         var old=GUI.matrix;
         float scale=Mathf.Min(Screen.height/694f,Screen.width/974f,1.38f);
         GUI.matrix=Matrix4x4.TRS(new Vector3(Screen.width*.068f,Screen.height*.5f-scale*323,0),Quaternion.identity,Vector3.one*scale);
@@ -82,8 +116,8 @@ public sealed partial class MarketAdventure
         Folio.Text(187,30,290,24,T("K Ū Č I Ų   V A K A R A S","C H R I S T M A S   E V E"),Folio.Small,Folio.Gold);
         Folio.Text(0,78,540,80,T("Kelrodės","The Broken"),Folio.Display,Folio.Snow);
         Folio.Text(0,138,540,80,T("šukės","Guiding Star"),Folio.Display,Folio.Gold);
-        Folio.Text(3,232,389,80,T("Grinčas sudaužė kelrodę žvaigždę. Iki vidurnakčio surink dvylika šukių ir įžiebk kelrodį kalno oloje.",
-            "The guiding star lies in twelve pieces. Gather them before midnight and light the beacon in the mountain cave."),Folio.Copy,Folio.Snow);
+        Folio.Text(3,232,389,80,T("Grinčas užrakino miestelį. Trys varpai saugo raktą. Iki vidurnakčio surink dvylika kelrodės žvaigždės šukių.",
+            "The village is sealed. Three bells hold the key. Recover twelve pieces of the guiding star before midnight."),Folio.Copy,Folio.Snow);
         if(GUI.Button(new Rect(4,333,355,52),T("Naujas žygis       [Enter]","New journey       [Enter]"),Folio.Primary)) StartJourney();
         GUI.enabled=Story.CanResume;
         if(GUI.Button(new Rect(4,393,355,48),T("Tęsti žygį","Continue journey"),Folio.Command) && !Story.LoadCheckpoint())

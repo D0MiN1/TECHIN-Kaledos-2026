@@ -16,6 +16,16 @@ public sealed class ThirdPersonCamera : ExplorerCamera
     SnowKeeper keeper;
     Renderer[] body;
     bool hidden, tracking, resetting;
+    int? worldMask;
+    CameraClearFlags worldClear;
+
+    void LeaveTitle()
+    {
+        if(!worldMask.HasValue) return;
+        Lens.cullingMask=worldMask.Value;
+        Lens.clearFlags=worldClear;
+        worldMask=null;
+    }
 
     protected override CursorLockMode GameplayCursor => CursorLockMode.Locked;
     public override Vector3 GroundDirection(Vector2 input) =>
@@ -62,6 +72,7 @@ public sealed class ThirdPersonCamera : ExplorerCamera
 
     void OnDisable()
     {
+        LeaveTitle();
         ShowBody(false);
         UpdateCursor(true);
     }
@@ -77,11 +88,16 @@ public sealed class ThirdPersonCamera : ExplorerCamera
         if(story && story.State==JourneyState.NewGame)
         {
             tracking=false;
-            ShowBody(false);
-            transform.rotation=Quaternion.Euler(16,18+(smoothCamera?Mathf.Sin(Time.unscaledTime*.14f)*3:0),0);
-            transform.position=new Vector3(0,1.8f,1)-transform.right*4-transform.forward*11;
+            if(story.Trail && story.Trail.Route && !worldMask.HasValue)
+            {
+                worldMask=Lens.cullingMask;
+                worldClear=Lens.clearFlags;
+                Lens.cullingMask=0;
+                Lens.clearFlags=CameraClearFlags.SolidColor;
+            }
             return;
         }
+        LeaveTitle();
         bool ending=menu && menu.DefeatAge>=0;
         if(paused && !ending) return;
         float dt=ending ? Time.unscaledDeltaTime : Time.deltaTime;

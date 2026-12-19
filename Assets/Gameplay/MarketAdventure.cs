@@ -173,12 +173,17 @@ public sealed partial class MarketAdventure : MonoBehaviour
     {
         WinterUI.Prepare();
         var winter = Supplies.Winter;
+        if(Story && Story.State==JourneyState.NewGame && Story.Trail && Story.Trail.Route)
+        {
+            TitleScreen();
+            return;
+        }
         if(GameOptions.Current.counter && fpsAverage>0)
             WinterUI.Badge(new Rect(Screen.width-115,151,105,24),Mathf.RoundToInt(1/fpsAverage)+" FPS");
         if(draft!=null) { Options(); return; }
         if(Story && Story.State==JourneyState.NewGame)
         {
-            if(Story.Trail && Story.Trail.Route && !credits) Frontispiece(); else Home();
+            Home();
             return;
         }
         if (winter.Vitals.Ended || (Story && Story.State == JourneyState.Victory))

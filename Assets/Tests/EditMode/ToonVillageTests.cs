@@ -45,6 +45,11 @@ public class ToonVillageTests
         var mood=Object.FindAnyObjectByType<ToonVillage>();
         var story=mood.GetComponent<StoryCampaign>();
         var winter=mood.GetComponent<MarketAdventure>().Supplies.Winter;
+        int firstFrame=Time.frameCount;
+        yield return new WaitUntil(()=>Time.frameCount>=firstFrame+2);
+        Assert.IsNotNull(Resources.Load<Texture2D>("WinterTitle"));
+        Assert.AreEqual(0,Camera.main.cullingMask);
+        Assert.AreEqual(JourneyState.NewGame,story.State);
         story.Begin();
         story.Pause(true);
         var minutes=winter.Vitals.MinutesLeft;
@@ -62,6 +67,7 @@ public class ToonVillageTests
                 mood.previewNight=i%2;
                 int frame=Time.frameCount;
                 yield return new WaitUntil(()=>Time.frameCount>=frame+2);
+                Assert.AreNotEqual(0,Camera.main.cullingMask);
                 Assert.AreEqual(i%2,Shader.GetGlobalVector("_ToonWeather").x);
                 Assert.AreEqual(settings.inkWidth,Shader.GetGlobalFloat("_ToonInk"));
                 Assert.IsTrue(mood.outlines.All(r=>r.enabled==(settings.inkWidth>0)));
