@@ -1,10 +1,10 @@
 # Kelrodės žvaigždės kelias
 
-Atverk **Assets/Scenes/MainWorld.unity** ir pasirink **Play → Naujas žaidimas**. Laikyk **M**, kad matytum savo vietą bei likusių šukių skaičių. **J** rodo sąlygas, **E** leidžia sąveikauti, **I** atveria krepšį, **Esc** leidžia išsaugoti žygį. Pradinė kryptis **W** veda į pietus, prie užrakintų vartų. Pasukus kamerą žemėlapio brūkšnys rodo žvilgsnio kryptį. **C** grąžina kamerą už veikėjo.
+Atverk **Assets/Scenes/MainWorld.unity** ir pasirink **Play → Naujas žygis**. Laikyk **M**, kad matytum savo vietą bei likusių šukių skaičių. **J** rodo sąlygas, **E** leidžia sąveikauti, **I** atveria krepšį, **Esc** leidžia išsaugoti žygį. Pradinė kryptis **W** veda į šiaurę prie pirmo varpo. Pasukus kamerą žemėlapio brūkšnys rodo žvilgsnio kryptį. **C** grąžina kamerą už veikėjo.
 
 ## Pradžia miške
 
-Prie [vartų](NorthGate.png) apsisuk. **M** rodo tris žvaigždes. Prie [miško varpo](ForestKey.png), vakarinėje ežero pakrantėje ir už dirbtuvių skambink **E**. Surinkęs tris dalis grįžk į pietus ir spausk **E** prie vartų. Keltuvas iki tol neveikia.
+Iš [pagrindinio meniu](TitleBells.png) pateksi į [medžiotojų stovyklą](HuntersCamp.png). Šalia trobelės dega laužas. **M** rodo trijų varpų žvaigždes ir [vartų](NorthGate.png) rombą. Prie [miško varpo](ForestKey.png), vakarinėje ežero pakrantėje ir už dirbtuvių skambink **E**. Surinkęs tris dalis grįžk į pietus ir spausk **E** prie vartų. Keltuvas iki tol neveikia.
 
 Šukė pasirodo tik atlikus jos užduotį. **J** rodo sąlygą. **Q** veda prie jau pasirodžiusios vietinės šukės arba prie kito varpo ir galiausiai vartų. Žemėlapyje skaičiuojamos ir dar nepasirodžiusios šukės.
 
@@ -24,13 +24,19 @@ Miestelyje paimk degtukų, malkų ir paltą. Perskaityk laišką, pakalbėk su l
 
 | Teritorija | Šukės | Orientyrai ir užduotys | Trukdžiai | Commit |
 |---|---|---|---|---|
-| [Miestelis](01-Village.png) | gate, ember | Laiškas ir laužas. Žarijos šukei reikia bent 65 % šilumos. | 01, 03 | 832473d |
-| [Miškas](02-Forest.png) | split-stone, fox-track | Rytuose perskilęs akmuo, vakaruose eglių seka. Paskambink miško varpu. | 01, 02, 04, 11, 15 | fc8af81 |
-| [Ežeras](03-Lake.png) | blue-ice, hoarfrost | Brasta iš pietų į šiaurę, sala ir ilgesnė vakarinė pakrantė. | 06, 13 | e9eefec |
-| [Dirbtuvės](04-Workshop.png) | old-dial, postmark | Mėnulio diskas atveria archyvą. Antrą šukę atskleidžia dirbtuvių varpas. | 05, 07 | 7131c52 |
-| [Perėjos](05-Pass.png) | deep-snow, moon | Medinis ir ledinis tiltas, šukės abipus tarpeklio viršutinės aikštelės. | 01, 08 | 93b0381 |
+| [Miestelis](01-Village.png) | gate, ember | Laiškas ir laužas. Žarijos šukei reikia bent 65 % šilumos. | 05 | 832473d |
+| [Miškas](02-Forest.png) | split-stone, fox-track | Rytuose perskilęs akmuo, vakaruose eglių seka. Paskambink miško varpu. | 01, 04, 11, 15 | fc8af81 |
+| [Ežeras](03-Lake.png) | blue-ice, hoarfrost | Brasta iš pietų į šiaurę, sala ir ilgesnė vakarinė pakrantė. | 01, 06, 13 | e9eefec |
+| [Dirbtuvės](04-Workshop.png) | old-dial, postmark | Mėnulio diskas atveria archyvą. Antrą šukę atskleidžia dirbtuvių varpas. | 03, 07 | 7131c52 |
+| [Perėjos](05-Pass.png) | deep-snow, moon | Medinis ir ledinis tiltas, šukės abipus tarpeklio viršutinės aikštelės. | 02, 08 | 93b0381 |
 | [Kalnas](06-Summit.png) | north | Sniego senis, observatorijos griuvėsiai ir pastogė. | 01, 12, 16 | b8f1fe5 |
 | [Ola](07-Lair.png) | hearth | Nubaidyk šikšnosparnius, ieškok vakarinės nišos. Pristatyk dovaną. Su 12 šukių įžiebk kelrodį šiaurėje. | 09, 10, 14, 16 | 27c535f |
+
+## Kelio užuominos
+
+- Prie ežero eik žaliais pėdsakais nuo pietinio kranto. Kairysis **Alt** sulėtina žingsnį. Už varpus taip pat gauni kelionės taškų. Padovanok jų pingvinams ir suskambink ežero varpu, kad jie parodytų kelią iki salos.
+- Ties dirbtuvių kaminais krenta anglys. Prieš tiltus žvilgtelk aukštyn. Už tiltų nuo pietų pusės peršok abi pusnis. Pirmam šuoliui palik vietos įsibėgėti.
+- Už šikšnosparnių stebėk, kur slenka rūkas. Aukso spalvos žymės ant olos grindų įspėja apie krentančias raides.
 
 ## Kaip redaguoti
 

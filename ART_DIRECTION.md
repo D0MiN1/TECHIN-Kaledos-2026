@@ -46,3 +46,9 @@ Visi šio rinkinio modeliai, potėpių tekstūra ir šešėliavimo kodas sukurti
 [Veidas ir apranga](docs/World/Courier.png) · [Kuprinė](docs/World/Pack.png) · [Sprinto poza](docs/World/Stride.png) · [Pralaimėjimas](docs/World/LastSnow.png)
 
 Keliautojo siluetą išskiria palinkusi kepurė, šviesus kailio apvadas ir ilgas raudonas šalikas. Žalsvai mėlyną paltą juosia auksinis raštas. Aštuoniakampė žvaigždė kartojasi ant kepurės, šaliko ir kuprinės. Tinkleliai generuojami redaktoriuje, o spalvos įrašomos viršūnėse. Nuotraukos iš „MainWorld“ žaidimo režimo. Sprinto kadre peržiūrai sustabdyta 57 % klipo trukmės poza.
+
+## Varpų takas
+
+[Pagrindinis meniu](docs/World/TitleBells.png) turi atskirą viso ekrano vaizdą. Fono iliustracija „Assets/Gameplay/Resources/WinterTitle.png“ sukurta šiam projektui naudojant „OpenAI ImageGen“. Meniu tekstą, valdiklius ir sniegą piešia „Unity“. Kol rodomas meniu, pasaulio kamera nebraižo objektų.
+
+[Stovykloje](docs/World/HuntersCamp.png) šilta ugnis įrėmina pirmąjį varpą. Takų dekoracijos retinamos generuojant teritorijas. „SpaceScenery“ išsaugo interaktyvias pusnis, resursus ir laužų akmenų žiedus.

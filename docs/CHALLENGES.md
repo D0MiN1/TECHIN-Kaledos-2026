@@ -199,3 +199,18 @@ Gauta 2026-12-17. „16 Grinčo trukdis:  Veikėjas turi nunešti dovaną iki ly
 
 Įminus sargo mįslę [dovana](World/Gift.png) keliauja ant nugaros iki olos kelrodžio. Kas 3 žaidimo sekundes svoris didėja nuo 2 iki 12 kg po 2 kg, greitis mažėja iki 60 %. E pristato dovaną ir grąžina greitį. Pergalei dar reikia visų 12 šukių. Įrašomas nešimo laikas ir pristatymas.
 Commit 2e9d79a. Unity Edit Mode 54/54, įskaitant pusnį, tiltą, įrašo atkūrimą ir finalą.
+
+## „MainWorld“ maršrutų peržiūra
+
+Išliko visi 16 paskelbtų trukdžių. Pradinė [medžiotojų stovykla](World/HuntersCamp.png) ir miestelio vidus palikti pailsėti. Trukdžių išdėstymas ir praretintos dekoracijos įrašytos 938e854. Varvekliai kabo prie tiltų prieigų, anglys krinta tarp dirbtuvių kaminų ir arkos, apsukta rodyklė stovi slėnių kryžkelėje, o netikra šukė vilioja prie archyvo. Vietinės varpų užuominos įrašytos 1559ace.
+
+| Nr. | Mechanikos pokytis | Commit |
+|---|---|---|
+| 06 | Tikrinami visi 11 pėdsakų nuo pietinio kranto. Saugomas kitas žingsnis. | d417258 |
+| 08 | Tikrinama, ar veikėjas iš tiltų pusės ore kirto abi pusnis. | b57938f |
+| 09 | Rūko debesys ir kontakto zona slenka kartu per olos išsišakojimą. | 33eef33 |
+| 11 | Prie perskilusio akmens adatos paleidžiamos anksčiau, kai žaidėjas artėja taku. | 0257f3d |
+| 13 | Pabudęs varpas duoda du taškus. Gavę dovaną ir išgirdę ežero varpą pingvinai rodo kelią iki salos. | 05ce1e4 |
+| 14 | [„CHA“ bangos](World/CaveLetters.png) leidžiasi iki olos grindų. Įspėjimai kartojasi kas 1,02 s. | 63eaab2 |
+
+„Unity“ redaktoriuje praėjo 59 iš 59 testų. Papildomai žaidimo režimu „CharacterController“ perėjo 11 pėdsakų taką ir dviem šuoliais įveikė abi pusnis. Atskirai patikrintos varpų prieigos užrakintais vartais. Tai atskirų atkarpų bandymai. Visas žygis rankomis nepereitas.
