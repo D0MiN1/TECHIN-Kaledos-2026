@@ -6,6 +6,7 @@ public sealed class LostPenguins : TrailStop
     public override int Number => 13;
     readonly Transform[] birds=new Transform[3];
     float clock,cooldown;
+    bool met, guiding;
     public int Points { get; private set; }
     public bool Paid => Story.HasEvent("challenge-13.completed");
     protected override void Build()
@@ -20,7 +21,12 @@ public sealed class LostPenguins : TrailStop
     }
     public void Give()
     {
-        if(Paid || Points<2 || !Near) return;
+        if(Paid || !Near) return;
+        if(Points<2)
+        {
+            Hint("Pirma suskambink varpu arba surink šukių.","Ring a bell or collect shards to earn points.");
+            return;
+        }
         int cost=Mathf.Max(1,Points/3);
         Points-=cost; Complete();
         Hint($"Pingvinai gavo dovaną · −{cost}",$"Penguins received a gift · −{cost}");
@@ -36,13 +42,30 @@ public sealed class LostPenguins : TrailStop
     }
     public override void Tick(float dt)
     {
-        if(!Near || Paid) return;
-        if(Points==0)
+        if(Paid)
+        {
+            if(world.Route && !guiding && Story.HasEvent("echo.lake"))
+            {
+                guiding=true;
+                if(Near && !Story.HasShard("hoarfrost"))
+                    Hint("Pingvinai rodo kelią į salą.","Follow the penguins to the island.");
+            }
+            if(guiding)
+                for(int i=0;i<birds.Length;i++)
+                {
+                    var aim=center+new Vector3(-1-i,.55f,-2-2.1f*i);
+                    birds[i].position=Vector3.MoveTowards(birds[i].position,aim,dt*2.7f);
+                }
+            return;
+        }
+        if(!Near) return;
+        if(!met || Points<2)
         {
             Enter();
-            Points=Story.Count;
+            Points=Story.Count+(world.Route?world.Route.Voices*2:0);
             for(int i=3;i<13;i++) if(Story.HasEvent($"challenge-{i:00}.completed")) Points++;
-            Hint("Pingvinai liko be dovanų! Pasidalink taškais.","The penguins got no gifts! Share your points.");
+            if(!met) Hint("Pingvinai liko be dovanų! Pasidalink taškais.","The penguins got no gifts! Share your points.");
+            met=true;
         }
         clock+=dt; cooldown-=dt;
         for(int i=0;i<3;i++)
@@ -50,7 +73,7 @@ public sealed class LostPenguins : TrailStop
             var delta=Local;
             delta.y=.55f+.1f*Mathf.Sin(clock*9+i);
             var bird=birds[i];
-            bird.position=Vector3.MoveTowards(bird.position,center+delta+Vector3.right*(i-1)*.52f,dt*3.8f);
+            bird.position=Vector3.MoveTowards(bird.position,center+delta+Vector3.right*(i-1)*.52f,dt*4.6f);
             if(cooldown<=0 && (bird.position-Player.transform.position).sqrMagnitude<1.4f)
             {
                 var v=Player.Supplies.Winter.Vitals;

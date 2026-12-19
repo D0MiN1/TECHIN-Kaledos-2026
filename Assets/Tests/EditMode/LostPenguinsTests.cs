@@ -13,6 +13,10 @@ public class LostPenguinsTests : TrailFixture
         yield return null;
         Open(13);
         var stop = (LostPenguins)station;
+        story.Record("challenge-04.completed");
+        stop.Tick(.01f);
+        stop.Give();
+        Assert.IsFalse(stop.Paid);
         story.Record("challenge-05.completed"); story.Record("challenge-12.completed");
         stop.Tick(.01f);
         int before=stop.Points;
