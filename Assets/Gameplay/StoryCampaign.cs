@@ -176,6 +176,7 @@ public sealed class StoryCampaign : MonoBehaviour
                     if (index >= 0) hazard.Restore(d.icicles[index]);
                 }
             Trail.Restore(d.trail);
+            if(Trail.Route) Trail.Route.RevealRewards();
             GetComponent<ExplorerController>().RestorePosition(d.position,Quaternion.Euler(0,d.heading,0));
             State=JourneyState.Playing;
             Trail.Gift?.Handoff();

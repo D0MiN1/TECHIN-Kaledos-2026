@@ -9,6 +9,7 @@ public sealed class ChallengeTrail : MonoBehaviour
     public MarketAdventure Player { get; private set; }
     public StoryCampaign Story => Player.Story;
     public Vector3 StartPoint { get; private set; }
+    public KeyGate Gate { get; private set; }
     public HeavyGift Gift { get; private set; }
     public bool Reversed { get; set; }
     public const float East = 80;
@@ -86,7 +87,7 @@ public sealed class ChallengeTrail : MonoBehaviour
     {
         Add(new CoalRain());
         Add(new TwistedSign());
-        Add(new KeyGate());
+        Add(Gate=new KeyGate());
         Add(new FrostTracks());
         Add(new FalseStar());
         Add(new BlizzardBanks());
@@ -117,7 +118,7 @@ public sealed class ChallengeTrail : MonoBehaviour
         Tint(go.transform,color);
         if(Route)
         {
-            if(name=="Three seals" || name=="Enchanted hedge" || name=="Basalt" || name=="Cave arch" || name=="Frozen ford")
+            if(name=="Enchanted hedge" || name=="Basalt" || name=="Cave arch" || name=="Frozen ford")
                 go.GetComponent<Renderer>().enabled=false;
             if(name=="Enchanted hedge")
                 for(int i=-2;i<=2;i++)

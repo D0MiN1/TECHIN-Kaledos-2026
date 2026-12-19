@@ -22,7 +22,7 @@ public class EchoTests
             s.Begin();
             yield return null; yield return null;
             Assert.IsTrue(r.SoundCompass());
-            Assert.AreEqual("gate",r.Bearing.name);
+            Assert.AreSame(r.bells[0],r.Bearing);
             Assert.AreEqual(18,r.Cooldown,.2f);
             Assert.IsFalse(r.SoundCompass());
             for(int i=0;i<3;i++)
@@ -36,6 +36,7 @@ public class EchoTests
                 p.Supplies.Winter.Vitals.Warmth=.25f;
                 target.Interact(p);
                 Assert.AreEqual(i+1,r.Voices);
+                Assert.AreEqual(i+1,s.Trail.Gate.Count);
                 Assert.AreEqual(.49f,p.Supplies.Winter.Vitals.Warmth,.001f);
                 float left=r.Cooldown;
                 yield return null; yield return null;
@@ -55,6 +56,8 @@ public class EchoTests
             yield return null; yield return null;
             r=s.Trail.Route;
             Assert.AreEqual(3,r.Voices);
+            Assert.IsTrue(s.Trail.Gate.Locked);
+            Assert.AreEqual(3,s.Trail.Gate.Count);
             var v=s.GetComponent<MarketAdventure>().Supplies.Winter.Vitals;
             float before=v.Warmth;
             Assert.IsTrue(r.SoundCompass());

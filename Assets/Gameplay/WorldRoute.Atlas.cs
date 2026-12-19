@@ -59,14 +59,14 @@ public sealed partial class WorldRoute
             }
         }
         System.Array.Clear(remaining,0,7);
-        foreach(var n in shards) if(n.isActiveAndEnabled) remaining[Region(n.transform.position)]++;
+        foreach(var n in shards) if(!story.HasShard(n.storyNode)) remaining[Region(n.transform.position)]++;
         for(int i=0;i<7;i++)
         {
             var p=labels[i];
             WinterUI.Fill(new Rect(p.x-95,p.y-13,190,26),Ink);
             Text(p.x-95,p.y-13,190,26,player.T(lt[i],en[i])+"   ·   "+remaining[i],Middle,i==region?Gold:Snow);
         }
-        for(int i=0;i<bells.Length;i++) Star(Pin(bells[i].position),10,story.HasEvent(sealsFound[i])?Gold:Muted);
+        for(int i=0;i<bells.Length;i++) Star(Pin(bells[i].position),10,story.HasEvent(BellEvents[i])?Gold:Muted);
         var here=Pin(transform.position);
         Gem(here,16,Ink); Gem(here,11,Mint); Gem(here,4,Ink);
         var view=Camera.main.transform.forward;
@@ -87,14 +87,17 @@ public sealed partial class WorldRoute
         Text(552,587,320,64,player.T("J   Žurnalas      I   Krepšys\nAtleisk M, kad užvertum atlasą.","J   Journal      I   Inventory\nRelease M to close the atlas."),Copy,Muted);
         GUI.matrix=old;
     }
-    string Hint()=>region switch
+    string Hint()=>story.Trail.Gate.Locked ?
+        (story.Trail.Gate.Count==3 ? player.T("Grįžk į pietinius vartus. Atrakink juos su E.","Return south and press E at the village gate.") :
+         player.T("Rakto dalys prie varpų miške, ežero vakaruose ir dirbtuvių rytuose. Skambink su E.","Ring the bells with E in the forest, west of the lake and east of the workshop to collect key pieces.")) :
+        region switch
     {
         0 when !story.HasEvent("letter")=>player.T("Perskaityk laišką raudonoje dėžutėje prie vartų. Prieš iškeliaudamas pasiimk paltą.","Read the letter in the red postbox at the gate. Pick up a coat before you leave."),
         0 when !story.HasEvent("courier")=>player.T("Laiškanešys laukia prie varpinės. Žarijos šukei reikia laužo ir 65 % šilumos.","Meet the courier at the bell tower. The ember requires a fire and 65% warmth."),
         0=>player.T("Užkurk laužą prie aikštės. Į mišką keliauk į šiaurę pro žibintus.","Light the square’s fire. Head north through the lanterns to the forest."),
         1=>player.T("Vakarų eglės gieda. Rytuose ieškok perskilusio akmens. Aplankyk abu slėnius.","The western trees sing. Look for split stone in the east. Visit both valleys."),
         2=>player.T("Pėdsakais eik iš pietų į šiaurę. Vakarinė pakrantė nuves už salos.","Follow tracks south to north. Take the west shore to explore behind the island."),
-        3=>player.T("Trijų dalių raktas atrakina ledo tiltą. Archyvo ženklą rasi miestelio laiške.","Three key pieces open the ice bridge. The village letter reveals the archive symbol."),
+        3=>player.T("Atrakink miestelio vartus. Archyvo ženklą rasi miestelio laiške.","Unlock the village gate. The village letter reveals the archive symbol."),
         4=>player.T("Keltuvą atrakinsi viršuje. Pusnis peršok tarpo klavišu.","Unlock the lift at the upper station. Press Space to jump the snowbanks."),
         5=>player.T("Atsakyk sargui. Pastogė rytiniuose griuvėsiuose.","Answer the keeper. The eastern ruins offer shelter."),
         _=>player.T("Pasiimk žibintą. Šukės ieškok vakarinėje nišoje. Kelrodis laukia šiaurėje.","Take the lantern. Search the western alcove for a shard. The beacon lies to the north.")
@@ -159,7 +162,7 @@ public sealed partial class WorldRoute
         Card(new Rect(w-232,h-85,208,63));
         Star(new Vector2(w-201,h-53),17,Cooldown>0?Muted:Mint);
         Text(w-174,h-80,154,26,"Q    "+player.T("Aidas","Echo")+(Cooldown>0?$"   {Mathf.CeilToInt(Cooldown)} s":""),Copy,Snow);
-        Text(w-173,h-53,144,23,player.T("VARPAI","BELLS")+$"   {Voices} / 3",Small,Gold);
+        Text(w-173,h-53,144,23,(story.Trail.Gate.Locked ? player.T("RAKTAS","KEY")+$"   {story.Trail.Gate.Count} / 3" : player.T("VARPAI","BELLS")+$"   {Voices} / 3"),Small,Gold);
         GUI.matrix=old;
     }
 }

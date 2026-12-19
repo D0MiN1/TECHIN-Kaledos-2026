@@ -1,0 +1,119 @@
+using UnityEngine;
+using UnityEditor;
+using System.Linq;
+using static UnityEngine.Mathf;
+using static StorybookMesh;
+
+internal static partial class Atlas
+{
+    internal static void InstallGate(WorldRoute route)
+    {
+        var story=route.GetComponent<StoryCampaign>();
+        story.saveKey="TECHIN.MainWorld.v1";
+        var book=story.book;
+        foreach(var shard in book.shards)
+        {
+            shard.requiredEvent=shard.id switch {
+                "split-stone"=>"echo.wood", "hoarfrost"=>"echo.lake", "postmark"=>"echo.brass",
+                "gate"=>"letter", "ember"=>"warm-stove", "blue-ice"=>"challenge-06.completed",
+                "fox-track"=>"challenge-15.completed", "deep-snow"=>"challenge-08.completed",
+                "north"=>"challenge-12.completed", "hearth"=>"challenge-10.completed",
+                "moon"=>"archive", "old-dial"=>"dial", _=>throw new System.ArgumentException(shard.id)
+            };
+            shard.minimumWarmth=0;
+        }
+        var quest=book.quests.Single(q=>q.events.Contains("challenge-05.completed"));
+        quest.lt="Surink tris rakto dalis prie varpų ir atrakink miestelį";
+        quest.en="Collect three bell keys and unlock the village";
+        quest.optional=false;
+        EditorUtility.SetDirty(book);
+        route.transform.SetPositionAndRotation(P(1,.12f,22.4f),Quaternion.Euler(0,180,0));
+        Camera.main.GetComponent<ThirdPersonCamera>().yaw=180;
+        foreach(var shard in route.shards)
+        {
+            shard.gameObject.SetActive(false);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(shard.gameObject);
+        }
+        var sign=GameObject.Find("hunter").GetComponent<SupplyTarget>();
+        sign.transform.position=P(4.5f,0,20.8f);
+        sign.letterLt="Skambink trimis varpais. Pirmas į vakarus nuo miško tako, antras už ežero salos, trečias už dirbtuvių. Grįžk su trimis rakto dalimis.";
+        sign.letterEn="Ring three bells. West of the forest path, beyond the lake island and behind the workshop. Bring all three key pieces back here.";
+        PrefabUtility.RecordPrefabInstancePropertyModifications(sign.transform);
+        PrefabUtility.RecordPrefabInstancePropertyModifications(sign);
+        var entrance=new GameObject("North village gate").transform;
+        entrance.position=P(1,0,18);
+        var door=new GameObject("Three seals").transform;
+        door.SetParent(entrance,false);
+        route.stations[5]=door;
+        Solid(door,P(0,2,0),P(5,4,.55f));
+        var plank=Cel("Wood"); var frame=Cel("Bark"); var cap=Cel("Snow");
+        var trim=Cel("Metal"); var light=Cel("Amber"); var redPaint=Cel("Crimson");
+        var stone=Cel("Rock");
+        void Paint(Transform t,StorybookMesh model,string id)
+        {
+            t.gameObject.AddComponent<MeshFilter>().sharedMesh=Asset(model.Bake(id),ToonDir+id+".asset");
+            t.gameObject.AddComponent<MeshRenderer>().sharedMaterials=model.materials.ToArray();
+        }
+        var wall=new StorybookMesh();
+        var doors=new StorybookMesh();
+        foreach(int s in new[]{-1,1})
+        {
+            Solid(entrance,P(s*30,2.4f,0),P(55,4.8f,.74f));
+            for(int j=0;j<55;j++)
+            {
+                float x=(3+j)*s;
+                float h=3.38f+.21f*Cos(j*17)+.25f*Cos(.58f*j);
+                wall.Box(stone,P(x,h/2,0),P(1.002f,h,.74f));
+                wall.Box(cap,P(x,h+.085f,0),P(1.02f,.19f,.99f));
+                if(j%4==0)
+                {
+                    wall.Box(frame,P(x,1.9f,0),P(.55f,3.8f,1.01f));
+                    wall.Box(trim,P(x,3.58f,0),P(.6f,.11f,1.05f));
+                    wall.Box(cap,P(x,3.9f,0),P(.71f,.21f,1.1f));
+                }
+            }
+            float post=2.88f*s;
+            wall.Box(redPaint,P(post,2.24f,0),P(.8f,4.48f,1.1f));
+            wall.Box(frame,P(post,.38f,0),P(.92f,.76f,1.2f));
+            wall.Box(trim,P(post,.77f,0),P(.95f,.11f,1.23f));
+            wall.Beam(frame,P(post,4.25f,0),P(0,5.51f,0),.48f,.42f,8);
+            wall.Beam(cap,P(post,4.59f,0),P(0,5.85f,0),.39f,.35f,8);
+            wall.Box(light,P(post,2.52f,.58f),P(.4f,.78f,.28f));
+            for(int j=0;j<8;j++)
+                doors.Box(plank,P(s*(j+.5f)*.3125f,1.92f,0),P(.304f,3.84f,.44f));
+            foreach(float y in new[]{.22f,1.49f,3.52f})
+            {
+                doors.Box(frame,P(s*1.25f,y,.23f),P(2.5f,.28f,.13f));
+                for(int j=0;j<4;j++) doors.Beam(trim,P(s*(j+.5f)*.62f,y,.28f),P(s*(j+.5f)*.62f,y,.35f),.048f,.028f);
+            }
+            doors.Beam(frame,P(s*2.35f,3.46f,.23f),P(s*.17f,1.55f,.23f),.11f,.11f);
+        }
+        wall.Box(frame,P(0,4.01f,0),P(5.45f,.42f,.69f));
+        for(int j=0;j<8;j++)
+        {
+            var a=j*PI/4;
+            wall.Beam(j%2==0?light:trim,P(0,4.74f,.46f),P(Sin(a)*.73f,4.74f+Cos(a)*.73f,.46f),.15f,.01f,4);
+        }
+        Paint(door,doors,"Star lock");
+        Paint(entrance,wall,"Village rampart");
+        for(int i=0;i<3;i++)
+        {
+            var seal=new GameObject("Seal "+i).transform;
+            seal.SetParent(door,false); seal.localPosition=P(i-1,1.55f,.4f);
+            var boss=new StorybookMesh();
+            boss.Beam(trim,P(0,0,-.06f),P(0,0,.05f),.29f,.22f,4);
+            Paint(seal,boss,"Lock diamond");
+            var key=new GameObject("Bell key").transform;
+            key.SetParent(route.bells[i],false);
+            key.localPosition=P(0,1.39f,-.5f);
+            key.localRotation=Quaternion.Euler(0,0,34);
+            var keyMesh=new StorybookMesh();
+            Vector3 Loop(int j)=>P(.18f*Cos(j*PI/6),.21f+.18f*Sin(j*PI/6),0);
+            for(int j=0;j<12;j++) keyMesh.Beam(light,Loop(j),Loop(j+1),.053f,.053f);
+            keyMesh.Box(trim,P(0,-.25f,0),P(.127f,.59f,.115f));
+            for(int j=0;j<=i;j++) keyMesh.Box(light,P(.095f,-.48f+.135f*j,0),P(.175f,.078f,.11f));
+            Paint(key,keyMesh,"Bell key "+i);
+        }
+        EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(Scene,true)};
+    }
+}

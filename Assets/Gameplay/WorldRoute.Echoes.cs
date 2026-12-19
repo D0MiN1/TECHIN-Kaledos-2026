@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 public sealed partial class WorldRoute
 {
     public Transform[] bells;
-    static readonly string[] sealsFound={"echo.wood","echo.lake","echo.brass"};
+    internal static readonly string[] BellEvents={"echo.wood","echo.lake","echo.brass"};
     public int Voices { get; private set; }
     public Transform Bearing { get; private set; }
     public Vector4 Pulse { get; private set; }
@@ -26,7 +26,7 @@ public sealed partial class WorldRoute
         for(int i=0;i<3;i++)
         {
             int k=i;
-            var target=TrailAction.Attach(bells[i],"Skambinti varpu","Ring the bell",()=>Ring(k));
+            var target=TrailAction.Attach(bells[i],"Skambinti varpu","Ring bell",()=>Ring(k));
             target.focusOffset=Vector3.up*1.52f;
             float frequency=i==0?392:i==1?493.88f:587.33f;
             var samples=new float[44100];
@@ -36,12 +36,13 @@ public sealed partial class WorldRoute
                 samples[j]=.235f*Mathf.Min(1,t*120)*Mathf.Exp(-2.6f*t)*
                     (Mathf.Sin(a)+.46f*Mathf.Sin(2.003f*a)+.19f*Mathf.Sin(3.82f*a));
             }
-            tones[i]=AudioClip.Create(sealsFound[i],samples.Length,1,22050,false);
+            tones[i]=AudioClip.Create(BellEvents[i],samples.Length,1,22050,false);
             tones[i].SetData(samples,0);
         }
     }
     void OnDestroy()
     {
+        if(story) story.StoryEvent-=RevealRewards;
         if(tones!=null) foreach(var clip in tones) if(clip) Destroy(clip);
     }
     void SyncVoices()
@@ -49,7 +50,7 @@ public sealed partial class WorldRoute
         Voices=0;
         for(int i=0;i<3;i++)
         {
-            bool lit=story.HasEvent(sealsFound[i]);
+            bool lit=story.HasEvent(BellEvents[i]);
             Light lamp=bells[i].GetComponentInChildren<Light>();
             lamp.intensity=lit?5:1.75f;
             lamp.color=lit?new Color(1,.52f,.18f):new Color(.25f,.76f,1);
@@ -58,9 +59,10 @@ public sealed partial class WorldRoute
     }
     void Ring(int i)
     {
-        if(!story.HasEvent(sealsFound[i]))
+        if(!story.HasEvent(BellEvents[i]))
         {
-            story.Record(sealsFound[i]);
+            story.Record(BellEvents[i]);
+            story.Trail.Gate.BellRang();
             SyncVoices();
             // The one-time warmth reward is recorded with each bell, so loading can't farm it.
             var v=player.Supplies.Winter.Vitals;
@@ -73,6 +75,9 @@ public sealed partial class WorldRoute
             1=>player.T("Žvejo žurnale trūksta tos pačios žiemos puslapio. Rytinėse dirbtuvėse ieškok varpo už kaminų.","The fishing log is missing that winter’s page. Look beyond the chimneys at the eastern workshop."),
             _=>player.T("Ant varpo – pusmėnulio antspaudas. Trečiojo balso ieškok į vakarus nuo miško rodyklės.","A crescent is stamped into the bronze. Look west of the forest sign for another voice.")
         };
+        var gate=story.Trail.Gate;
+        if(gate.Locked) text=player.T($"Rakto dalys {gate.Count}/3 · "+(gate.Count==3?"Grįžk į pietus ir atrakink vartus su E.":"Kitų varpų ieškok žemėlapyje (M)."),
+            $"Key pieces {gate.Count}/3 · "+(gate.Count==3?"Head south and unlock the village with E.":"Find the other bells on the map (M)."))+"\n\n"+text;
         player.ReadLetter(text+"\n\n"+player.T("Varpų sutartinė","The winter chord")+"   "+Voices+"/3\n"+
             player.T("Kiekvienas balsas trumpina Q laukimą. Suradus visus tris, aidas grąžina truputį šilumos.",
             "Each voice shortens the Q cooldown. With all three, sounding the chord restores a little warmth."));
@@ -89,10 +94,22 @@ public sealed partial class WorldRoute
             float d=(origin-n.transform.position).sqrMagnitude;
             if(d<best){best=d;Bearing=n.transform;}
         }
+        if(!Bearing && story.Trail.Gate.Locked)
+        {
+            for(int i=0;i<bells.Length;i++)
+            {
+                if(story.Trail.Gate.HasPiece(i)) continue;
+                float d=(origin-bells[i].position).sqrMagnitude;
+                if(d<best){best=d;Bearing=bells[i];}
+            }
+            if(!Bearing) Bearing=stations[5];
+            player.Notify(story.Trail.Gate.Count==3 ? player.T("Atrakink vartus.","Unlock the gate.") :
+                player.T("Skambink varpu ir paimk rakto dalį.","Ring the bell to take a key piece."));
+        }
         if(!Bearing && story.FinaleOpen && beacon) Bearing=beacon.transform;
         if(!Bearing)
         {
-            player.Notify(player.T("Čia viskas surinkta. Laikyk M.","This region is clear. Hold M."));
+            player.Notify(player.T("Šukės dar nepasirodė. Tikrink J ir M.","No revealed shards here. Check J and M."));
             return false;
         }
         Cooldown=18-Voices*3; waveAge=0;
@@ -100,9 +117,7 @@ public sealed partial class WorldRoute
         if(target && target.itemId=="shard")
         {
             var shard=story.book.Find(target.storyNode);
-            if(!string.IsNullOrEmpty(target.unlockEvent) && !story.HasEvent(target.unlockEvent))
-                player.Notify(player.T(target.lockedLt,target.lockedEn));
-            else if(shard!=null) player.Notify(player.T(shard.lt,shard.en));
+            if(shard!=null) player.Notify(player.T(shard.lt,shard.en));
         }
         if(Voices==3)
         {
@@ -110,7 +125,7 @@ public sealed partial class WorldRoute
             v.Warmth=Mathf.Min(1,v.Warmth+.035f);
         }
         for(int i=0;i<3;i++)
-            if(i==0 || story.HasEvent(sealsFound[i])) choir.PlayOneShot(tones[i],GameOptions.Current.effects*.62f);
+            if(i==0 || story.HasEvent(BellEvents[i])) choir.PlayOneShot(tones[i],GameOptions.Current.effects*.62f);
         return true;
     }
     void UpdateEchoes()

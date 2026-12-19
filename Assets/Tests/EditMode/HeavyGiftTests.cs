@@ -100,6 +100,7 @@ public sealed class HeavyGiftTests
         s.Begin();
         MeetKeeper(s);
         s.Trail.Gift.Tick(20);
+        Camera.main.GetComponent<ThirdPersonCamera>().yaw=0;
         var keyboard=InputSystem.AddDevice<Keyboard>();
         var controller=s.GetComponent<ExplorerController>();
         try

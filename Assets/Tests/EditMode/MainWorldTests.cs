@@ -10,6 +10,12 @@ public class MainWorldTests
 {
     const string Scene="Assets/Scenes/MainWorld.unity";
 
+    static void OpenGate(StoryCampaign s)
+    {
+        foreach(string key in new[]{"echo.wood","echo.lake","echo.brass"}) s.Record(key);
+        s.Trail.Gate.Unlock();
+    }
+
     [UnityTest]
     public IEnumerator WalkBothBranchesAndBothSlopes()
     {
@@ -17,7 +23,13 @@ public class MainWorldTests
         yield return new EnterPlayMode();
         yield return null;
         var s=Object.FindAnyObjectByType<StoryCampaign>();
+        s.Begin();
         var controller=s.GetComponent<CharacterController>();
+        Assert.IsTrue(s.Trail.Gate.Locked);
+        Assert.Greater(s.transform.position.z,18);
+        for(int i=0;i<80;i++) controller.Move(Vector3.back*.1f+Vector3.down*.03f);
+        Assert.Greater(s.transform.position.z,18);
+        OpenGate(s);
         Physics.SyncTransforms();
 
         void Path(string label,float y,params (float x,float z)[] points)
@@ -55,7 +67,6 @@ public class MainWorldTests
         rig.yaw=90;
         Assert.Less(Vector3.Distance(Vector3.right,rig.GroundDirection(Vector2.up)),.001f);
         rig.yaw=0;
-        s.Begin();
         s.Trail.Move(new Vector3(8,.42f,5));
         yield return null;
         yield return null;
@@ -99,6 +110,7 @@ public class MainWorldTests
         yield return null;
         var s=Object.FindAnyObjectByType<StoryCampaign>();
         s.Begin();
+        OpenGate(s);
         var rig=Camera.main.GetComponent<ThirdPersonCamera>();
         rig.smoothCamera=false;
         var actor=s.GetComponent<ExplorerController>();
@@ -165,10 +177,29 @@ public class MainWorldTests
             s.Begin();
             Assert.AreEqual(14,s.Trail.stops.Count);
             Assert.AreEqual(7,s.Trail.Route.shards.Select(t=>WorldRoute.Region(t.transform.position)).Distinct().Count());
+            var route=s.Trail.Route;
+            Assert.IsTrue(route.shards.All(n=>!n.isActiveAndEnabled));
+            Assert.IsFalse(s.Collect("split-stone"));
+            var gate=route.stations[5].GetComponent<TrailAction>();
+            foreach(int i in new[]{2,0,1})
+            {
+                Place(1,19.5f);
+                UseTarget(gate);
+                Assert.IsTrue(s.Trail.Gate.Locked);
+                var t=route.bells[i];
+                Place(t.position.x,t.position.z-1.52f);
+                UseTarget(t.GetComponent<TrailAction>());
+                p.ReturnToWorld();
+                Assert.IsFalse(t.Find("Bell key").gameObject.activeSelf);
+            }
+            Assert.AreEqual(3,route.shards.Count(n=>n.isActiveAndEnabled));
+            Place(1,19.5f); UseTarget(gate);
+            Assert.IsFalse(s.Trail.Gate.Locked);
             Use("beacon"); Assert.IsFalse(s.FinaleOpen);
             Use("letter"); Use("courier"); Use("gate"); Use("matches"); Use("wood"); Use("stove");
             Assert.IsTrue(s.HasEvent("stove"));
             p.Supplies.Winter.Simulate(24,false,false);
+            yield return new WaitUntil(()=>s.HasEvent("warm-stove") || Time.timeSinceLevelLoad>12);
             Use("ember"); Use("split-stone");
             var puzzle=(MemoryForest)Stop(15);
             Place(-13,40);
@@ -192,11 +223,6 @@ public class MainWorldTests
             Place(-28,86); Stop(6).Tick(.1f);
             Use("blue-ice"); Use("hoarfrost");
             Use("archive"); Use("dial");
-            foreach(int i in new[]{0,2,1})
-            {
-                Place(29+(i-1)*3,i==1?78.6f:75.6f);
-                UseTarget(ProximityTarget.Nearest(s.transform,WorldTarget.Active,2));
-            }
             Assert.IsFalse(((KeyGate)Stop(5)).Locked);
             yield return null;
             Use("old-dial"); Use("postmark");
@@ -210,6 +236,9 @@ public class MainWorldTests
             Assert.AreEqual(8,s.Count);
             Assert.IsTrue(s.Trail.Route.seals.All(t=>!t.activeSelf));
             Assert.IsTrue(((MemoryForest)Stop(15)).Open);
+            Assert.IsFalse(s.Trail.Gate.Locked);
+            Assert.IsFalse(s.Trail.Route.shards.Single(n=>n.storyNode=="deep-snow").isActiveAndEnabled);
+            Place(0,141,6); Stop(8).Tick(.1f);
             Use("moon"); Use("deep-snow");
             Place(-8,139,6); UseTarget(s.Trail.Route.crossings[1].GetComponent<TrailAction>());
             Assert.AreEqual(0,WorldRoute.Region(s.transform.position));

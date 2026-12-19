@@ -43,7 +43,7 @@ internal static partial class Atlas
         Mark(10,0,187); Mark(9,6,200); Mark(14,0,211);
         Crag(-6,201,2.1f,4,2.6f); Crag(-2,203,2.5f,5,2);
         Prop("Aurora quartz",-8,199,.68f);
-        Shard("hearth",-10,204,"challenge-10.completed","Nubaidyk šikšnosparnius.","Drive the bats away.");
+        Shard("hearth",-10,204);
 
         Arch(0,219);
         Node(Prop("Clockwork",0,217,1.43f),"beacon",SupplyKind.Beacon);

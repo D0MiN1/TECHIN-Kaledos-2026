@@ -7,9 +7,21 @@ public sealed class KeyGate : TrailStop
     readonly Transform[] pieces=new Transform[3];
     Transform gate;
     public bool Locked => gate.gameObject.activeSelf;
+    public bool HasPiece(int i) => Story.HasEvent(ids[i]) ||
+        (world.Route && Story.HasEvent(WorldRoute.BellEvents[i]));
+    public int Count => (HasPiece(0)?1:0)+(HasPiece(1)?1:0)+(HasPiece(2)?1:0);
     readonly string[] ids={"key.west","key.mid","key.east"};
     protected override void Build()
     {
+        if(world.Route)
+        {
+            gate=world.Route.stations[Number];
+            for(int i=0;i<3;i++) pieces[i]=world.Route.bells[i].Find("Bell key");
+            var latch=TrailAction.Attach(gate,"Atrakinti miestelį","Unlock village",Unlock);
+            latch.focusOffset=new Vector3(0,1.42f,.48f);
+            Sync();
+            return;
+        }
         gate=Part("Three seals",0,1.6f,4,10,3.2f,.45f,Slate,true);
         for(int i=0;i<3;i++)
         {
@@ -24,16 +36,28 @@ public sealed class KeyGate : TrailStop
             piece.localRotation=Quaternion.Euler(0,0,35);
             TrailAction.Attach(piece,"Paimti rakto dalį","Take key piece",()=>Take(index));
         }
-        if(world.Route)
-        {
-            foreach(int s in new[]{-1,1})
-            {
-                var panel=Object.Instantiate(world.Route.shutter,center+new Vector3(s*2.5f,0,4),Quaternion.identity);
-                panel.SetParent(gate,true);
-            }
-            for(int i=0;i<3;i++) gate.GetChild(i).localPosition+=Vector3.back*.72f;
-        }
     }
+
+    public void Unlock()
+    {
+        if(!Locked || Player.BlocksMovement) return;
+        Enter();
+        if(Count<3)
+        {
+            Hint($"Raktas {Count}/3 · Skambink varpais žemėlapyje (M).",$"Key {Count}/3 · Ring the bells marked on M.");
+            return;
+        }
+        Complete();
+        Sync();
+        Hint("Vartai atviri. Prie pietinių vartų paimk laišką.","Gate open. Read the letter at the south gate.");
+    }
+
+    public void BellRang()
+    {
+        Enter();
+        Sync();
+    }
+
     void Take(int index)
     {
         Enter(); Story.Record(ids[index]); Sync();
@@ -45,11 +69,11 @@ public sealed class KeyGate : TrailStop
     {
         for(int i=0;i<3;i++)
         {
-            bool taken=Story.HasEvent(ids[i]);
+            bool taken=HasPiece(i);
             pieces[i].gameObject.SetActive(!taken);
             Tint(gate.GetChild(i),taken?Green:Gold);
         }
-        gate.gameObject.SetActive(!System.Array.TrueForAll(ids,Story.HasEvent));
+        gate.gameObject.SetActive(world.Route ? !Story.HasEvent("challenge-05.completed") : Count<3);
     }
     public override void Restore(string json) => Sync();
     public override void Tick(float dt) { }

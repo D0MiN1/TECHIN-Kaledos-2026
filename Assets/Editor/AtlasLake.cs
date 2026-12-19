@@ -53,7 +53,7 @@ internal static partial class Atlas
         Hut(-40,68,1.26f,17); Hut(-12,89,1.22f,-35);
         Lamp(-30,73); Lamp(-27,87);
         Camp("Fisher's hearth",-37,65,true); Cache("food",-38,68,2); Cache("wood",-14,85,6);
-        Shard("blue-ice",-28,87,"challenge-06.completed","Pereik brastą žaliais pėdsakais iš pietų.","Follow green tracks from the south.");
+        Shard("blue-ice",-28,87);
         Shard("hoarfrost",-39,83);
         Grove(-9,68,3,7); Grove(-38,99,4,10); Grove(-7,95,2,6);
         End();

@@ -37,7 +37,7 @@ internal static partial class Atlas
         Directions("fork",-1.8f,52,"Vakaruose – ežeras, rytuose – dirbtuvės. Abu keliai veda prie tiltų. Eglių vainikėlis slepia šukę vakarinėje miško dalyje.","West to the lake, east to the workshop. Both lead to the bridges. Look for a shard behind the singing trees in the west.");
         Directions("hunter",2,21,"Prie upelio ieškok medžiotojų namų. Rytinis aplinkkelis veda prie perskilusio akmens.","Find the hunters by the brook. The eastern loop leads to the split stone.");
         Mark(4,0,30); Mark(11,11,48); Mark(15,-13,43);
-        Shard("fox-track",-13,48.6f,"challenge-15.completed","Pakartok eglių seką.","Repeat the spruce pattern.");
+        Shard("fox-track",-13,48.6f);
         foreach(int s in new[]{-1,1}) Prop("Aurora quartz",-13+s*4.4f,48,.65f);
         Drift(-2,38);
         IcicleAuthoring.Install(root);

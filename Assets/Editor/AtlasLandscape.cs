@@ -144,10 +144,10 @@ internal static partial class Atlas
         if(kind!=SupplyKind.Fire) n.interactionOffset=Vector3.up*.71f;
         return n;
     }
-    static SupplyTarget Shard(string id,float x,float z,string key=null,string lt=null,string en=null)
+    static SupplyTarget Shard(string id,float x,float z)
     {
         var n=Node(Prop("Waystar splinter",x,z,1.12f),id,SupplyKind.Pickup);
-        n.itemId="shard"; n.unlockEvent=key; n.lockedLt=lt; n.lockedEn=en;
+        n.itemId="shard";
         return n;
     }
     static void Cache(string item,float x,float z,int quantity=1)

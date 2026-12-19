@@ -5,20 +5,32 @@ using UnityEngine.InputSystem;
 public sealed partial class WorldRoute : MonoBehaviour
 {
     public Material paint;
-    public Transform shutter, boulder;
+    public Transform boulder;
     public string Clue(string id)
     {
         foreach(var n in shards)
-        {
-            if(n.storyNode!=id) continue;
-            int area=Region(n.transform.position);
-            var text=player.T(lt[area],en[area]);
-            if(!string.IsNullOrEmpty(n.unlockEvent) && !story.HasEvent(n.unlockEvent))
-                text+=" · "+player.T(n.lockedLt,n.lockedEn);
-            return text;
-        }
+            if(n.storyNode==id) return player.T(lt[Region(n.transform.position)],en[Region(n.transform.position)]);
         return "";
     }
+
+    void Awake()
+    {
+        story=GetComponent<StoryCampaign>();
+        player=GetComponent<MarketAdventure>();
+        foreach(var shard in shards) shard.gameObject.SetActive(false);
+        story.StoryEvent+=RevealRewards;
+    }
+
+    public void RevealRewards(string eventId=null)
+    {
+        foreach(var n in shards)
+        {
+            var entry=story.book.Find(n.storyNode);
+            bool shown=!story.HasShard(entry.id) && story.HasEvent(entry.requiredEvent);
+            if(n.gameObject.activeSelf!=shown) n.gameObject.SetActive(shown);
+        }
+    }
+
     public Transform spruce;
     public Transform[] stations=new Transform[16];
     public GameObject[] seals;
@@ -34,14 +46,17 @@ public sealed partial class WorldRoute : MonoBehaviour
     public static int Region(Vector3 p) => p.z<18?0:p.z<60?1:p.z<102?(p.x<0?2:3):p.z<144?4:p.z<178?5:6;
     void Start()
     {
-        story=GetComponent<StoryCampaign>();
-        player=GetComponent<MarketAdventure>();
         StartEchoes();
         for(int i=0;i<crossings.Length;i++)
         {
             int index=i;
             TrailAction.Attach(crossings[i],i==0?"Keltuvas į perėją":"Keltuvas į miestelį",
                 i==0?"Lift to the pass":"Lift to the village",()=>{
+                    if(story.Trail.Gate.Locked)
+                    {
+                        player.Notify(player.T("Pirmiausia atrakink miestelio vartus.","Unlock the village gate first."));
+                        return;
+                    }
                     if(index==0 && !story.HasEvent("lift"))
                     {
                         player.Notify(player.T("Atlaisvink stabdį viršuje.","Release the brake at the upper station."));
@@ -55,12 +70,17 @@ public sealed partial class WorldRoute : MonoBehaviour
     void LateUpdate()
     {
         if(!player || player.BlocksMovement) return;
+        // Also cover falls beyond the map rim and teleports into the locked zone.
+        if(story.Trail.Gate.Locked && transform.position.z<17.8f)
+            story.Trail.Move(story.Trail.StartPoint);
         if(transform.position.y < -2 && transform.position.z>110)
         {
             story.Trail.Move(new Vector3(-8,0,108));
             player.Supplies.Winter.Vitals.Wetness=1;
             player.Notify(player.T("Nukritai į tarpeklį. Grįžai prie tilto.","You fell into the gorge. Back at the bridge."));
         }
+        if(story.HasEvent("stove") && !story.HasEvent("warm-stove") && player.Supplies.Winter.Vitals.Warmth>=.65f)
+            story.Record("warm-stove");
         UpdateEchoes();
         var pos=transform.position;
         int next=Region(pos);

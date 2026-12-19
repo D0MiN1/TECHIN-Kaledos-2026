@@ -8,20 +8,11 @@ using static StorybookMesh;
 
 internal static partial class Atlas
 {
-    const string PreviewPath="Assets/Scenes/ToonVillage.unity";
-    [MenuItem("TECHIN/Toon/Bake village preview")]
-    public static void BakePreview()
+    static void ApplyToon()
     {
-        if(EditorApplication.isPlaying || Enumerable.Range(0,EditorSceneManager.sceneCount)
-            .Any(i=>EditorSceneManager.GetSceneAt(i).isDirty))
-            throw new System.InvalidOperationException("Save open scenes first.");
         Palette();
-        var scene=EditorSceneManager.OpenScene(Scene);
-        if(!EditorSceneManager.SaveScene(scene,PreviewPath,true)) throw new System.Exception(PreviewPath);
-        scene=EditorSceneManager.OpenScene(PreviewPath);
         var village=GameObject.Find("01 Starlight Square").transform;
         var actor=Object.FindAnyObjectByType<ExplorerController>();
-        actor.GetComponent<StoryCampaign>().saveKey="TECHIN.ToonReview.v1";
         var mood=actor.gameObject.AddComponent<ToonVillage>();
         mood.key=Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude).First(l=>l.type==LightType.Directional);
         RenderSettings.skybox=Cel("Sky");
@@ -90,9 +81,7 @@ internal static partial class Atlas
         mood.outlines=strokes.ToArray();
         Camera.main.GetComponent<ThirdPersonCamera>().pitch=8;
         VillageFinery();
-        EditorSceneManager.MarkSceneDirty(scene);
-        AssetDatabase.SaveAssets();
-        if(!EditorSceneManager.SaveScene(scene)) throw new System.Exception(PreviewPath);
+        InstallGate(actor.GetComponent<WorldRoute>());
     }
 
     // Only smooth matching vertices on the copied preview mesh, retaining crisp planar facets.

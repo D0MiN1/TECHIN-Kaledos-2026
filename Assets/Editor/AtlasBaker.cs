@@ -107,7 +107,6 @@ internal static partial class Atlas
         route.paint=snow;
         route.spruce=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Storybook/Quill spruce.prefab").transform;
         Models();
-        route.shutter=AssetDatabase.LoadAssetAtPath<GameObject>(Dir+"Portcullis.prefab").transform;
         route.boulder=AssetDatabase.LoadAssetAtPath<GameObject>(Dir+"Basalt crown.prefab").transform;
         Village(); Forest(); Lake(); Workshop(); Pass(); Summit(); Lair(); Decorate(route);
         for(int i=3;i<=15;i++) route.stations[i]=GameObject.Find("Challenge "+i).transform;
@@ -119,13 +118,9 @@ internal static partial class Atlas
         route.crossings=new[]{GameObject.Find("Lower lift").transform,GameObject.Find("Upper lift").transform};
         Vista(route);
         ThirdPersonAuthoring.Install(player);
-        RenderSettings.skybox=Ink("Violet hour");
+        ApplyToon();
         EditorSceneManager.MarkSceneDirty(scene);
         if(!EditorSceneManager.SaveScene(scene,Scene,true)) throw new Exception(Scene);
-        var scenes=new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-        scenes.RemoveAll(s=>s.path==Scene);
-        scenes.Insert(0,new EditorBuildSettingsScene(Scene,true));
-        EditorBuildSettings.scenes=scenes.ToArray();
         AssetDatabase.SaveAssets();
         EditorSceneManager.OpenScene(Scene);
     }

@@ -57,7 +57,7 @@ internal static partial class Atlas
         Prop("Portcullis",16,88).name="Archive hatch";
         Arch(16,88); Arch(29,85);
         Shard("old-dial",16,91);
-        Shard("postmark",29,86,"challenge-05.completed","Surink tris rakto dalis.","Recover three key pieces.");
+        Shard("postmark",29,86);
         Cache("matches",22,74,3); Camp("kiln",34,66,true); Cache("medkit",31,69);
         Cache("food",25,90,2); Cache("wood",24,89,7);
         End();

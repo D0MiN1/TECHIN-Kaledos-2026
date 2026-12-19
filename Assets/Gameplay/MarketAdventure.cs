@@ -155,6 +155,20 @@ public sealed partial class MarketAdventure : MonoBehaviour
         result += T("Pavyko! Gavai: ", "Success! You received: ") + Item(id) + T(". Taip pat pelnei gebėjimo tašką.", ". You also earned a skill point.");
     }
 
+    static void RestartScene()
+    {
+        var scene=UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+#if UNITY_EDITOR
+        if(scene.buildIndex<0)
+        {
+            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(scene.path,
+                new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+            return;
+        }
+#endif
+        UnityEngine.SceneManagement.SceneManager.LoadScene(scene.buildIndex);
+    }
+
     private void OnGUI()
     {
         WinterUI.Prepare();
@@ -181,17 +195,7 @@ public sealed partial class MarketAdventure : MonoBehaviour
                 GUILayout.EndArea();
             }
             else restart=DefeatScreen();
-            if (restart)
-            {
-                var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
-#if UNITY_EDITOR
-                if (scene.buildIndex < 0)
-                    UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(scene.path,
-                        new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
-                else
-#endif
-                    UnityEngine.SceneManagement.SceneManager.LoadScene(scene.buildIndex);
-            }
+            if (restart) RestartScene();
             return;
         }
         if (page == Page.World)
@@ -242,10 +246,8 @@ public sealed partial class MarketAdventure : MonoBehaviour
                 if(Action(T("Išsaugoti žygį","Save journey"))) { Notify(Story.SaveCheckpoint() ? T("Žygis išsaugotas.","Journey saved.") : T("Įrašyti nepavyko.","Save failed.")); }
                 if(Time.unscaledTime < noticeUntil) Body(notice);
                 if(Action(T("Žygio žurnalas    [J]","Journal    [J]"))) Switch(Page.Journal);
-                if(Action(T("Į pagrindinį meniu","Main menu"))) UnityEngine.SceneManagement.SceneManager.LoadScene(gameObject.scene.name);
+                if(Action(T("Į pagrindinį meniu","Main menu"))) RestartScene();
             }
-            else if(Application.CanStreamedLevelBeLoaded("StoryTrial") && Action(T("Istorijos bandymas","Story trial")))
-                UnityEngine.SceneManagement.SceneManager.LoadScene("StoryTrial");
             if(Action(T("Nustatymai","Settings"))) OpenOptions();
             GUILayout.Label(T("Sudėtingumas", "Difficulty"), WinterUI.Kicker);
             GUILayout.BeginHorizontal();
@@ -274,7 +276,18 @@ public sealed partial class MarketAdventure : MonoBehaviour
                 {
                     string condition = s.requiredEvent switch {
                         "letter"=>T("laiškas","letter"), "dial"=>T("laiškas ir diskas","letter and dial"),
-                        "courier"=>T("laiškanešys","courier"), "stove"=>T("užkurta krosnelė","stove lit"), _=>"" };
+                        "courier"=>T("laiškanešys","courier"), "stove"=>T("užkurta krosnelė","stove lit"),
+                        "warm-stove"=>T("užkurk krosnelę ir sušilk iki 65 %","light stove and reach 65% warmth"),
+                        "archive"=>T("skaityk archyvo laišką","read archive letter"),
+                        "echo.wood"=>T("miško varpas","forest bell"),
+                        "echo.lake"=>T("ežero varpas","lake bell"),
+                        "echo.brass"=>T("dirbtuvių varpas","workshop bell"),
+                        "challenge-05.completed"=>T("atrakink miestelį","unlock the village"),
+                        "challenge-06.completed"=>T("pereik žaliais pėdsakais","follow the green tracks"),
+                        "challenge-08.completed"=>T("įveik pūgos pusnis","cross the blizzard banks"),
+                        "challenge-10.completed"=>T("nubaidyk šikšnosparnius","drive away the bats"),
+                        "challenge-12.completed"=>T("įmink sargo mįslę","solve the keeper's riddle"),
+                        "challenge-15.completed"=>T("pakartok eglių seką","repeat the tree pattern"), _=>"" };
                     if(Story.Trail.Route) condition+=" · "+Story.Trail.Route.Clue(s.id);
                     if(s.minimumWarmth>0) condition += " · " + T("šiluma ","warmth ") + s.minimumWarmth.ToString("P0");
                     Body((Story.HasShard(s.id) ? "✓ " : "○ ") + T(s.lt,s.en) + "  " + condition);
@@ -341,7 +354,3 @@ public sealed partial class MarketAdventure : MonoBehaviour
     private static void Body(string text) => GUILayout.Label(text, WinterUI.Body);
     private static bool Action(string text) => GUILayout.Button(text, WinterUI.Button);
 }
-
-
-
-

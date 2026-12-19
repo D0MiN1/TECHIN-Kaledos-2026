@@ -16,52 +16,52 @@ MonoBehaviour:
   - id: split-stone
     lt: "Perskilusio akmens \u0161uk\u0117"
     en: Split Stone shard
-    requiredEvent: 
+    requiredEvent: echo.wood
     minimumWarmth: 0
   - id: hoarfrost
     lt: "\u0160erk\u0161no \u0161uk\u0117"
     en: Hoarfrost shard
-    requiredEvent: 
+    requiredEvent: echo.lake
     minimumWarmth: 0
   - id: gate
     lt: "Vart\u0173 \u0161uk\u0117"
     en: Gatepost shard
-    requiredEvent: 
+    requiredEvent: letter
     minimumWarmth: 0
   - id: blue-ice
     lt: "M\u0117lyno ledo \u0161uk\u0117"
     en: Blue Ice shard
-    requiredEvent: letter
+    requiredEvent: challenge-06.completed
     minimumWarmth: 0
   - id: fox-track
     lt: "Lap\u0117s p\u0117dos \u0161uk\u0117"
     en: Fox Track shard
-    requiredEvent: courier
+    requiredEvent: challenge-15.completed
     minimumWarmth: 0
   - id: deep-snow
     lt: "Pusnies \u0161uk\u0117"
     en: Snowdrift shard
-    requiredEvent: 
+    requiredEvent: challenge-08.completed
     minimumWarmth: 0
   - id: postmark
     lt: "Pa\u0161to \u017Eenklo \u0161uk\u0117"
     en: Postmark shard
-    requiredEvent: letter
+    requiredEvent: echo.brass
     minimumWarmth: 0
   - id: ember
     lt: "\u017Darijos \u0161uk\u0117"
     en: Ember shard
-    requiredEvent: stove
-    minimumWarmth: 0.65
+    requiredEvent: warm-stove
+    minimumWarmth: 0
   - id: north
     lt: "\u0160iaurin\u0117 \u0161uk\u0117"
     en: North shard
-    requiredEvent: courier
+    requiredEvent: challenge-12.completed
     minimumWarmth: 0
   - id: moon
     lt: "M\u0117nulio \u0161uk\u0117"
     en: Moon shard
-    requiredEvent: dial
+    requiredEvent: archive
     minimumWarmth: 0
   - id: old-dial
     lt: "Senojo disko \u0161uk\u0117"
@@ -71,7 +71,7 @@ MonoBehaviour:
   - id: hearth
     lt: "\u017Didinio \u0161uk\u0117"
     en: Hearth shard
-    requiredEvent: stove
+    requiredEvent: challenge-10.completed
     minimumWarmth: 0
   quests:
   - lt: "Surask dvylika \u0161uki\u0173"
@@ -134,9 +134,9 @@ MonoBehaviour:
     shards: 0
     events:
     - challenge-04.completed
-  - lt: Surink tris rakto dalis
-    en: Collect the three key pieces
-    optional: 1
+  - lt: "Surink tris rakto dalis prie varp\u0173 ir atrakink miestel\u012F"
+    en: Collect three bell keys and unlock the village
+    optional: 0
     shards: 0
     events:
     - challenge-05.completed
@@ -200,8 +200,8 @@ MonoBehaviour:
     shards: 0
     events:
     - challenge-15.completed
-  - lt: Nunešk sargo dovaną iki kelrodžio oloje
-    en: Carry the keeper’s gift to the cave beacon
+  - lt: "Nune\u0161k sargo dovan\u0105 iki kelrod\u017Eio oloje"
+    en: "Carry the keeper\u2019s gift to the cave beacon"
     optional: 0
     shards: 0
     events:
