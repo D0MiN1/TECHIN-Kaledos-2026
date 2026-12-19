@@ -24,7 +24,7 @@ public sealed class FrozenSpruces : TrailStop
         if(Age>=2) return;
         if(Age<0)
         {
-            if(!Near || Mathf.Abs(Local.z)>3) return;
+            if(!Near || Mathf.Abs(Local.z)>5.5f || Mathf.Abs(Local.x)>4.1f) return;
             Enter(); Age=0; Hint("Eglės stingsta! Peršok adatas.","Frost! Jump over the needles.");
             foreach(var tree in branches) Tint(tree,Color.cyan);
         }
