@@ -1,6 +1,12 @@
 # Kelrodės žvaigždės kelias
 
-Atverk **Assets/Scenes/MainWorld.unity** ir pasirink **Play → Naujas žaidimas**. Laikyk **M**, kad matytum savo vietą bei likusių šukių skaičių. **J** rodo sąlygas, **E** leidžia sąveikauti, **I** atveria krepšį, **Esc** leidžia išsaugoti žygį. Pradinė kryptis **W** veda šiaurėn. Pasukus kamerą žemėlapio brūkšnys rodo žvilgsnio kryptį. **C** grąžina kamerą už veikėjo.
+Atverk **Assets/Scenes/MainWorld.unity** ir pasirink **Play → Naujas žaidimas**. Laikyk **M**, kad matytum savo vietą bei likusių šukių skaičių. **J** rodo sąlygas, **E** leidžia sąveikauti, **I** atveria krepšį, **Esc** leidžia išsaugoti žygį. Pradinė kryptis **W** veda į pietus, prie užrakintų vartų. Pasukus kamerą žemėlapio brūkšnys rodo žvilgsnio kryptį. **C** grąžina kamerą už veikėjo.
+
+## Pradžia miške
+
+Prie [vartų](NorthGate.png) apsisuk. **M** rodo tris žvaigždes. Prie [miško varpo](ForestKey.png), vakarinėje ežero pakrantėje ir už dirbtuvių skambink **E**. Surinkęs tris dalis grįžk į pietus ir spausk **E** prie vartų. Keltuvas iki tol neveikia.
+
+Šukė pasirodo tik atlikus jos užduotį. **J** rodo sąlygą. **Q** veda prie jau pasirodžiusios vietinės šukės arba prie kito varpo ir galiausiai vartų. Žemėlapyje skaičiuojamos ir dar nepasirodžiusios šukės.
 
 ## Trečiojo asmens vaizdai
 
@@ -18,10 +24,10 @@ Miestelyje paimk degtukų, malkų ir paltą. Perskaityk laišką, pakalbėk su l
 
 | Teritorija | Šukės | Orientyrai ir užduotys | Trukdžiai | Commit |
 |---|---|---|---|---|
-| [Miestelis](01-Village.png) | gate, ember | Vartai ir laužas. Žarijos šukei reikia bent 65 % šilumos. | 01, 03 | 832473d |
-| [Miškas](02-Forest.png) | split-stone, fox-track | Rytuose perskilęs akmuo, vakaruose eglių seka. Reikia liudytojo. | 01, 02, 04, 11, 15 | fc8af81 |
+| [Miestelis](01-Village.png) | gate, ember | Laiškas ir laužas. Žarijos šukei reikia bent 65 % šilumos. | 01, 03 | 832473d |
+| [Miškas](02-Forest.png) | split-stone, fox-track | Rytuose perskilęs akmuo, vakaruose eglių seka. Paskambink miško varpu. | 01, 02, 04, 11, 15 | fc8af81 |
 | [Ežeras](03-Lake.png) | blue-ice, hoarfrost | Brasta iš pietų į šiaurę, sala ir ilgesnė vakarinė pakrantė. | 06, 13 | e9eefec |
-| [Dirbtuvės](04-Workshop.png) | old-dial, postmark | Mėnulio diskas atveria archyvą. Trys rakto dalys atrakina vartus ir ledo tiltą. | 05, 07 | 7131c52 |
+| [Dirbtuvės](04-Workshop.png) | old-dial, postmark | Mėnulio diskas atveria archyvą. Antrą šukę atskleidžia dirbtuvių varpas. | 05, 07 | 7131c52 |
 | [Perėjos](05-Pass.png) | deep-snow, moon | Medinis ir ledinis tiltas, šukės abipus tarpeklio viršutinės aikštelės. | 01, 08 | 93b0381 |
 | [Kalnas](06-Summit.png) | north | Sniego senis, observatorijos griuvėsiai ir pastogė. | 01, 12, 16 | b8f1fe5 |
 | [Ola](07-Lair.png) | hearth | Nubaidyk šikšnosparnius, ieškok vakarinės nišos. Pristatyk dovaną. Su 12 šukių įžiebk kelrodį šiaurėje. | 09, 10, 14, 16 | 27c535f |
@@ -34,15 +40,15 @@ Septyni numeruoti „prefab“ failai yra **Assets/World/Atlas**. Jų šaknys tu
 
 ## Patikra 2026-12-17
 
-„Unity“ redaktoriuje praėjo 51 iš 51 „Techin.EditTests“ testų. „WalkBothBranchesAndBothSlopes“ naudoja tikrą „CharacterController“ atskiruose tako ruožuose, tikrina kamerą, pastogę ir vietinių orų pasikeitimus. „RestoreWorldThenLightCaveBeacon“ naudoja sąveikas, atkuria žygį su 8 šukėmis po scenos perkrovimo, patikrina vartus, keltuvą, 12 šukių inventoriuje ir pergalę. Testai perkelia veikėją tarp kai kurių vietų ir valdo atskirų galvosūkių laiką. Visas žygis rankomis dar nepereitas. Galutiniai našumo matavimai ir „Windows Release“ atidėti.
+„Unity“ redaktoriuje praėjo 59 iš 59 „Techin.EditTests“ testų. „WalkBothBranchesAndBothSlopes“ naudoja tikrą „CharacterController“ atskiruose tako ruožuose, tikrina kamerą, pastogę ir vietinių orų pasikeitimus. „RestoreWorldThenLightCaveBeacon“ naudoja sąveikas, atkuria žygį su 8 šukėmis po scenos perkrovimo, patikrina vartus, keltuvą, 12 šukių inventoriuje ir pergalę. Testai perkelia veikėją tarp kai kurių vietų ir valdo atskirų galvosūkių laiką. Visas žygis rankomis dar nepereitas. Galutiniai našumo matavimai ir „Windows Release“ atidėti.
 
 ## Varpų sutartinė
 
 Pagrindinėje scenoje laikyk **M**, kad atvertum kelionės atlasą. Žydras rombas rodo veikėją. Skaičius šalia vietovės pavadinimo rodo, kiek ten liko šukių. Užsidegusi auksinė žvaigždė žymi jau pažadintą varpą. Punktyras atsiranda atrakinus keltuvą.
 
-Paspaudus **Q**, šviesos banga ir kibirkščių virtinė parodo kryptį link artimiausios nesurinktos šukės tame regione. Aidas rodo kryptį tiesia linija. Aplink uolas ar vartus kelią reikia rasti pačiam. Surinkus dvylika šukių aidas nukreipia link kelrodžio. Žemėlapis ir aidas nepakeičia užduočių sąlygų.
+Paspaudus **Q**, šviesos banga ir kibirkščių virtinė parodo kryptį link artimiausios pasirodžiusios ir dar nepaimtos šukės tame regione. Aidas rodo kryptį tiesia linija. Aplink uolas ar vartus kelią reikia rasti pačiam. Surinkus dvylika šukių aidas nukreipia link kelrodžio. Žemėlapis ir aidas nepakeičia užduočių sąlygų.
 
-Savanoriškai ieškok trijų varpų. Kiekvieną pirmą kartą palietus sąveikos klavišu **E**, grįžta iki 24 procentinių punktų šilumos, atrakinama užuomina ir aido laukimas sutrumpėja 3 sekundėmis. Nuo 18 sekundžių jis sutrumpėja iki 9. Pažadinus visus tris varpus sėkmingas aidas grąžina iki 3,5 procentinio punkto šilumos. Žygio įraše saugomi atskiri varpų įvykiai. Nauji orientyrai yra papildomas žygio turinys. Oficialus 16 trukdžių sąrašas ir 12 tikrų šukių misija išlieka tie patys.
+Ieškok trijų varpų, kad patektum į miestelį. Kiekvieną pirmą kartą palietus sąveikos klavišu **E**, grįžta iki 24 procentinių punktų šilumos, atrakinama užuomina ir aido laukimas sutrumpėja 3 sekundėmis. Nuo 18 sekundžių jis sutrumpėja iki 9. Pažadinus visus tris varpus sėkmingas aidas grąžina iki 3,5 procentinio punkto šilumos. Žygio įraše saugomi atskiri varpų įvykiai. Oficialus 16 trukdžių sąrašas ir 12 tikrų šukių misija išlieka tie patys.
 
 [Pradžios ekranas](Title.png) · [Šukių paieška](Echo.png) · [Atlasas](Atlas.png) · [Miško varpas](Bell.png)
 

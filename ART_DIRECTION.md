@@ -4,7 +4,7 @@ Patvirtinta stilizuota 3D cel-shading kryptis. Veikėjo siluetas turi išlikti a
 
 ## Miestelio peržiūra
 
-Pirmoji vertinama vieta yra Kalėdų Senelio miestelis scenoje „ToonVillage“. Kitos šešios teritorijos lauks vizualinio patvirtinimo. „MainWorld“ lieka palyginimo atskaitos tašku.
+„MainWorld“ apima atnaujintą miestelį ir vartus. Ankstesnė peržiūros kopija pašalinta.
 
 - Šviesai skiriamos dvi arba trys pakopos. Sniego šešėliai melsvai violetiniai, ledas turkio, augmenija sodri žalia.
 - Šiltos gintaro ir kalėdinės raudonos detalės žymi saugias vietas. Nuodinga žalia skirta magijai.
@@ -13,9 +13,9 @@ Pirmoji vertinama vieta yra Kalėdų Senelio miestelis scenoje „ToonVillage“
 
 ### Kaip išbandyti
 
-Atverti `Assets/Scenes/ToonVillage.unity`, spausti Play ir Enter. F6 parodo saulėlydį, F7 naktį, F8 grąžina misijos laikrodžio valdomą perėjimą. Peržiūros klavišai nekeičia faktinio misijos laiko. „ToonVillage“ turi atskirą žygio įrašo lizdą. Grafikos nuostatos bendros visam projektui.
+Atverti `Assets/Scenes/MainWorld.unity`, spausti Play ir Enter. F6 parodo saulėlydį, F7 naktį, F8 grąžina misijos laikrodžio valdomą perėjimą. Peržiūros klavišai nekeičia faktinio misijos laiko. Grafikos nuostatos bendros visam projektui.
 
-„Low“ išjungia kontūrus, vėją, pašvaistę ir blyksnius. „Medium“, „High“ ir „Ultra“ juos įjungia. Kontūrų slankiklis ir papildomų efektų jungiklis pasiekiami peržiūros scenos nustatymuose. Nulis išjungia kontūrus. „Toon Ink“ nustato jų spalvą ir bazinį plotį pikseliais.
+„Low“ išjungia kontūrus, vėją, pašvaistę ir blyksnius. „Medium“, „High“ ir „Ultra“ juos įjungia. Kontūrų slankiklis ir papildomų efektų jungiklis pasiekiami grafikos nustatymuose. Nulis išjungia kontūrus. „Toon Ink“ nustato jų spalvą ir bazinį plotį pikseliais.
 
 ### Kadrai iš „Unity Game View“
 
@@ -27,7 +27,7 @@ Kadrai gauti „Play Mode“ režimu. Pirmi du rodo tą pačią vietą ir skirti
 
 Medžiagų paletė yra `Assets/Toon`. „Winter Cel“ naudoja pagrindinės šviesos šešėlius, papildomus šaltinius, atmosferinį rūką ir išsaugo sąveikos švytėjimą bei šukių aidą. „Shadow threshold“ ir „Third tone“ valdo tonus. „Surface“ parenka sniego, ledo, vandens arba paprastą variantą. „Northern sky“ valdo horizonto, zenito, pašvaistės ir debesų atspalvius.
 
-„TECHIN/Toon/Bake village preview“ iš naujo sukuria peržiūros sceną iš įrašytos „MainWorld“ kopijos. Komanda pakeičia tiesiogiai peržiūros scenoje atliktus pakeitimus. Medžiagų reikšmės išlieka. Ši scena nėra įtraukta į platinamą žaidimą.
+„Atlas“ generatorius sukuria vieną „MainWorld“ sceną, pritaiko miestelio paletę ir įrengia šiaurinius vartus.
 
 ## Ankstesnių bandymų archyvas
 

@@ -25,6 +25,6 @@ Bandomojoje `StoryTrial` scenoje visos 12 šukių laikinai sutelktos miestelio p
 
 ## Pagrindinis pasaulis
 
-„MainWorld“ žygis prasideda 20 val. Siūlomas pradinis balansas yra 240 žaidimo minučių. Iki Kūčių vidurnakčio reikia aplankyti abi miško atšakas, surinkti 12 tikrų šukių, nunešti sargo perduotą sunkėjančią dovaną iki olos kelrodžio ir įžiebti kelrodį olos gilumoje. Vakaruose galima apeiti ežerą, bet vienai šukei reikia pereiti brastą. Rytuose mėnulio diskas atrakina archyvą, rakto dalys atveria trumpesnę ledo perėją. Viršutinė stotis atrakina grįžimą į miestelį. Prieš 50 metų įvykusio nutikimo paaiškinimas lieka atviras.
+„MainWorld“ žygis prasideda 20 val. už užrakintų miestelio vartų. Miške, prie ežero ir dirbtuvėse skambinant varpais paimamos trys rakto dalys. Su jomis žaidėjas atrakina vartus. Šukės pasirodo tik įvykdžius jų užduotis. Siūlomas pradinis balansas yra 240 žaidimo minučių. Iki Kūčių vidurnakčio reikia aplankyti abi miško atšakas, surinkti 12 tikrų šukių, nunešti sargo perduotą sunkėjančią dovaną iki olos kelrodžio ir įžiebti kelrodį olos gilumoje. Vakaruose galima apeiti ežerą, bet vienai šukei reikia pereiti brastą. Rytuose mėnulio diskas atrakina archyvą, atrakinus miestelį atsiveria ir trumpesnė ledo perėja. Viršutinė stotis atrakina grįžimą į miestelį. Prieš 50 metų įvykusio nutikimo paaiškinimas lieka atviras.
 
 [Žemėlapis ir vietų sąrašas](docs/World/README.md)

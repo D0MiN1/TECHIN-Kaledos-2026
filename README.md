@@ -2,7 +2,7 @@
 Atmospheric 3D winter survival adventure developed with Unity and URP for the TECHIN Christmas Vibe Coding 2026 challenge.
 
 ## Paleidimas
-Atidaryti projektą su Unity 6000.6.11f1. Pagrindinis pasaulis yra **Assets/Scenes/MainWorld.unity**. Paspausk Play ir Enter. Laikyk M, kad pamatytum žemėlapį. [Teritorijos, maršrutai ir ekrano nuotraukos](docs/World/README.md). WASD judėti pagal kamerą, kairysis Alt eiti lėtai, Shift sprintuoti, tarpas šokti, kairysis Ctrl pritūpti, pelė dairytis, C grąžinti kamerą, ratukas priartinti, E sąveikauti, I inventorius, K gebėjimai, Esc meniu.
+Atidaryti projektą su Unity 6000.6.11f1. Pagrindinis pasaulis yra **Assets/Scenes/MainWorld.unity**. Paspausk Play ir Enter. Startas miške už miestelio vartų. Prie trijų varpų rink rakto dalis su E, tada grįžk ir atrakink vartus. Q parodo kryptį, J rodo šukių pasirodymo sąlygas. Laikyk M, kad pamatytum žemėlapį. [Teritorijos, maršrutai ir ekrano nuotraukos](docs/World/README.md). WASD judėti pagal kamerą, kairysis Alt eiti lėtai, Shift sprintuoti, tarpas šokti, kairysis Ctrl pritūpti, pelė dairytis, C grąžinti kamerą, ratukas priartinti, E sąveikauti, I inventorius, K gebėjimai, Esc meniu.
 
 Naudojamas URP 17.6.0, Windows x64 ir Unity Input System. Projekto taisyklės AGENTS.md. Istorija ir darbų seka GAME_DESIGN.md ir ROADMAP.md. Veikiant redaktoriui testus vykdyti su Unity Test Runner (EditMode) arba Pipeline komanda unity command test run --mode EditMode. Atskirame projekto checkout galima naudoti unity test --mode EditMode.
 
@@ -26,7 +26,7 @@ HUD rodo sveikatą, šilumą, ištvermę, alkį, troškulį, nuovargį, juntamą
 
 ## 07 · Istorija ir progresas
 
-Atverk `Assets/Scenes/StoryTrial.unity` ir spausk **Play → Naujas žaidimas**. Iš turgaus į šią sceną patenkama per **Esc → Istorijos bandymas**. Klavišu **E** paimk degtukus, perskaityk laišką prie vartų ir ieškok laiškanešio vakariniame take. **Esc** atveria užduotis, radinių sąlygas ir išsaugojimo mygtuką. Iš naujo atidaręs sceną pasirink **Tęsti išsaugotą žygį**.
+Atverk `Assets/Scenes/StoryTrial.unity` ir spausk **Play → Naujas žaidimas**. Tai tik redaktoriaus testų scena. Klavišu **E** paimk degtukus, perskaityk laišką prie vartų ir ieškok laiškanešio vakariniame take. **Esc** atveria užduotis, radinių sąlygas ir išsaugojimo mygtuką. Iš naujo atidaręs sceną pasirink **Tęsti išsaugotą žygį**.
 
 Pergalei reikia 12 skirtingų šukių ir sąveikos su auksiniu kelrodžiu prie vartų. Neprivaloma užduotis veda prie seno dirbtuvių žurnalo į rytus nuo vartų. Greitam pralaimėjimo bandymui šiaurinėje trobelėje prie tamsaus stovo pasirink **Laukti iki vidurnakčio**. Jei nori grįžti į tą pačią vietą, prieš laukdamas išsaugok žygį.
 

@@ -82,7 +82,11 @@ Palietus rodyklės stulpą keturioms sekundėms apsiverčia horizontali judėjim
 
 > Grinčas paslėpė tris rakto dalis. Užduotis: vartai atsidaro tik surinkus visas tris dalis.
 
-Auksinės dalys renkamos sąveikos klavišu bet kuria tvarka. Kiekviena turi atskirą įvykį. Tik trečioji pašalina vartų kliūtį.
+Auksinės dalys renkamos sąveikos klavišu bet kuria tvarka. Kiekviena turi atskirą įvykį. Bandomojoje scenoje trečioji pašalina vartų kliūtį.
+
+**„MainWorld“ atnaujinimas** `d97f321`. Kelionė prasideda už užrakinto miestelio. Tris dalis saugo miško, ežero ir dirbtuvių varpai. Suskambinus visiems trims, vartus reikia atrakinti klavišu **E**. Kol vartai užrakinti, keltuvas neveikia. Atkuriant įrašą įskaitomi ankstesni varpų ir rakto dalių įvykiai.
+
+„MainWorldTests“ tikrina vartus, šukių pasirodymą, žygio atkūrimą ir pergalę. Praėjo visi 59 „Techin.EditTests“ testai. Atskirai „Unity Play Mode“ patikrinti trys keliai nuo pradžios iki varpų su užrakintais vartais naudojant „CharacterController“.
 
 **Patikra** `KeyGateTests` praėjo.
 
