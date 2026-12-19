@@ -71,13 +71,13 @@ public sealed partial class WorldRoute
         choir.PlayOneShot(tones[i],GameOptions.Current.effects);
         string text=i switch
         {
-            0=>player.T("Po žieve įrėžta sena data. Kitas balsas aidi už ežero salos, šiaurės vakaruose.","An old date is carved in the bark. Another voice echoes northwest beyond the lake island."),
-            1=>player.T("Žvejo žurnale trūksta tos pačios žiemos puslapio. Rytinėse dirbtuvėse ieškok varpo už kaminų.","The fishing log is missing that winter’s page. Look beyond the chimneys at the eastern workshop."),
-            _=>player.T("Ant varpo – pusmėnulio antspaudas. Trečiojo balso ieškok į vakarus nuo miško rodyklės.","A crescent is stamped into the bronze. Look west of the forest sign for another voice.")
+            0=>player.T("Po žieve įrėžta sena data. Rytuose, tarp dviejų uolų, nušvito šukė. Saugokis ledinių eglių.","An old date is carved in the bark. A shard glows between two rocks to the east. Watch the frozen spruces."),
+            1=>player.T("Žvejo žurnale trūksta tos pačios žiemos puslapio. Šukė pasirodė prie salos. Padovanok taškų pingvinams, jie parodys kelią.","The fishing log is missing that winter’s page. A shard glows by the island. Give the penguins points to show you the way."),
+            _=>player.T("Ant varpo – pusmėnulio antspaudas. Šukė nušvito į vakarus nuo čia, prie dirbtuvių arkos.","A crescent is stamped into the bronze. A shard shines west of here, by the workshop arch.")
         };
         var gate=story.Trail.Gate;
-        if(gate.Locked) text=player.T($"Rakto dalys {gate.Count}/3 · "+(gate.Count==3?"Grįžk į pietus ir atrakink vartus su E.":"Kitų varpų ieškok žemėlapyje (M)."),
-            $"Key pieces {gate.Count}/3 · "+(gate.Count==3?"Head south and unlock the village with E.":"Find the other bells on the map (M)."))+"\n\n"+text;
+        if(gate.Locked) text=player.T($"Rakto dalys {gate.Count}/3 · "+(gate.Count==3?"Grįžk į pietus prie miestelio vartų.":"Kitų varpų ieškok žemėlapyje (M)."),
+            $"Key pieces {gate.Count}/3 · "+(gate.Count==3?"Head south to unlock the village gate.":"Find the other bells on the map (M)."))+"\n\n"+text;
         player.ReadLetter(text+"\n\n"+player.T("Varpų sutartinė","The winter chord")+"   "+Voices+"/3\n"+
             player.T("Kiekvienas balsas trumpina Q laukimą. Suradus visus tris, aidas grąžina truputį šilumos.",
             "Each voice shortens the Q cooldown. With all three, sounding the chord restores a little warmth."));

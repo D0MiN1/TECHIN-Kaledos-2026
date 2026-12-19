@@ -95,8 +95,8 @@ public sealed partial class WorldRoute
         GUI.matrix=old;
     }
     string Hint()=>story.Trail.Gate.Locked ?
-        (story.Trail.Gate.Count==3 ? player.T("Grįžk į pietinius vartus. Atrakink juos su E.","Return south and press E at the village gate.") :
-         player.T("Rakto dalys prie varpų miške, ežero vakaruose ir dirbtuvių rytuose. Skambink su E.","Ring the bells with E in the forest, west of the lake and east of the workshop to collect key pieces.")) :
+        (story.Trail.Gate.Count==3 ? player.T("Grįžk į pietus. Atrakink miestelio vartus.","Return south and unlock the village gate.") :
+         player.T("Rakto dalys prie varpų miške, ežero vakaruose ir dirbtuvių rytuose. Skambink varpais.","Ring the bells in the forest, west of the lake and east of the workshop to collect key pieces.")) :
         region switch
     {
         0 when !story.HasEvent("letter")=>player.T("Perskaityk laišką raudonoje dėžutėje prie vartų. Prieš iškeliaudamas pasiimk paltą.","Read the letter in the red postbox at the gate. Pick up a coat before you leave."),
