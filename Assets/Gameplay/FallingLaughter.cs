@@ -56,22 +56,23 @@ public sealed class FallingLaughter : TrailStop
         {
             if(!Near) return;
             Enter(); Age=0;
+            Hint("Žiūrėk po kojomis! Venk auksinių dėmių.","Watch your step! Dodge the gold marks.");
         }
         float old=Age;
         Age=Mathf.Min(8,Age+dt);
         for(int i=0;i<9;i++)
         {
-            float delay=i/3*1.35f;
+            float delay=i/3*1.02f;
             float t=Age-delay;
             if(i%3==0 && old<=delay && Age>delay) laugh.PlayOneShot(laugh.clip,GameOptions.Current.effects);
             var part=letters[i];
             warnings[i].gameObject.SetActive(t>=0 && t<1.6f);
             part.gameObject.SetActive(t>=0 && t<5);
             var pos=part.position;
-            pos.y=Mathf.Max(1.05f,8-11*Mathf.Pow(Mathf.Max(0,t-.8f),2));
+            pos.y=center.y+Mathf.Max(1.05f,8-11*Mathf.Pow(Mathf.Max(0,t-.8f),2));
             part.position=pos;
             var d=Player.transform.position-pos;
-            if(t>=1.55f && old-delay<1.55f && Mathf.Abs(d.x)<1.15f && Mathf.Abs(d.z)<.7f)
+            if(t>=1.55f && old-delay<1.55f && Mathf.Abs(d.y)<1.9f && Mathf.Abs(d.x)<1.15f && Mathf.Abs(d.z)<.7f)
             {
                 hits++;
                 var v=Player.Supplies.Winter.Vitals;

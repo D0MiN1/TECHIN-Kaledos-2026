@@ -267,6 +267,11 @@ public class MainWorldTests
             UseTarget(ProximityTarget.Nearest(s.transform,WorldTarget.Active,2));
             Place(0,185,11); Stop(10).Tick(.4f);
             Use("hearth");
+            Place(0,205,11);
+            Stop(14).Tick(1.65f);
+            var landing=GameObject.Find("H");
+            Assert.IsNotNull(landing);
+            Assert.AreEqual(12.05f,landing.transform.position.y,.01f,"CHA must land on the cave floor");
             Assert.AreEqual(12,s.Count);
             Assert.AreEqual(12,p.Supplies.Bag.Count("shard"));
             Use("beacon");
