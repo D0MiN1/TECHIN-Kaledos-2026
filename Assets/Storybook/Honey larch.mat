@@ -22,16 +22,11 @@ Material:
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
-    m_TexEnvs:
-    - _Brush:
-        m_Texture: {fileID: 2800000, guid: cfe032c8cd8b2cc479a82a025ebef46c, type: 2}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
+    m_TexEnvs: []
     m_Ints: []
     m_Floats:
     - _Cull: 2
     - _Glow: 0.04
-    - _Grain: 0.9
     m_Colors:
     - _BaseColor: {r: 0.7176471, g: 0.4745098, b: 0.30980393, a: 1}
     - _Shade: {r: 0.6039216, g: 0.4745098, b: 0.5647059, a: 1}

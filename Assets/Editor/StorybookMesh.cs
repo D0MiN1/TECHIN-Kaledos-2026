@@ -110,27 +110,12 @@ internal static partial class StorybookGrove
         return existing;
     }
 
-    static Material Pigment(string name,string rgb,string shadow,float grain,float glow,Texture2D paper)
+    static Material Pigment(string name,string rgb,string shadow,float glow)
     {
         var m=new Material(Shader.Find("TECHIN/Storybook/Painted surface")){name=name,enableInstancing=true};
-        m.SetColor("_BaseColor",C(rgb));m.SetColor("_Shade",C(shadow));m.SetFloat("_Grain",grain);
-        m.SetFloat("_Glow",glow);m.SetTexture("_Brush",paper);
+        m.SetColor("_BaseColor",C(rgb));m.SetColor("_Shade",C(shadow));
+        m.SetFloat("_Glow",glow);
         return Save(m,Dir+name+".mat");
-    }
-
-    static Texture2D Paper()
-    {
-        const int n=128;
-        var tex=new Texture2D(n,n,TextureFormat.RGBA32,true,true){name="Dry gouache",wrapMode=TextureWrapMode.Repeat};
-        var pixels=new Color[n*n];
-        for(int y=0;y<n;y++)for(int x=0;x<n;x++)
-        {
-            float a=x*2*Mathf.PI/n,b=y*2*Mathf.PI/n;
-            float wash=.48f+.10f*Mathf.Sin(2*a+3*b+.8f*Mathf.Sin(3*b))
-                +.045f*Mathf.Sin(4*a-7*b+Mathf.Sin(a+b))+.025f*Mathf.Cos(9*a+23*b+2*Mathf.Sin(3*a))+.15f*(Mathf.PerlinNoise(3+Mathf.Cos(a)*2+Mathf.Sin(b),4+Mathf.Sin(a)+Mathf.Cos(b)*2)-.5f);
-            pixels[y*n+x]=new Color(wash,wash,wash);
-        }
-        tex.SetPixels(pixels);tex.Apply(true,true);return Save(tex,Dir+"Dry gouache.asset");
     }
 
     static GameObject Asset(string name,StorybookMesh brush,Action<GameObject> configure=null)
@@ -436,17 +421,16 @@ internal static partial class StorybookGrove
     {
         if (EditorApplication.isPlaying)
             throw new InvalidOperationException("Exit Play Mode before baking the slice.");
-        var paper=Paper();
-        snow=Pigment("Blue porcelain snow","e6ecff","928abf",.37f,.03f,paper);
-        ice=Pigment("Glacier ink","65a9c2","6981ae",.52f,.10f,paper);
-        rock=Pigment("Amethyst slate","8e82a0","8682ad",.95f,0,paper);
-        wood=Pigment("Honey larch","b7794f","9a7990",.9f,.04f,paper);
-        bark=Pigment("Ink bark","66505b","827ba5",.8f,0,paper);
-        leaf=Pigment("Midnight needles","28685e","697a9b",.7f,.02f,paper);
-        red=Pigment("Madder lacquer","be6357","96769c",.7f,.04f,paper);
-        gold=Pigment("Old gold","e1ad61","a58aa0",.5f,.14f,paper);
-        glass=Pigment("Amber lamplight","ffbc59","e0ad93",.24f,.95f,paper);
-        magic=Pigment("Verdigris starfire","63efac","3f858d",.75f,.63f,paper);
+        snow=Pigment("Blue porcelain snow","e6ecff","928abf",.03f);
+        ice=Pigment("Glacier ink","65a9c2","6981ae",.10f);
+        rock=Pigment("Amethyst slate","8e82a0","8682ad",0);
+        wood=Pigment("Honey larch","b7794f","9a7990",.04f);
+        bark=Pigment("Ink bark","66505b","827ba5",0);
+        leaf=Pigment("Midnight needles","28685e","697a9b",.02f);
+        red=Pigment("Madder lacquer","be6357","96769c",.04f);
+        gold=Pigment("Old gold","e1ad61","a58aa0",.14f);
+        glass=Pigment("Amber lamplight","ffbc59","e0ad93",.95f);
+        magic=Pigment("Verdigris starfire","63efac","3f858d",.63f);
         var scene=EditorSceneManager.OpenScene("Assets/Scenes/IsometricLab.unity");
         if(!EditorSceneManager.SaveScene(scene,ScenePath,true))throw new Exception("Cannot create slice");
         scene=EditorSceneManager.OpenScene(ScenePath);

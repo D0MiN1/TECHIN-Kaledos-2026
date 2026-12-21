@@ -4,8 +4,6 @@ Shader "TECHIN/Storybook/Painted surface"
     {
         _BaseColor ("Pigment", Color) = (1,1,1,1)
         _Shade ("Shadow glaze", Color) = (.53,.50,.70,1)
-        _Brush ("Paper and brush marks", 2D) = "gray" {}
-        _Grain ("Brush strength", Range(0,1)) = .3
         _Glow ("Luminous pigment", Range(0,2)) = 0
         [HideInInspector] _Cull ("Cull", Float) = 2
     }
@@ -20,13 +18,14 @@ Shader "TECHIN/Storybook/Painted surface"
             #pragma fragment Frag
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-            TEXTURE2D(_Brush); SAMPLER(sampler_Brush);
             CBUFFER_START(UnityPerMaterial)
-            float4 _BaseColor, _Shade; float _Grain, _Glow;
+            float4 _BaseColor, _Shade; float _Glow;
             CBUFFER_END
             struct A { float4 p:POSITION; float3 n:NORMAL; float4 c:COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct V { float4 p:SV_POSITION; float3 world:TEXCOORD0; half3 n:TEXCOORD1; half4 c:COLOR; half fog:TEXCOORD2; };
@@ -45,13 +44,16 @@ Shader "TECHIN/Storybook/Painted surface"
             {
                 half3 n=normalize(i.n);
                 Light sun=GetMainLight(TransformWorldToShadowCoord(i.world));
-                half light=smoothstep(-.40,.75,dot(n,sun.direction))*lerp(.30,1,sun.shadowAttenuation);
-                float2 uv=i.world.xz*.26 + float2(i.world.y*.16,i.world.y*.42);
-                half brush=SAMPLE_TEXTURE2D(_Brush,sampler_Brush,uv).r-.5;
-                half3 pigment=_BaseColor.rgb*i.c.rgb*(1+brush*_Grain);
-                half3 rgb=pigment*(lerp(_Shade.rgb,half3(1,.97,.94),light)+_Glow);
-                rgb*=lerp(half3(1,1,1),sun.color,.22*light);
-                half3 baseLit=rgb;
+                half face=dot(n,sun.direction);
+                half upward=saturate(n.y);
+                half3 pigment=_BaseColor.rgb*i.c.rgb;
+                // Vertex colours carry the depth of snow and the shade under each bough.
+                half direct=smoothstep(-.095,.185,face)*smoothstep(.2,.8,sun.shadowAttenuation);
+                half band=direct*(.67+.33*smoothstep(.48,.72,face));
+                half3 bounce=lerp(half3(.145,.195,.34),half3(.34,.48,.74),upward);
+                half3 shade=lerp(bounce,_Shade.rgb,.32);
+                half3 lit=lerp(shade,lerp(1,sun.color,.42),band);
+                half3 local=0;
                 #if defined(_ADDITIONAL_LIGHTS)
                 InputData inputData=(InputData)0;
                 inputData.positionWS=i.world;
@@ -59,21 +61,19 @@ Shader "TECHIN/Storybook/Painted surface"
                 uint count=GetAdditionalLightsCount();
                 LIGHT_LOOP_BEGIN(count)
                     Light fill=GetAdditionalLight(lightIndex,i.world);
-                    rgb+=pigment*fill.color*saturate(dot(n,fill.direction))*min(fill.distanceAttenuation,1);
+                    local+=fill.color*saturate(dot(n,fill.direction)*.85+.15)*min(fill.distanceAttenuation,1);
                 LIGHT_LOOP_END
                 #endif
+                #if defined(_SCREEN_SPACE_OCCLUSION)
+                float2 screen=GetNormalizedScreenSpaceUV(i.p);
+                lit*=lerp(1,GetScreenSpaceAmbientOcclusion(screen).indirectAmbientOcclusion,.72);
+                #endif
+                half3 tint=_NightInk.w>0 ? _NightInk.rgb : half3(1,1,1);
+                half3 rgb=pigment*(lit*tint+_Glow*1.32+local*.94);
                 if (_NightInk.w > 0)
                 {
-                    // Match the flat groups of light on the village and the traveller.
-                    half face=dot(n,sun.direction);
-                    half band=smoothstep(.005,.135,face)*smoothstep(.32,.68,sun.shadowAttenuation);
-                    band*=.69+.31*smoothstep(.54,.65,face);
-                    half3 cold=lerp(half3(.25,.36,.63),_Shade.rgb,.35);
-                    half3 lightTint=lerp(cold,lerp(1,sun.color,.42),band)*_NightInk.rgb;
-                    half3 local=rgb-baseLit;
-                    half rim=smoothstep(.64,.76,1-saturate(dot(n,GetWorldSpaceNormalizeViewDir(i.world))));
-                    rgb=pigment*(lightTint+_Glow*1.41)+local*.92;
-                    rgb+=rim*saturate(n.y+.18)*half3(.031,.063,.109);
+                    half rim=smoothstep(.65,.94,1-saturate(dot(n,GetWorldSpaceNormalizeViewDir(i.world))));
+                    rgb+=rim*saturate(n.y+.24)*half3(.046,.079,.12)*tint;
                     if (_ChimeWave.w>0)
                     {
                         float delta=abs(distance(i.world.xz,_ChimeWave.xy)-_ChimeWave.z);

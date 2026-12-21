@@ -89,13 +89,13 @@ Shader "TECHIN/Toon/Winter Cel"
                 Light key=GetMainLight(TransformWorldToShadowCoord(i.world));
                 #endif
                 float facing=dot(n,key.direction);
-                float lit=smoothstep(_Threshold-.045,_Threshold+.045,facing)*smoothstep(.42,.75,key.shadowAttenuation);
+                float lit=smoothstep(_Threshold-.085,_Threshold+.085,facing)*smoothstep(.24,.79,key.shadowAttenuation);
                 float high=lerp(1,smoothstep(.48,.57,facing),_Three);
                 float band=lit*(.5+.5*high);
                 float night=_ToonWeather.x;
                 half3 pigment=i.dye*_BaseColor.rgb;
                 half3 sky=lerp(half3(1,.98,1),half3(.33,.51,.91),night);
-                half3 shadow=_Shade.rgb+_Ambient*(.09+.13*saturate(n.y));
+                half3 shadow=_Shade.rgb*lerp(.86,1.05,saturate(n.y+.14))+_Ambient*(.082+.16*saturate(n.y));
                 half3 value=lerp(shadow,lerp(1,key.color,.48),band)*sky;
                 float gleam=saturate(dot(n,SafeNormalize(key.direction+v)));
                 float edge=1-saturate(dot(n,v));
