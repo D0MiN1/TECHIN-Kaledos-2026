@@ -28,11 +28,13 @@ public class EchoTests
             for(int i=0;i<3;i++)
             {
                 var t=r.bells[i];
-                s.Trail.Move(t.position+Vector3.back*1.52f);
+                // Stand at the front of the bell. From the path the moving penguins
+                // can legitimately be closer to the player than the bell is.
+                s.Trail.Move(t.position-t.forward*.94f);
                 Physics.SyncTransforms();
                 var target=ProximityTarget.Nearest(s.transform,WorldTarget.Active,2.8f);
                 Assert.IsNotNull(target);
-                Assert.AreEqual(t.GetComponent<TrailAction>(),target);
+                Assert.AreSame(t.GetComponent<TrailAction>(),target,$"Bell {i} at {t.position}");
                 p.Supplies.Winter.Vitals.Health=.25f;
                 target.Interact(p);
                 Assert.AreEqual(i+1,r.Voices);
