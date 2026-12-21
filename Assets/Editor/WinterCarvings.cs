@@ -15,14 +15,10 @@ internal static partial class StorybookGrove
         snow=Ink("Blue porcelain snow"); bark=Ink("Ink bark"); leaf=Ink("Midnight needles");
         rock=Ink("Amethyst slate"); wood=Ink("Honey larch"); red=Ink("Madder lacquer");
         gold=Ink("Old gold"); glass=Ink("Amber lamplight");
-        void Replace(string path,StorybookMesh source)
+        void UpdateMesh(Mesh mesh,StorybookMesh source)
         {
-            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(path+".prefab");
-            var list=prefab.GetComponent<MeshRenderer>().sharedMaterials;
-            if(list.Length!=source.materials.Count || !Array.TrueForAll(list,m=>m && source.materials.IndexOf(m)==Array.IndexOf(list,m)))
-                throw new InvalidOperationException("Submesh order changed on "+path);
-            var mesh=prefab.GetComponent<MeshFilter>().sharedMesh;
-            // Replace the buffers as a unit so the renderer refreshes every submesh immediately.
+            if(mesh.subMeshCount!=source.materials.Count)
+                throw new InvalidOperationException("Submesh count changed on "+mesh.name);
             var fresh=source.Bake(mesh.name);
             mesh.Clear(false);
             mesh.vertices=fresh.vertices;
@@ -33,9 +29,26 @@ internal static partial class StorybookGrove
             UnityEngine.Object.DestroyImmediate(fresh);
             EditorUtility.SetDirty(mesh);
         }
+        void Replace(string path,StorybookMesh source)
+        {
+            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(path+".prefab");
+            var list=prefab.GetComponent<MeshRenderer>().sharedMaterials;
+            if(list.Length!=source.materials.Count || !Array.TrueForAll(list,m=>m && source.materials.IndexOf(m)==Array.IndexOf(list,m)))
+                throw new InvalidOperationException("Submesh order changed on "+path);
+            UpdateMesh(prefab.GetComponent<MeshFilter>().sharedMesh,source);
+        }
         Replace(Dir+"Quill spruce",FirMesh());
+        Replace(Dir+"Snowcap boulder",StoneMesh(false));
+        Replace(Dir+"Wind pillow",StoneMesh(true));
+        Replace("Assets/World/Atlas/Basalt crown",Atlas.CliffMesh(false));
+        Replace("Assets/World/Atlas/Cavern basalt",Atlas.CliffMesh(true));
         Replace(Dir+"Gilt gable refuge",CabinMesh());
         Replace(Dir+"Wayfarer lantern",LanternMesh());
+        foreach(int side in new[]{-1,1})
+        {
+            string path=side<0?"West skyline":"East skyline";
+            UpdateMesh(AssetDatabase.LoadAssetAtPath<Mesh>("Assets/World/Atlas/"+path+".asset"),Atlas.Skyline(side));
+        }
         var bell=new StorybookMesh();
         Atlas.CarveBell(bell);
         Replace("Assets/World/Atlas/Pilgrim bell",bell);
@@ -48,32 +61,44 @@ internal static partial class StorybookGrove
     static StorybookMesh FirMesh()
     {
         var b=new StorybookMesh();
-        b.Beam(bark,P(0,0,0),P(.08f,4.5f,.05f),.19f,.04f,8);
+        b.Beam(bark,P(0,-.055f,0),P(.044f,1.12f,.03f),.185f,.13f,7);
+        // A single continuous profile per tier, from needles underneath to the rolled snow edge.
         for(int tier=0;tier<6;tier++)
         {
-            // Alternating long drooping boughs and deep cuts in a single closed skirt.
-            float y=.52f+tier*.59f, radius=1.44f-.193f*tier;
-            int n=(9-tier)*4;
-            var hub=P(.11f*Sin(tier*.7f),y,.055f*Cos(tier));
-            Vector3[] Boughs(float offset,float size,float lobe,float sag)
+            int branches=9-tier, n=branches*3;
+            float radius=1.48f-.192f*tier, y=.57f+tier*.59f;
+            float turn=tier*2.38f;
+            var hub=P(.075f*Sin(tier*.91f)+tier*.013f,y,.074f*Cos(tier*.8f));
+            var tips=new Vector3[n]; var join=new Vector3[n];
+            var brim=new Vector3[n]; var shoulder=new Vector3[n]; var crown=new Vector3[n];
+            for(int i=0;i<n;i++)
             {
-                var ring=Ring(hub,radius,radius,n,1.74f*tier);
-                for(int i=0;i<n;i++)
-                {
-                    float arm=i%4==0?1:i%4==2?0:.68f;
-                    float uneven=.11f*Sin(i*1.72f+tier)+.06f*Cos(i*3.1f+tier);
-                    ring[i]=hub+(ring[i]-hub)*size*(1-lobe*(1-arm)+uneven)
-                        +Vector3.up*(offset-sag*(arm+uneven*2));
-                }
-                return ring;
+                int arm=i/3;
+                float r=.95f+.101f*Sin(arm*5.2f+tier*2.1f)+.067f*Cos(arm*2.6f+tier);
+                float bend=.085f*Cos(arm*3.1f+tier);
+                bool notch=i%3==0;
+                float angle=turn+(arm+(notch?0:(i%3==1?.36f:.64f)+bend))*2*PI/branches;
+                var dir=P(Cos(angle),0,Sin(angle));
+                float reach=notch?.68f+.05f*Cos(i+tier):r*(i%3==1?1:.96f);
+                float fall=(notch?.014f:.23f+.093f*Sin(arm*4.4f+tier))*(1-.092f*tier);
+                Vector3 Point(float width,float height)=>hub+dir*radius*width+Vector3.up*height;
+                tips[i]=Point(reach,.09f-fall);
+                join[i]=Point(reach*.86f,.29f-fall*.96f);
+                brim[i]=Point(reach*.925f,.36f-fall*.92f);
+                shoulder[i]=Point(.16f+reach*.57f,.54f-fall*.57f);
+                crown[i]=Point(.21f+reach*.14f,(tier==5?.986f:.85f)-fall*.46f);
             }
-            float weight=1-tier*.092f;
-            b.Loft(leaf,new[]{Boughs(.07f,.47f,.16f,.12f),Boughs(.27f,1,.36f,.42f*weight),
-                Boughs(.50f,.80f,.29f,.30f*weight),Boughs(1.05f,.12f,.1f,.04f)},C(tier<2?"8dbdc7":"d4f3e5"),.09f);
-            b.Loft(snow,new[]{Boughs(.34f,.59f,.14f,.22f*weight),Boughs(.45f,.92f,.33f,.34f*weight),
-                Boughs(.57f,.86f,.29f,.28f*weight),Boughs(.91f,.38f,.17f,.10f),
-                Boughs(tier==5?1.48f:1.13f,.043f,0,0)},C(tier<2?"ccdfee":"f7fbff"),.033f);
+            float sun=tier/5f;
+            var shade=Color.Lerp(C("809aca"),C("bce0f5"),sun);
+            var fresh=Color.Lerp(C("e6f4ff"),White,sun);
+            b.Shell(leaf,new[]{(tips,Color.Lerp(C("9fd5c7"),C("d1ffdd"),sun)),(join,C("86b0ba"))},
+                bottom:hub+Vector3.up*.235f);
+            b.Shell(snow,new[]{(join,shade),(brim,fresh),(shoulder,White),(crown,tier==5?White:shade)},
+                top:hub+P(.11f,tier==5?1.48f:.98f,-.035f));
         }
+        // A small snow well roots the trunk in the ground.
+        b.Shell(snow,new[]{(Ring(P(0,-.045f,0),.64f,.52f,9),C("d1dff3")),
+            (Ring(P(.04f,.116f,0),.31f,.29f,9),C("bdd1ec"))},top:P(.03f,.085f,0));
         return b;
     }
 

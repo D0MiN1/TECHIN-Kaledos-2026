@@ -47,6 +47,49 @@ internal sealed class StorybookMesh
         Face(m,Vector3.down,tint,rings[0]); Face(m,Vector3.up,tint,rings[rings.Length-1]);
     }
 
+    // Share vertices along a curved surface. Keep adjoining materials separate at a hard lip.
+    // Rings run counterclockwise in XZ, from the bottom of the shape to the crown.
+    internal void Shell(Material material, (Vector3[] points, Color tint)[] rings,
+        Vector3? bottom=null, Vector3? top=null)
+    {
+        int sub=materials.IndexOf(material);
+        if(sub<0) { sub=materials.Count; materials.Add(material); faces.Add(new List<int>()); }
+        var indices=faces[sub];
+        int start=vertices.Count, n=rings[0].points.Length;
+        void Tri(int a,int b,int c) { indices.Add(a); indices.Add(b); indices.Add(c); }
+        foreach(var ring in rings)
+        {
+            if(ring.points.Length!=n) throw new ArgumentException("Mismatched surface rings");
+            var tint=ring.tint.linear;
+            for(int j=0;j<n;j++)
+            {
+                vertices.Add(ring.points[j]);
+                colors.Add(tint);
+            }
+        }
+        for(int layer=1;layer<rings.Length;layer++)
+        {
+            int row=start+(layer-1)*n;
+            for(int i=0;i<n;i++)
+            {
+                int a=row+i, next=row+(i+1)%n;
+                Tri(a,a+n,next); Tri(next,a+n,next+n);
+            }
+        }
+        void Fan(int row,Vector3 centre,Color tint,bool above)
+        {
+            int end=vertices.Count;
+            vertices.Add(centre); colors.Add(tint.linear);
+            for(int i=0;i<n;i++)
+            {
+                int a=row+i, next=row+(i+1)%n;
+                if(above) Tri(end,next,a); else Tri(end,a,next);
+            }
+        }
+        if(bottom.HasValue) Fan(start,bottom.Value,rings[0].tint,false);
+        if(top.HasValue) Fan(start+(rings.Length-1)*n,top.Value,rings[rings.Length-1].tint,true);
+    }
+
     internal static Vector3[] Ring(Vector3 center,float rx,float rz,int n,float angle=0)
     {
         var ring=new Vector3[n];
@@ -138,18 +181,32 @@ internal static partial class StorybookGrove
         return Asset("Quill spruce",FirMesh(),g=>{var c=g.AddComponent<CapsuleCollider>();c.center=P(0,1.3f,0);c.height=2.6f;c.radius=.27f;});
     }
 
-    static GameObject Stone(bool bank)
+    static StorybookMesh StoneMesh(bool bank)
     {
         var b=new StorybookMesh();
-        var low=Ring(P(0,-.10f,0),1.2f,.81f,9);
-        var rim=Ring(P(-.08f,.48f,0),1.08f,.75f,9,.17f);
-        var cap=Ring(P(.06f,.67f,0),.74f,.64f,9,.22f);
-        var top=Ring(P(.08f,.87f,.1f),.32f,.22f,9,.25f);
-        for(int i=0;i<9;i++){rim[i].y+=.12f*Mathf.Sin(i*2);cap[i].y+=.06f*Mathf.Cos(i*2);}
-        b.Loft(bank?snow:rock,new[]{low,rim},White,.13f);
-        b.Loft(snow,new[]{rim,cap,top},White);
-        return Asset(bank?"Wind pillow":"Snowcap boulder",b,g=>{if(!bank)ColliderBox(g,P(0,.27f,0),P(1.7f,.65f,1));});
+        Vector3[] Level(float y,float rx,float rz,float shift,float twist)
+        {
+            var ring=Ring(P(shift,y,.08f*y),rx,rz,9,twist);
+            for(int i=0;i<ring.Length;i++)
+                ring[i].y+=Mathf.Sin(i*2.18f)*.13f*(.92f-y);
+            return ring;
+        }
+        var foot=Level(-.13f,1.22f,.84f,0,0);
+        var rim=Level(.42f,1.03f,.73f,-.076f,.07f);
+        var cap=Level(.645f,bank?.81f:1.04f,.68f,-.038f,.11f);
+        var crest=Level(.837f,.51f,.35f,.078f,.16f);
+        var tip=P(.11f,.88f,.085f);
+        if(bank)
+            b.Shell(snow,new[]{(foot,C("99b8dc")),(rim,C("d4e4fb")),(cap,C("eef6ff")),(crest,White)},top:tip);
+        else
+        {
+            b.Shell(rock,new[]{(foot,C("847fae")),(rim,C("e1e2f5"))});
+            b.Shell(snow,new[]{(rim,C("a4bfed")),(cap,C("edf8ff")),(crest,White)},top:tip);
+        }
+        return b;
     }
+    static GameObject Stone(bool bank) =>
+        Asset(bank?"Wind pillow":"Snowcap boulder",StoneMesh(bank),g=>{if(!bank)ColliderBox(g,P(0,.27f,0),P(1.7f,.65f,1));});
 
     static GameObject Fence()
     {

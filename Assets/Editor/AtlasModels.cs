@@ -47,6 +47,29 @@ internal static partial class Atlas
         b.Beam(snow,P(0,2.319f,0),P(0,2.581f,0),.218f,.03f,8);
     }
 
+    internal static StorybookMesh CliffMesh(bool cave)
+    {
+        var b=new StorybookMesh();
+        Vector3[] Stratum(float y,float scale,float shift)
+        {
+            var ring=Ring(P(shift,y,0),scale,scale*.93f,11,.24f);
+            for(int i=0;i<ring.Length;i++)
+            {
+                float ridge=.114f*Sin(4.4f*i+.65f*y)+.045f*Cos(i*2.7f);
+                ring[i]+=P(ridge,.117f*Sin(i*2.34f+.38f*y)*y+.04f*Cos(i*3),ridge*.67f);
+            }
+            return ring;
+        }
+        var ledge=Stratum(.77f,.81f,.087f);
+        b.Shell(rock,new[]{(Stratum(-.18f,1.105f,0),new Color(.49f,.56f,.76f)),
+            (Stratum(.32f,.978f,-.04f),cave?new Color(.46f,.68f,.84f):new Color(.82f,.86f,1)),
+            (ledge,cave?new Color(.63f,.83f,1):new Color(.94f,.94f,.98f))});
+        b.Shell(cave?ice:snow,new[]{(ledge,new Color(.63f,.76f,.91f)),
+            (Stratum(.864f,.856f,.092f),new Color(.9f,.955f,1)),
+            (Stratum(.963f,.58f,.113f),White)},top:P(.21f,1.046f,.06f));
+        return b;
+    }
+
     static void Models()
     {
         Model("Hearth room",b=>{
@@ -64,17 +87,10 @@ internal static partial class Atlas
         });
         Model("Trail vane",CarveSign);
         foreach(bool cave in new[]{true,false})
-        Model(cave?"Cavern basalt":"Basalt crown",b=>{
-            Vector3[] Layer(float y,float r,float dx)
-            {
-                var a=Ring(P(dx,y,0),r,r*.91f,9,.24f);
-                for(int i=0;i<9;i++) a[i]+=P(.12f*Sin(i*3),.06f*Cos(i*5),.09f*Sin(i*4));
-                return a;
-            }
-            var rim=Layer(.81f,.81f,.09f);
-            b.Loft(rock,new[]{Layer(-.18f,1.12f,0),Layer(.43f,1,0),rim},cave?new Color(.44f,.67f,.81f):White,.29f);
-            b.Loft(cave?ice:snow,new[]{rim,Layer(.92f,.85f,.09f),Layer(1,.5f,.14f)},cave?new Color(.47f,.73f,.78f):White);
-        },P(1.63f,.96f,1.55f));
+        {
+            var name=cave?"Cavern basalt":"Basalt crown";
+            Model(name,CliffMesh(cave),P(1.63f,.96f,1.55f));
+        }
         foreach(bool green in new[]{true,false})
             Model(green?"Aurora quartz":"Rime quartz",b=>{
                 for(int i=-1;i<2;i++)

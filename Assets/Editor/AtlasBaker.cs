@@ -76,6 +76,10 @@ internal static partial class Atlas
     static void Model(string name,Action<StorybookMesh> build,Vector3 size=default)
     {
         var b=new StorybookMesh(); build(b);
+        Model(name,b,size);
+    }
+    static void Model(string name,StorybookMesh b,Vector3 size)
+    {
         var t=new GameObject(name).transform;
         Render(t,b,name);
         if(size!=default) Solid(t,Vector3.up*size.y/2,size);

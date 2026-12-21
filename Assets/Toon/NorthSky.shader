@@ -45,9 +45,11 @@ Shader "TECHIN/Toon/Northern sky"
                 float y=saturate(d.y);
                 float night=_ToonWeather.x;
                 float time=_Time.y;
-                float3 dusk=lerp(_Dawn.rgb,half3(.23,.32,.55),smoothstep(.015,.23,y));
-                dusk=lerp(dusk,_Zenith.rgb,smoothstep(.15,.55,y));
+                float3 dusk=lerp(_Dawn.rgb,half3(.34,.36,.61),smoothstep(.05,.35,y));
+                dusk=lerp(dusk,_Zenith.rgb,smoothstep(.24,.69,y));
                 float3 color=lerp(dusk,lerp(half3(.054,.157,.29),_Night.rgb,smoothstep(.04,.44,y)),night);
+                float sunset=saturate(dot(d,normalize(float3(-.92,.26,.23))));
+                color+=half3(.65,.27,.112)*pow(sunset,8)*(1-night)*(1-_ToonWeather.w);
                 float2 tile=d.xz/(1+y)*146;
                 float seed=hash(floor(tile));
                 float2 star=abs(frac(tile)-.5);
@@ -68,7 +70,7 @@ Shader "TECHIN/Toon/Northern sky"
                 float n=.70*noise(p)+.30*noise(p*2.7);
                 float coverage=n+_Clouds-1.10+.17*_ToonWeather.w;
                 float3 cloud=lerp(half3(.67,.46,.54),half3(.038,.081,.173),night);
-                cloud+=.052*(1-night)*(1-smoothstep(.00,.04,coverage));
+                cloud+=half3(.36,.195,.121)*(1-night)*(1-smoothstep(.002,.057,coverage));
                 color=lerp(color,cloud,smoothstep(-.012,.03,coverage)*.60*smoothstep(.01,.14,y)*smoothstep(.07,.22,moon));
                 return half4(lerp(color,unity_FogColor.rgb,saturate((.09-y)*9+_ToonWeather.w*.31)),1);
             }
