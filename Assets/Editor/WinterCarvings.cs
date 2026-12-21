@@ -38,6 +38,11 @@ internal static partial class StorybookGrove
             UpdateMesh(prefab.GetComponent<MeshFilter>().sharedMesh,source);
         }
         Replace(Dir+"Quill spruce",FirMesh());
+        wood=Ink("Honey larch");
+        Replace(Dir+"Rose hip spray",Briar());
+        var reed=new StorybookMesh();
+        Atlas.CarveReed(reed);
+        Replace("Assets/World/Atlas/Candle reed",reed);
         Replace(Dir+"Snowcap boulder",StoneMesh(false));
         Replace(Dir+"Wind pillow",StoneMesh(true));
         Replace("Assets/World/Atlas/Basalt crown",Atlas.CliffMesh(false));
@@ -49,6 +54,17 @@ internal static partial class StorybookGrove
             string path=side<0?"West skyline":"East skyline";
             UpdateMesh(AssetDatabase.LoadAssetAtPath<Mesh>("Assets/World/Atlas/"+path+".asset"),Atlas.Skyline(side));
         }
+        var forest=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/World/Atlas/02 Frostwood.prefab");
+        var paths=Array.FindAll(forest.GetComponentsInChildren<MeshFilter>(true),f=>f.name=="Trail wash");
+        if(paths.Length!=8) throw new InvalidOperationException("Check the Frostwood path layout.");
+        for(int i=0;i<paths.Length;i++)
+        {
+            var trail=Atlas.ForestPath(i);
+            if(paths[i].GetComponent<Renderer>().sharedMaterial!=trail.materials[0])
+                throw new InvalidOperationException("Check the Frostwood path order.");
+            UpdateMesh(paths[i].sharedMesh,trail);
+        }
+        UpdateMesh(AssetDatabase.LoadAssetAtPath<Mesh>("Assets/Toon/Village rampart.asset"),Atlas.Rampart());
         var bell=new StorybookMesh();
         Atlas.CarveBell(bell);
         Replace("Assets/World/Atlas/Pilgrim bell",bell);
@@ -56,6 +72,31 @@ internal static partial class StorybookGrove
         Atlas.CarveSign(sign);
         Replace("Assets/World/Atlas/Trail vane",sign);
         AssetDatabase.SaveAssets();
+    }
+
+    static StorybookMesh Briar()
+    {
+        var b=new StorybookMesh();
+        for(int i=0;i<6;i++)
+        {
+            float a=i*2.39f, h=.53f+.18f*Cos(i*7.75f);
+            var d=P(Cos(a),0,Sin(a));
+            var side=P(-d.z,0,d.x);
+            var fork=d*.19f+P(.03f,h*.63f,0);
+            b.Beam(wood,d*.091f-P(0,.026f,0),fork,.018f,.012f,3);
+            foreach(int s in new[]{-1,1})
+            {
+                var tip=d*(.34f+.09f*s)+side*(.064f*s)+P(0,h-.065f*s,0);
+                b.Beam(wood,fork,tip,.012f,.007f,3);
+                b.Shell(red,new[]{(Ring(tip,.053f,.049f,5),C("ffd9d9"))},
+                    tip-Vector3.up*.053f,tip+Vector3.up*.065f);
+                var edge=Vector3.up*.039f+side*(.046f*s);
+                var leaf=fork+side*s*.21f+P(0,.08f,0);
+                b.Face(wood,d,C("f2aa6d"),fork,leaf-edge,leaf+d*.078f,leaf+edge);
+                b.Face(wood,-d,C("9d5346"),fork,leaf-edge,leaf+d*.078f,leaf+edge);
+            }
+        }
+        return b;
     }
 
     static StorybookMesh FirMesh()

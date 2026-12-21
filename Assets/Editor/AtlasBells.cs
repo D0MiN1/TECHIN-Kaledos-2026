@@ -117,19 +117,29 @@ internal static partial class Atlas
         b.Loft(glow,new[]{Tier(.775f,.065f,8),Tier(.865f,.118f,8),Tier(.964f,.06f,8)},White);
     }
 
+    internal static void CarveReed(StorybookMesh b)
+    {
+        for(int i=0;i<7;i++)
+        {
+            float a=i*2.39f, h=.37f+.16f*Cos(i*7);
+            var d=P(Cos(a),0,Sin(a));
+            var side=P(-d.z,0,d.x)*.052f;
+            var basePoint=d*.128f;
+            var tip=d*(.44f-h*.34f)+P(0,h,0);
+            b.Beam(i%2==0?pine:bark,basePoint,tip,.018f,.009f,3);
+            b.Shell(i%3==0?glow:red,new[]{(Ring(tip,.037f,.037f,5),White)},
+                tip-P(0,.039f,0),tip+P(0,.084f,0));
+            var mid=basePoint+d*.17f+Vector3.up*.179f;
+            var end=mid+d*.176f+Vector3.up*.037f;
+            b.Face(pine,Vector3.up,White,basePoint,mid-side,end,mid+side);
+            b.Face(pine,Vector3.down,White,basePoint,mid-side,end,mid+side);
+        }
+    }
+
     static void Decorate(WorldRoute route)
     {
         Model("Pilgrim bell",CarveBell);
-        Model("Candle reed",b=>{
-            for(int i=0;i<9;i++)
-            {
-                float a=i*2.39f, h=.18f+.36f*(.5f+.5f*Cos(i*7));
-                var d=P(Cos(a),0,Sin(a));
-                var t=d*.37f+P(0,h,0);
-                b.Beam(i%2==0?pine:bark,d*.12f,t,.026f,.009f,3);
-                b.Beam(i%4==0?glow:red,t,t+P(0,.085f,0),.041f,.029f,5);
-            }
-        });
+        Model("Candle reed",CarveReed);
         Begin("Chapel paths");
         route.bells=new Transform[3];
         int i=0;

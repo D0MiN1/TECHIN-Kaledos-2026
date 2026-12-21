@@ -440,14 +440,7 @@ internal static partial class StorybookGrove
             Place(bank,x,z,Random(-40,40),P(Random(1.1f,2.9f),Random(.3f,.64f),Random(.8f,1.8f)));
         }
         // Tiny russet rose hips and ochre reeds punctuate the blue shore.
-        var brush=new StorybookMesh();
-        for(int i=0;i<12;i++)
-        {
-            float a=Random(0,6.28f);var tip=P(Mathf.Sin(a)*Random(.16f,.56f),Random(.28f,.8f),Mathf.Cos(a)*.35f);
-            brush.Beam(wood,Vector3.zero,tip,.027f,.009f,4);
-            brush.Loft(red,new[]{Ring(tip-Vector3.up*.045f,.025f,.024f,5),Ring(tip,.055f,.05f,5),Ring(tip+Vector3.up*.045f,.02f,.02f,5)},White);
-        }
-        var briar=Asset("Rose hip spray",brush);
+        var briar=Asset("Rose hip spray",Briar());
         for(int i=0;i<37;i++)
         {
             float z=Random(-12,12);float x=i%3==0?Random(4.8f,8):Creek(z)+(i%2==0?1:-1)*Random(1.55f,2.5f);

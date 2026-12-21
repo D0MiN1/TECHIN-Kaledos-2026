@@ -18,13 +18,10 @@ internal static partial class Atlas
             Ridge(47*s,18,61,5);
             Grove(31*s,32,12,48); Grove(42*s,50,6,16); Grove(18*s,23,5,15);
             Grove(9*s,37,3,7); Grove(34*s,55,5,9);
-            Road(2.8f,snow,(0,53),(s*10,55),(s*18,53),(s*26,60));
+            PlacePath(s<0?0:1);
             Lamp(s*7,54); Prop("Split rail",s*9,52,1,5*s);
         }
-        Road(2.86f,snow,(1,18),(3,24),(0,30),(-3,35),(-2,40),(2,46),(0,53));
-        Road(2,snow,(-2,35),(-9,33),(-15,36),(-15,43));
-        Road(2.5f,ice,(-42,26),(-24,29),(-10,22),(0,26),(16,25),(36,19));
-        Road(2,snow,(1,30),(10,32),(17,39),(11,48),(3,53));
+        for(int i=2;i<=5;i++) PlacePath(i);
         Grove(-5,21,3,6); Grove(6,23,2,4); Grove(-6,45,2,4); Grove(5,34,2,4);
         Grove(-19,46,3,10); Grove(21,46,4,10); Grove(0,59,3,7);
         Hut(-11,28); Hut(12,31,1.29f,-25);
@@ -41,13 +38,74 @@ internal static partial class Atlas
         Shard("fox-track",-13,48.6f);
         foreach(int s in new[]{-1,1}) Prop("Aurora quartz",-13+s*4.4f,48,.65f);
         Drift(-2,38);
-        HuntersTrail();
+        PlacePath(6); PlacePath(7);
         End();
     }
 
-    static void HuntersTrail()
+    static void PlacePath(int i)
     {
-        Road(2.15f,snow,(-15.3f,23),(-15.5f,28),(-16,32.8f));
-        Road(1.7f,snow,(-14,23),(-9,22),(-4,25),(2,25));
+        var t=Group("Trail wash");
+        Render(t,ForestPath(i),root.name+" wash "+root.childCount);
+    }
+
+    internal static StorybookMesh ForestPath(int index)
+    {
+        var mesh=new StorybookMesh();
+        // Keep the crossing above the brook and offset intersecting trails to avoid depth ties.
+        bool brook=index==4;
+        float height=brook?.007f:.012f+.0035f*index;
+        void Bend(float width,params (float x,float z)[] points)
+        {
+            Vector3 Node(int i)
+            {
+                var point=points[Clamp(i,0,points.Length-1)];
+                return P(point.x,height,point.z);
+            }
+            Vector3[] prev=new Vector3[5], row=new Vector3[5];
+            var rim=new Color(.83f,.89f,1);
+            var centre=new Color(.72f,.81f,.94f);
+            var dyes=brook ? new[]{new Color(1.47f,1.27f,1.26f),White,new Color(.89f,.91f,1),White,new Color(1.47f,1.27f,1.26f)}
+                : new[]{rim,centre,new Color(.78f,.86f,1),centre,rim};
+            for(int j=0;j<points.Length-1;j++)
+            {
+                var a=Node(j); var d=Node(j+1);
+                var b=a+(d-Node(j-1))/6;
+                var c=d-(Node(j+2)-a)/6;
+                int count=Max(4,CeilToInt(Vector3.Distance(a,d)*.89f));
+                for(int k=j==0?0:1;k<=count;k++)
+                {
+                    float t=(float)k/count,u=1-t;
+                    var point=u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d;
+                    var tangent=u*u*(b-a)+2*u*t*(c-b)+t*t*(d-c);
+                    var side=Vector3.Cross(Vector3.up,tangent.normalized);
+                    float depth=Min(j+t,points.Length-1-j-t);
+                    float taper=brook?1:SmoothStep(.27f,1,Clamp01(depth*2.7f));
+                    for(int i=0;i<row.Length;i++)
+                    {
+                        float uneven=PerlinNoise(point.x*.71f+100,point.z*.58f+13*i)-.5f;
+                        float x=(i-2)*.25f;
+                        row[i]=point+side*(width*taper*(x+uneven*(Abs(x)>.3f?.22f:.09f)));
+                        if(i==0 || j+k==0) continue;
+                        mesh.Face(brook?ice:snow,Vector3.up,White,prev[i-1],prev[i],row[i],row[i-1]);
+                        mesh.PaintLast(dyes[i-1],dyes[i],dyes[i],dyes[i-1]);
+                    }
+                    (prev,row)=(row,prev);
+                }
+            }
+        }
+        switch(index)
+        {
+            case 0: case 1:
+                int s=index==0?-1:1;
+                Bend(2.8f,(0,53),(s*10,55),(s*18,53),(s*26,60)); break;
+            case 2: Bend(2.86f,(1,18),(3,24),(0,30),(-3,35),(-2,40),(2,46),(0,53)); break;
+            case 3: Bend(2,(-2,35),(-9,33),(-15,36),(-15,43)); break;
+            case 4: Bend(2.5f,(-42,26),(-26,27),(-20,21),(-12,20),(-7,20.5f),(0,26),(16,25),(36,19)); break;
+            case 5: Bend(2,(1,30),(10,32),(17,39),(11,48),(3,53)); break;
+            case 6: Bend(2.15f,(-15.3f,20.9f),(-15.5f,28),(-16,32.8f)); break;
+            case 7: Bend(1.7f,(-15.3f,24),(-9,22.7f),(-4,25),(2,25)); break;
+            default: throw new ArgumentOutOfRangeException(nameof(index));
+        }
+        return mesh;
     }
 }
