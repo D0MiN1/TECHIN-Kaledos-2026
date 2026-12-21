@@ -60,9 +60,9 @@ public sealed class TraversalTests
         var player = Object.FindAnyObjectByType<ExplorerController>();
         var motor = player.GetComponent<CharacterController>();
         Camera.main.GetComponent<IsometricCamera>().yaw = 0;
-        var kb = InputSystem.AddDevice<Keyboard>();
-        try
+        using (var input = new FocusedTestKeyboard())
         {
+            var kb = input.Device;
             Place(motor, 5.75f, -7);
             InputSystem.QueueStateEvent(kb, new KeyboardState(Key.W));
             float timeout = Time.time + 1;
@@ -93,7 +93,6 @@ public sealed class TraversalTests
             while (Time.time < timeout) yield return null;
             Assert.AreEqual(paused, player.transform.position);
         }
-        finally { InputSystem.RemoveDevice(kb); }
         yield return new ExitPlayMode();
     }
 }

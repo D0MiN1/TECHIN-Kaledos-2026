@@ -101,10 +101,10 @@ public sealed class HeavyGiftTests
         MeetKeeper(s);
         s.Trail.Gift.Tick(20);
         Camera.main.GetComponent<ThirdPersonCamera>().yaw=0;
-        var keyboard=InputSystem.AddDevice<Keyboard>();
         var controller=s.GetComponent<ExplorerController>();
-        try
+        using(var input=new FocusedTestKeyboard())
         {
+            var keyboard=input.Device;
             s.Trail.Move(new Vector3(-2,0,37));
             InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.W));
             float deadline=Time.time+2;
@@ -121,7 +121,6 @@ public sealed class HeavyGiftTests
             Assert.Greater(s.transform.position.y,5.9f);
             Assert.IsTrue(s.Trail.Gift.Carrying);
         }
-        finally { InputSystem.RemoveDevice(keyboard); }
         yield return new ExitPlayMode();
     }
 }
