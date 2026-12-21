@@ -16,6 +16,7 @@ public sealed partial class MarketAdventure
         display=gameObject.AddComponent<WinterDisplay>();
         display.Initialize(this);
         openedAt=Time.unscaledTime;
+        titleHasSave=Story && Story.CanResume;
     }
     void OpenOptions()
     {
@@ -63,7 +64,8 @@ public sealed partial class MarketAdventure
         if (Story && Story.State == JourneyState.NewGame)
         {
             var keyboard = Keyboard.current;
-            if (keyboard != null && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame))
+            if(Story.Trail && Story.Trail.Route) NavigateTitle(keyboard,Gamepad.current);
+            else if(keyboard!=null && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame))
                 StartJourney();
             return true;
         }

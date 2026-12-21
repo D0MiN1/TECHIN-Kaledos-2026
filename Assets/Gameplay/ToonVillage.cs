@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Bound only to the village review scene. No changes to the campaign clock or weather.
+// MainWorld lighting uses the campaign clock without advancing it on the title screen.
 public sealed class ToonVillage : MonoBehaviour
 {
     public Light key;
@@ -24,6 +24,7 @@ public sealed class ToonVillage : MonoBehaviour
         var winter=player.Supplies.Winter;
         float time=1-Mathf.Clamp01(winter.Vitals.MinutesLeft/Mathf.Max(1,player.Story.book.trialMinutes));
         float night=previewNight<0 ? Mathf.SmoothStep(.25f,1,time) : previewNight;
+        if(player.Story.State==JourneyState.NewGame) night=.92f;
         float wind=Mathf.Clamp01(winter.Balance.Forecast(winter.Sky).wind*.1f);
         float cloud=winter.Sky switch { WinterSky.Blizzard=>1,WinterSky.Fog=>.8f,WinterSky.Snow=>.18f,_=>0 };
         var settings=GameOptions.Current;
@@ -35,9 +36,11 @@ public sealed class ToonVillage : MonoBehaviour
             foreach(var r in outlines) if(r) r.enabled=inkEnabled;
         }
         key.transform.rotation=Quaternion.Euler(32+night*21,-42-night*34,0);
-        key.color=Color.Lerp(new Color(1,.86f,.69f),new Color(.72f,.84f,1),night);
+        key.color=Color.Lerp(new Color(1,.86f,.69f),new Color(.67f,.81f,1),night);
         key.intensity=Mathf.Lerp(1.42f,.78f,night);
-        RenderSettings.fogColor=Color.Lerp(Color.Lerp(duskFog,nightFog,night),new Color(.58f,.66f,.84f),cloud*.62f);
+        var air=Color.Lerp(duskFog,nightFog,night);
+        if(WorldRoute.Region(transform.position)==6) air=new Color(.14f,.34f,.45f);
+        RenderSettings.fogColor=Color.Lerp(air,new Color(.51f,.64f,.78f),cloud*.46f);
     }
     void OnDisable()
     {

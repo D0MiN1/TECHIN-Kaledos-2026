@@ -29,7 +29,7 @@ public sealed partial class MarketAdventure
         if(fade<=0) return false;
         lossTitle ??= new GUIStyle(Heading){fontSize=34,alignment=TextAnchor.MiddleCenter};
         lossReason ??= new GUIStyle(Copy){alignment=TextAnchor.MiddleCenter};
-        retry ??= new GUIStyle(Primary){alignment=TextAnchor.MiddleCenter,padding=new RectOffset(0,0,0,0)};
+        retry ??= new GUIStyle(WinterUI.Selected){alignment=TextAnchor.MiddleCenter,padding=new RectOffset(0,0,0,0)};
         float scale=Mathf.Min(1.3f,Screen.width/560f,Screen.height/590f);
         var old=GUI.matrix;
         var tint=GUI.color;

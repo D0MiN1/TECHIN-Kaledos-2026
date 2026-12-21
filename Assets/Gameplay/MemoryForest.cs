@@ -18,7 +18,7 @@ public sealed class MemoryForest : TrailStop
         {
             float x=(i-1.5f)*2.3f;
             trees[i]=world.Spruce(center+new Vector3(x,0,0),.64f);
-            lights[i]=Part("Star",x,2.85f,0,.56f,.56f,.56f,Gold,false,PrimitiveType.Sphere);
+            lights[i]=Part("Star",x,3.04f,0,.22f,.22f,.22f,Slate,false,PrimitiveType.Sphere);
         }
         world.Sign(center+new Vector3(0,.8f,-3),"Pakartoti seką","Replay sequence",()=>{ if(!Open) Replay(); });
     }
@@ -35,7 +35,7 @@ public sealed class MemoryForest : TrailStop
         for(int i=0;i<4;i++)
         {
             bool lit=show>0 && beat>=0 && beat<Length && beat%1<.72f && sequence[(int)beat]==i;
-            lights[i].localScale=Vector3.one*(lit?1:.4f);
+            lights[i].localScale=Vector3.one*(lit?.58f:.22f);
             Tint(lights[i],lit?Gold:Slate);
             var d=Player.transform.position-trees[i].position;
             if(d.x*d.x+d.z*d.z<.49f) touch=i;

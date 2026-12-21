@@ -114,7 +114,8 @@ public sealed class PolarEvening : MonoBehaviour
         float t=Time.time;
         int area=WorldRoute.Region(pos);
         float night=1-Mathf.Clamp01(player.Supplies.Winter.Vitals.MinutesLeft/240);
-        var ink=Color.Lerp(new Color(.79f,.84f,1.04f),new Color(.29f,.42f,.78f),.34f+.66f*night);
+        if(player.Story.State==JourneyState.NewGame) night=.92f;
+        var ink=Color.Lerp(new Color(.78f,.89f,1.06f),new Color(.26f,.44f,.8f),night);
         if(area==6) ink=new Color(.32f,.74f,.79f);
         Shader.SetGlobalColor(Ink,ink);
         Steps(pos,!player.BlocksMovement);
@@ -124,15 +125,16 @@ public sealed class PolarEvening : MonoBehaviour
             if(!light || !light.isActiveAndEnabled || light.type!=LightType.Point ||
                 (light.transform.position-pos).sqrMagnitude>900) continue;
             var p=light.transform.position;
-            Spark(p,2.1f,light.color.linear*.52f);
-            Spark(p,.69f,light.color.linear*.8f,.3f);
+            float power=Mathf.Clamp01(light.intensity*.25f);
+            Spark(p,1.4f,light.color.linear*(.21f*power));
+            Spark(p,.35f,light.color.linear*(.51f*power),.11f);
         }
         foreach(var hut in route.huts)
         {
             if(!hut.GetComponent<Renderer>().enabled || (hut.position-pos).sqrMagnitude>784) continue;
             if(WorldRoute.Region(hut.position) is 2 or 3) continue;
             foreach(int side in Sides)
-                Spark(hut.TransformPoint(new Vector3(side*1.2f,1.37f,-1.7f)),1.9f,new Color(.4f,.139f,.022f));
+                Spark(hut.TransformPoint(new Vector3(side*1.2f,1.37f,-1.7f)),1.45f,new Color(.19f,.065f,.012f));
         }
         foreach(var n in route.shards)
         {

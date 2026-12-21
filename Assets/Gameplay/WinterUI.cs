@@ -7,13 +7,16 @@ public static class WinterUI
     private static readonly Color Ivory = new Color(.97f,.95f,.87f);
     public static GUIStyle Kicker, Title, Body, Button, Selected;
     private static GUIStyle badge;
+    static Font regular,book;
 
     public static void Prepare()
     {
         if (Title != null && Title.font && Button.normal.background != null) return;
+        if(!regular) regular=Font.CreateDynamicFontFromOSFont(new[]{"Segoe UI","Arial"},18);
+        if(!book) book=Font.CreateDynamicFontFromOSFont(new[]{"Georgia","Cambria","Times New Roman"},36);
         Kicker = Label(12, Gold, FontStyle.Bold);
         Title = Label(33, Ivory, FontStyle.Normal);
-        Title.font = Font.CreateDynamicFontFromOSFont(new[]{"Georgia","Cambria","Times New Roman"},33);
+        Title.font = book;
         Body = Label(16, Ivory, FontStyle.Normal);
         Body.margin = new RectOffset(2,2,5,7);
         badge = Label(14, Ivory, FontStyle.Normal);
@@ -34,7 +37,7 @@ public static class WinterUI
 
     private static GUIStyle Label(int size, Color ink, FontStyle weight)
     {
-        var style = new GUIStyle(GUI.skin.label) {fontSize=size,fontStyle=weight,wordWrap=true};
+        var style = new GUIStyle(GUI.skin.label) {font=regular,fontSize=size,fontStyle=weight,wordWrap=true};
         style.normal.textColor = ink;
         return style;
     }

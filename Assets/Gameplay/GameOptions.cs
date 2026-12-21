@@ -8,7 +8,7 @@ public sealed class GameOptions
     const string Key = "TECHIN.Options.v1";
     public static bool Saved => PlayerPrefs.HasKey(Key);
     public static GameOptions Current { get; private set; } = new();
-    public int profile=2, width, height, fps=120, mip, shadows=2, aa=0;
+    public int profile=2, width, height, fps=120, mip, shadows=2, aa=2;
     public FullScreenMode mode;
     public float scale=1, shadowDistance=48, view=130, lod=1, particles=1, sensitivity=1, fov=65;
     public float master=.75f, music=.4f, effects=.7f, ambient=.5f;
@@ -44,10 +44,9 @@ public sealed class GameOptions
         view=70+level*30;
         lod=.5f+level*.25f;
         particles=.5f+level*.25f;
-        aa=level==3 ? 2 : level==1 ? 1 : 0;
+        aa=Mathf.Min(2,level);
         inkWidth=level==0 ? 0 : 1;
         toonAccents=level>0;
         post=level>0; bloom=ao=level>=2; fog=true;
     }
 }
-

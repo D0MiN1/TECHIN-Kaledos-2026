@@ -16,15 +16,26 @@ public sealed class ThirdPersonCamera : ExplorerCamera
     SnowKeeper keeper;
     Renderer[] body;
     bool hidden, tracking, resetting;
-    int? worldMask;
-    CameraClearFlags worldClear;
+    bool framingTitle;
+
+    void FrameBell(Transform bell)
+    {
+        if(!bell) return;
+        framingTitle=true;
+        float t=smoothCamera ? Mathf.Sin(Time.unscaledTime*.16f) : 0;
+        // Orbit about the real forest bell. Keep the eye on the path on ultrawide displays.
+        var turn=Quaternion.Euler(-6.8f,5.4f+1.25f*t,0);
+        Lens.fieldOfView=42;
+        var centre=bell.position+Vector3.up*2.04f;
+        float span=2.53f*Mathf.Min(1.86f,Lens.aspect);
+        transform.SetPositionAndRotation(centre-turn*new Vector3(.42f*span,0,6.85f+t*.07f),turn);
+    }
 
     void LeaveTitle()
     {
-        if(!worldMask.HasValue) return;
-        Lens.cullingMask=worldMask.Value;
-        Lens.clearFlags=worldClear;
-        worldMask=null;
+        if(!framingTitle) return;
+        Lens.fieldOfView=GameOptions.Current.fov;
+        framingTitle=false;
     }
 
     protected override CursorLockMode GameplayCursor => CursorLockMode.Locked;
@@ -88,13 +99,8 @@ public sealed class ThirdPersonCamera : ExplorerCamera
         if(story && story.State==JourneyState.NewGame)
         {
             tracking=false;
-            if(story.Trail && story.Trail.Route && !worldMask.HasValue)
-            {
-                worldMask=Lens.cullingMask;
-                worldClear=Lens.clearFlags;
-                Lens.cullingMask=0;
-                Lens.clearFlags=CameraClearFlags.SolidColor;
-            }
+            if(story.Trail && story.Trail.Route)
+                FrameBell(story.Trail.Route.bells[0]);
             return;
         }
         LeaveTitle();

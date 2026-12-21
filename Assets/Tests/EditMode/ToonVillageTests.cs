@@ -47,8 +47,14 @@ public class ToonVillageTests
         var winter=mood.GetComponent<MarketAdventure>().Supplies.Winter;
         int firstFrame=Time.frameCount;
         yield return new WaitUntil(()=>Time.frameCount>=firstFrame+2);
-        Assert.IsNotNull(Resources.Load<Texture2D>("WinterTitle"));
-        Assert.AreEqual(0,Camera.main.cullingMask);
+        var bell=story.Trail.Route.bells[0];
+        var pin=Camera.main.WorldToViewportPoint(bell.position+Vector3.up*1.6f);
+        Assert.That(pin.x,Is.InRange(.53f,.82f));
+        Assert.That(pin.y,Is.InRange(.25f,.64f));
+        Assert.Greater(pin.z,0);
+        Assert.IsFalse(Physics.Linecast(Camera.main.transform.position,bell.position+Vector3.up*1.6f-
+            Camera.main.transform.forward*.65f,~0,QueryTriggerInteraction.Ignore));
+        Assert.AreNotEqual(0,Camera.main.cullingMask);
         Assert.AreEqual(JourneyState.NewGame,story.State);
         story.Begin();
         story.Pause(true);
@@ -67,7 +73,7 @@ public class ToonVillageTests
                 mood.previewNight=i%2;
                 int frame=Time.frameCount;
                 yield return new WaitUntil(()=>Time.frameCount>=frame+2);
-                Assert.AreNotEqual(0,Camera.main.cullingMask);
+                Assert.AreEqual(settings.fov,Camera.main.fieldOfView,.01f);
                 Assert.AreEqual(i%2,Shader.GetGlobalVector("_ToonWeather").x);
                 Assert.AreEqual(settings.inkWidth,Shader.GetGlobalFloat("_ToonInk"));
                 Assert.IsTrue(mood.outlines.All(r=>r.enabled==(settings.inkWidth>0)));
