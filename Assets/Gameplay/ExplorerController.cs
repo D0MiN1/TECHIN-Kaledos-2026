@@ -36,6 +36,9 @@ public sealed class ExplorerController : MonoBehaviour
         if (animator)
         {
             avatarScale = animator.transform.localScale;
+            // Keep the rig on the packed trail without lowering the physics capsule.
+            if (animator.transform.parent == transform && animator.runtimeAnimatorController)
+                animator.transform.localPosition -= Vector3.up * Mathf.Max(0, motor.skinWidth - .019f);
             if (!animator.runtimeAnimatorController && !animator.TryGetComponent<TravellerWalk>(out _))
                 animator.gameObject.AddComponent<TravellerWalk>();
         }

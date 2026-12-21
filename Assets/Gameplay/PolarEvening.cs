@@ -42,16 +42,15 @@ public sealed class PolarEvening : MonoBehaviour
         }
         mesh.vertices=vertices; mesh.uv=corners;
         sole=new Mesh{name="Boot sole"};
-        var points=new Vector3[12];
-        int[] triangles=new int[30];
-        for(int i=0;i<12;i++)
-        {
-            float a=i*Mathf.PI/6;
-            points[i]=new Vector3(.093f*Mathf.Cos(a),0,.169f*Mathf.Sin(a));
-            if(i<10){triangles[i*3+1]=i+2; triangles[i*3+2]=i+1;}
-        }
+        // Rounded toe, narrow waist and a separate heel.
+        var points=new[]{new Vector3(-.072f,0,-.013f),new Vector3(-.092f,0,.082f),
+            new Vector3(-.069f,0,.141f),new Vector3(-.03f,0,.162f),new Vector3(.045f,0,.154f),
+            new Vector3(.081f,0,.116f),new Vector3(.084f,0,.034f),new Vector3(.062f,0,-.012f),
+            new Vector3(-.064f,0,-.047f),new Vector3(.065f,0,-.046f),new Vector3(.061f,0,-.119f),
+            new Vector3(.031f,0,-.14f),new Vector3(-.036f,0,-.14f),new Vector3(-.063f,0,-.122f)};
+        int[] triangles={0,1,2,0,2,3,0,3,4,0,4,5,0,5,6,0,6,7,8,9,10,8,10,11,8,11,12,8,12,13};
         sole.vertices=points; sole.triangles=triangles; sole.RecalculateNormals();
-        track=new Material(owner.paint); track.SetColor("_BaseColor",new Color(.44f,.56f,.76f));
+        track=new Material(owner.paint); track.SetColor("_BaseColor",new Color(.59f,.69f,.86f));
         previous=transform.position;
         boots=gameObject.AddComponent<AudioSource>();
         var random=new System.Random(87);
@@ -84,7 +83,7 @@ public sealed class PolarEvening : MonoBehaviour
         if(moving && body.isGrounded && step.sqrMagnitude<2)
         {
             stride+=step.magnitude;
-            if(stride>.84f)
+            if(stride>.73f)
             {
                 stride=0;
                 var point=pos+transform.right*(footprintIndex%2==0?.113f:-.113f);
@@ -92,8 +91,9 @@ public sealed class PolarEvening : MonoBehaviour
                 {
                     if(hit.transform.name=="Shelf" && WorldRoute.Region(pos)!=6)
                     {
-                        prints[footprintIndex]=Matrix4x4.TRS(hit.point+hit.normal*.064f,
-                            Quaternion.FromToRotation(Vector3.up,hit.normal)*transform.rotation,Vector3.one);
+                        prints[footprintIndex]=Matrix4x4.TRS(hit.point+hit.normal*.042f,
+                            Quaternion.FromToRotation(Vector3.up,hit.normal)*transform.rotation*
+                                Quaternion.Euler(0,footprintIndex%2==0?6:-6,0),Vector3.one);
                         ages[footprintIndex]=9; footprintIndex=(footprintIndex+1)%prints.Length;
                     }
                     boots.pitch=1+.12f*Mathf.Sin(pos.x*21+pos.z*13);
