@@ -207,7 +207,7 @@ public sealed partial class MarketAdventure : MonoBehaviour
             var route=Story && Story.Trail ? Story.Trail.Route : null;
             if(route && route.AtlasOpen) return;
             winterHud.DrawDamage(winter.Vitals);
-            if(route) route.JourneyHud();
+            if(route) route.JourneyHud(notice,noticeUntil-Time.unscaledTime);
             else if(Story)
             {
                 var left = Mathf.CeilToInt(winter.Vitals.MinutesLeft);
@@ -217,7 +217,7 @@ public sealed partial class MarketAdventure : MonoBehaviour
             if(!route) winterHud.Draw(winter, English);
             if (nearby != null)
                 DrawTargetBadge(nearby, GameOptions.Current.interact + "   " + nearby.Prompt(this));
-            if (Time.unscaledTime < noticeUntil) WinterUI.Badge(route?new Rect(Screen.width*.5f-190,16,380,46):new Rect(16,16,320,28),notice);
+            if (!route && Time.unscaledTime < noticeUntil) WinterUI.Badge(new Rect(16,16,320,28),notice);
             return;
         }
 

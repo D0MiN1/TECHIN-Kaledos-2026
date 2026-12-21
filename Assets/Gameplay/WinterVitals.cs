@@ -8,7 +8,9 @@ public sealed class WinterVitals
     public const float LowHealth = .30f;
     public const float FlashSeconds = .48f;
     [System.NonSerialized] private float lastHit = float.NegativeInfinity;
-    public bool IsHurt => Health > 0 && Health <= LowHealth;
+    // Ignore floating point noise at whole percentages, while keeping a living player above 0%.
+    public int HealthPercent => Health <= 0 ? 0 : Mathf.Max(1, Mathf.CeilToInt(Health * 100 - .0001f));
+    public bool IsHurt => Health > 0 && HealthPercent <= Mathf.RoundToInt(LowHealth * 100);
     public float HitFlash(float now)
     {
         float fade = Mathf.Clamp01(1 - (now - lastHit) / FlashSeconds);

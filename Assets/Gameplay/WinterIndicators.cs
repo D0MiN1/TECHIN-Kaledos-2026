@@ -6,7 +6,7 @@ public sealed partial class WorldRoute
 {
     enum Mark { Heart, Shard, Key, Bell, Wave }
     static Texture2D marks, shadow;
-    static GUIStyle figure, right, smallRight, detail;
+    static GUIStyle figure, right, smallRight, detail, prompt;
     static readonly Color outline=new(.022f,.051f,.096f,.89f);
     static readonly Color paper=new(.95f,.97f,1);
     static readonly Color health=new(1,.44f,.38f);
@@ -19,6 +19,7 @@ public sealed partial class WorldRoute
         figure=new GUIStyle(Heading){fontSize=28};
         right=new GUIStyle(figure){alignment=TextAnchor.MiddleRight};
         detail=new GUIStyle(Copy){fontSize=16,wordWrap=false,padding=new RectOffset(),alignment=TextAnchor.MiddleLeft};
+        prompt=new GUIStyle(detail){alignment=TextAnchor.MiddleCenter,fontSize=18,wordWrap=true};
         smallRight=new GUIStyle(detail){alignment=TextAnchor.MiddleRight};
         const int n=64;
         shadow=new Texture2D(n,n,TextureFormat.RGBA32,false){wrapMode=TextureWrapMode.Clamp,hideFlags=HideFlags.HideAndDontSave};
@@ -64,7 +65,7 @@ public sealed partial class WorldRoute
         Text(x+1,y+1.5f,width,34,text,font,outline);
         Text(x,y,width,34,text,font,col);
     }
-    public void JourneyHud()
+    public void JourneyHud(string notice, float remaining)
     {
         if(AtlasOpen || Event.current.type!=EventType.Repaint || region<0) return;
         PrepareMarks();
@@ -87,10 +88,23 @@ public sealed partial class WorldRoute
         Icon(Mark.Shard,w-121,64,23,Gold);
         InkText(w-100,58,64,$"{story.Count} / 12",smallRight,Gold);
 
+        if(remaining>0 && !string.IsNullOrEmpty(notice))
+        {
+            var tint=GUI.color;
+            float width=Min(w-548,608);
+            float fade=SmoothStep(0,1,Min(remaining/.38f,(3-remaining)/.14f));
+            GUI.color=new Color(1,1,1,fade);
+            Corner(w*.5f-width*.62f,0,-width*.62f,122);
+            Corner(w*.5f,0,width*.62f,122);
+            Text((w-width)*.5f+1,19,width,56,notice,prompt,outline);
+            Text((w-width)*.5f,17,width,56,notice,prompt,Snow);
+            GUI.color=tint;
+        }
+
         Icon(Mark.Heart,30,h-61,30,health);
         WinterUI.Fill(new Rect(68,h-51,158,10),outline);
         WinterUI.Fill(new Rect(70,h-49,154*Clamp01(v.Health),6),health);
-        InkText(226,h-63,53,$"{CeilToInt(v.Health*100)}%",smallRight,Snow);
+        InkText(226,h-63,53,$"{v.HealthPercent}%",smallRight,Snow);
 
         bool locked=story.Trail.Gate.Locked;
         InkText(w-246,h-94,178,locked?player.T("Raktas","Key")+$"   {story.Trail.Gate.Count}/3" :

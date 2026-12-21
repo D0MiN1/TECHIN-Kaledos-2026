@@ -28,6 +28,22 @@ public sealed class HealthTests
     }
 
     [Test]
+    public void AccumulatedHitsKeepDisplayedHealthAndWarningInSync()
+    {
+        var v = new WinterVitals(Balance);
+        v.TakeDamage(.15f);
+        v.TakeDamage(.65f);
+        Assert.AreEqual(20, v.HealthPercent);
+        v.Heal(Balance.medicine);
+        Assert.AreEqual(65, v.HealthPercent);
+        v.TakeDamage(.35f);
+        Assert.AreEqual(30, v.HealthPercent);
+        Assert.IsTrue(v.IsHurt);
+        v.Health = .001f;
+        Assert.AreEqual(1, v.HealthPercent);
+    }
+
+    [Test]
     public void FlashRestartsOnRepeatedHitsAndLowHealthClearsAfterHealing()
     {
         var v = new WinterVitals(Balance);

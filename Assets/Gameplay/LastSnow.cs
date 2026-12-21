@@ -21,6 +21,7 @@ public sealed partial class MarketAdventure
 
     bool DefeatScreen()
     {
+        if(Supplies.Winter.Vitals.Health<=0) winterHud.DrawDamage(Supplies.Winter.Vitals);
         if(defeatTime<0) return false;
         Prepare();
         float t=DefeatAge;
