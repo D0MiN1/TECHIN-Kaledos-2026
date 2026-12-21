@@ -1,9 +1,9 @@
 # Architektūra
-Techin.Gameplay yra vykdymo C# modulis, naudojantis Unity Input System ir 3D Physics. ExplorerController valdo CharacterController, greitėjimą, šlaitus, pasukimą, ištvermę ir kritimo atstatymą. MainWorld naudoja ThirdPersonCamera, perspektyvinę projekciją ir sferinę kliūčių patikrą LateUpdate. Animator judėjimą sieja su faktiniu greičiu. Kameros yaw taip pat lemia judėjimo bazę.
+Techin.Gameplay yra vykdymo C# modulis, naudojantis Unity Input System ir 3D Physics. ExplorerController valdo CharacterController, greitėjimą, šlaitus, pasukimą ir kritimo atstatymą. MainWorld naudoja ThirdPersonCamera, perspektyvinę projekciją ir sferinę kliūčių patikrą LateUpdate. Animator judėjimą sieja su faktiniu greičiu. Kameros yaw taip pat lemia judėjimo bazę.
 ProximityTarget atrenka pasiekiamą MarketVendor pagal atstumą ir tiesioginį matomumą. MarketAdventure valdo dialogą, inventorių, gebėjimus, d20 atlygį ir LT/EN sąsają. Esami PlayerPrefs raktai TECHIN.WinterMarket.v1 ir TECHIN.Language išlaikyti. Grafikos profiliai yra ProjectSettings ir Assets/Settings.
 Assets/Tests/EditMode tikrina kameros bazę, sąveikos atstumą, sienas ir prototipo turinį. IsometricLab yra izoliuota bandymų scena su tikru valdikliu, kiosku, siena ir 15° rampa.
 
-ExplorerInput skaito klaviatūrą ir analoginę pultelio svirtį. ExplorerController naudoja ExplorerCamera.GroundDirection ir valdo CharacterController kapsulę. Keičiant projekciją galima priskirti kitą ExplorerCamera komponentą. Kamera valdo žymeklį, o perspektyvinis režimas gali naudoti Perspective Fov. IsometricCamera naudoja ortografinį dydį. ExplorerStamina valdo bėgimo sąnaudas, atsigavimą ir išsekimo slenkstį. MarketAdventure.BlocksInput sustabdo veikėjo ir kameros įvestį meniu metu.
+ExplorerInput skaito klaviatūrą ir analoginę pultelio svirtį. ExplorerController naudoja ExplorerCamera.GroundDirection ir valdo CharacterController kapsulę. Keičiant projekciją galima priskirti kitą ExplorerCamera komponentą. Kamera valdo žymeklį, o perspektyvinis režimas gali naudoti Perspective Fov. IsometricCamera naudoja ortografinį dydį. MarketAdventure.BlocksInput sustabdo veikėjo ir kameros įvestį meniu metu.
 
 Senose izometrinėse scenose WallDissolve atvaizduoja 256 × 256 ortografinį pasaulio fragmentą ties veikėju. Gylio testas ir apskrita kaukė su 80 % skaidrumu rodo šį vaizdą tik ant veikėją užstojančių paviršių. Pagrindinės kameros kirpimo plokštuma išlieka stabili.
 
@@ -12,7 +12,7 @@ WorldTarget registruoja aktyvius sąveikos objektus. ProximityTarget atrenka art
 WinterItems yra ItemCatalog ScriptableObject su stabiliais ID, LT/EN pavadinimais, kategorijomis, veiksmais, svoriu gramais ir krūvelės riba. ItemStore naudojamas ir krepšiui, ir skrynioms. Perkėlimas patikrina visą kiekį bei paskirties talpą prieš keisdamas šaltinį. Capture ir Restore perduoda JSON tinkamą ID ir kiekių kopiją. Būsimame išsaugojime krepšį reikės susieti su įrangos būsena, pasaulio paėmimais ir konkrečių konteinerių ID tame pačiame įraše. Turgaus dovanoms toliau naudojamas esamas užduočių progreso įrašas.
 ItemSpec saugo stačiakampio matmenis ir originalią ikoną. ItemStore tikrina langelių užimtumą, sukimą, svorio ribą ir krūvelių sujungimą. Pirmos versijos Snapshot išsaugo koordinates bei pasukimą. Ankstesnės kopijos be koordinačių automatiškai išdėstomos, jeigu telpa.
 
-WinterBalance aprašo tris sunkumus, penkis orus, atsargas, laikrodį, poveikį ir ištvermę. WinterSession naudoja valdiklio laiką ir pagal nutylėjimą kas 0,5 s atnaujina WinterVitals, kurą, orus ir šilumos zonas. Sąrašai surenkami pradžioje. Poilsis vykdo tą pačią simuliaciją. Žiemai sukurtas vienas vietinis sniego emiteris. Rūko ir dalelių nustatymai keičiami keičiantis orui arba įeinant į patalpą. HUD naudoja tas pačias žaidimo reikšmes. Būsena priklauso dabartiniam seansui.
+`WinterBalance` nustato pradinę sveikatą, vaistinėlės poveikį, penkias oro būsenas, laikrodį ir krosnelės užduoties sąnaudas. `WinterSession` kas 0,5 s atnaujina orus ir laikrodį. `WinterVitals.TakeDamage` sumažina sveikatą ir pažymi smūgio laiką. `WinterHud` po smūgio 0,48 s rodo blėstantį raudoną sluoksnį. Likus iki 30 % sveikatos kraštai išlieka raudoni. Laikinas smūgio efektas neįrašomas į išsaugojimo failą.
 
 ## Meninės scenos sandara
 
@@ -20,17 +20,17 @@ WinterBalance aprašo tris sunkumus, penkis orus, atsargas, laikrodį, poveikį 
 
 ## Teritorijų moduliai
 
-Pirmą teritoriją sudaro atskiras `Assets/World/VillageTrail.prefab` ir žaidžiama `VillageTrail` scena. Modulis saugo vietines objektų koordinates, kelius, kliūtis, šilumos šaltinius, slėptuvę ir resursus. Scenoje lieka bendras veikėjas, kamera ir apšvietimas. Naują teritoriją galima projektuoti atskiroje scenoje ir pakartotinai naudoti tuos pačius modelius. Kelionės tarp būsimų teritorijų ir įkėlimas dalimis dar neįgyvendinti.
+Pirmą teritoriją sudaro atskiras `Assets/World/VillageTrail.prefab` ir žaidžiama `VillageTrail` scena. Modulis saugo vietines objektų koordinates, kelius, kliūtis, žibintus, slėptuvę ir resursus. Scenoje lieka bendras veikėjas, kamera ir apšvietimas. Naują teritoriją galima projektuoti atskiroje scenoje ir pakartotinai naudoti tuos pačius modelius. Kelionės tarp būsimų teritorijų ir įkėlimas dalimis dar neįgyvendinti.
 
 `TECHIN/World/Bake village trail` redaktoriuje išsaugo rankomis išdėstytą modulį bei sceną. Pakartotinis generavimas perrašo šiuos du rezultatus. Žaidimo metu pasaulis jau būna paruoštas. Trukdį prie kelio valdo tas pats `StickySnowdrift` komponentas kaip ir turguje.
 
 ## Istorijos progresas
 
-`WaystarStory` yra konfigūruojamas šukių ir užduočių katalogas. Šukės ID susieja įrašą su scenos objektu. Reikalaujamas įvykis ir mažiausia šiluma valdo paėmimą. Užduoties duomenys jungia šukių skaičių ir įvykių sąrašą. Laiškai, liudytojo pokalbis, krosnelė ir diskas registruoja įvykius per esamą E sąveiką. Žurnalas prieinamas pauzės meniu. `StoryCampaign` aktyvus istorijos scenoje. Pergalę patvirtina kelrodis po dvylikto unikalaus radinio.
+`WaystarStory` yra konfigūruojamas šukių ir užduočių katalogas. Šukės ID susieja įrašą su scenos objektu. Reikalaujamas įvykis atrakina šukę. Užduoties duomenys jungia šukių skaičių ir įvykių sąrašą. Laiškai, liudytojo pokalbis, krosnelė ir diskas registruoja įvykius per esamą E sąveiką. Žurnalas prieinamas pauzės meniu. `StoryCampaign` aktyvus istorijos scenoje. Pergalę patvirtina kelrodis po dvylikto unikalaus radinio.
 
-Laikrodį valdo `WinterVitals.MinutesLeft`, `WinterBalance.gameMinutesPerSecond` ir sudėtingumo daugiklis. `WaystarStory.trialMinutes` nustato pradinį laiką iki vidurnakčio, o `searchSeconds` nustato šukės paieškos kainą simuliacijos sekundėmis. Skaitymas, pokalbiai, inventorius ir pauzė stabdo laikrodį. Poilsis bei laukimas praleidžia laiką per išgyvenimo simuliaciją.
+Laikrodį valdo `WinterVitals.MinutesLeft`, `WinterBalance.gameMinutesPerSecond` ir sudėtingumo daugiklis. `WaystarStory.trialMinutes` nustato pradinį laiką iki vidurnakčio, o `searchSeconds` nustato šukės paieškos kainą simuliacijos sekundėmis. Skaitymas, pokalbiai, inventorius ir pauzė stabdo laikrodį. Laukimas bandymų scenoje pasuka laikrodį iki vidurnakčio.
 
-Istorijos meniu leidžia ranka įrašyti vieną kontrolinį tašką. Jame saugomi unikalūs radiniai, istorijos įvykiai, inventorius, veikėjo padėtis, gyvybiniai rodikliai, likęs laikas, orai, sunkumas ir užregistruotų scenos objektų būsenos. Istorijos įrašas turi atskirą raktą nuo turgaus gebėjimų. Norint tęsti, pradiniame istorijos lange pasirenkamas išsaugotas žygis.
+Istorijos meniu leidžia ranka įrašyti vieną kontrolinį tašką. Jame saugomi unikalūs radiniai, istorijos įvykiai, inventorius, veikėjo padėtis, sveikata, likęs laikas, orai, sunkumas ir užregistruotų scenos objektų būsenos. Istorijos įrašas turi atskirą raktą nuo turgaus gebėjimų. Norint tęsti, pradiniame istorijos lange pasirenkamas išsaugotas žygis.
 
 ## Grinčo trukdžių infrastruktūra
 
@@ -40,7 +40,7 @@ Fazės yra užrakinta, prieinama, sutikta ir įvykdyta. Istorijos režime jos nu
 
 ## Žygio failai ir nustatymai
 
-`JourneyFiles` saugo vieną žygį Unity `persistentDataPath` kataloge. Failo vardas nustatomas pagal lizdo rakto SHA-256. Įrašomas laikinas failas, patikrinama turinio kontrolinė suma, tada pakeičiamas pagrindinis failas ir išlaikoma ankstesnė kopija su plėtiniu `.bak`. Pirmam įrašui sukuriama identiška kopija. Skaitymo eilė – pagrindinis failas, atsarginė kopija, senasis PlayerPrefs įrašas. V2 papildo V1 duomenis ištverme, apranga, įrankiu ir išmestais daiktais. Pusnių progresas lieka įvykių registre, varvekliai turi atskiras būsenas.
+`JourneyFiles` saugo vieną žygį Unity `persistentDataPath` kataloge. Failo vardas nustatomas pagal lizdo rakto SHA-256. Įrašomas laikinas failas, patikrinama turinio kontrolinė suma, tada pakeičiamas pagrindinis failas ir išlaikoma ankstesnė kopija su plėtiniu `.bak`. Pirmam įrašui sukuriama identiška kopija. Skaitymo eilė – pagrindinis failas, atsarginė kopija, senasis PlayerPrefs įrašas. V3 išlaiko V2 įrankį ir išmestus daiktus. Skaitant V1 ir V2 iš kuprinės bei išmestų daiktų pašalinami tik `food`, `water` ir `coat`. Senieji poreikių laukai ignoruojami. Pusnių progresas lieka įvykių registre, varvekliai turi atskiras būsenas.
 
 `TECHIN.Options.v1` yra atskiras PlayerPrefs raktas. Vaizdo nuostatos taikomos vykdymo metu sukurtai URP profilio kopijai, kamerai, apšvietimui ir orų efektams. Aplinkos šešėliavimo pasirinkimas priklauso nuo aktyvaus rendererio funkcijų. `WinterSound` kuria varpelių melodiją, vėjo foną ir istorijos įvykių skambesį.
 

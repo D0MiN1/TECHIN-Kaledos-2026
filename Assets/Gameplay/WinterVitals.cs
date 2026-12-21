@@ -5,6 +5,15 @@ public sealed class WinterVitals
 {
     public float Health, MinutesLeft;
     public event System.Action Midnight;
+    public const float LowHealth = .30f;
+    public const float FlashSeconds = .48f;
+    [System.NonSerialized] private float lastHit = float.NegativeInfinity;
+    public bool IsHurt => Health > 0 && Health <= LowHealth;
+    public float HitFlash(float now)
+    {
+        float fade = Mathf.Clamp01(1 - (now - lastHit) / FlashSeconds);
+        return fade * fade;
+    }
     public bool Ended => Health <= 0 || MinutesLeft <= 0;
     public WinterVitals(WinterBalance balance)
     {
@@ -23,6 +32,7 @@ public sealed class WinterVitals
     {
         if (Ended || !(amount > 0)) return;
         Health = Mathf.Max(0, Health - amount);
+        lastHit = Time.unscaledTime;
     }
 
     public void Heal(float amount)

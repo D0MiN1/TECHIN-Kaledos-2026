@@ -28,6 +28,25 @@ public sealed class HealthTests
     }
 
     [Test]
+    public void FlashRestartsOnRepeatedHitsAndLowHealthClearsAfterHealing()
+    {
+        var v = new WinterVitals(Balance);
+        float now = Time.unscaledTime;
+        v.TakeDamage(0);
+        Assert.Zero(v.HitFlash(now));
+        v.TakeDamage(.7f);
+        Assert.AreEqual(1, v.HitFlash(now), .001f);
+        Assert.Greater(v.HitFlash(now+.2f), 0);
+        Assert.Zero(v.HitFlash(now+1));
+        Assert.IsTrue(v.IsHurt);
+        v.TakeDamage(.1f);
+        Assert.AreEqual(1, v.HitFlash(Time.unscaledTime), .001f);
+        Assert.IsTrue(v.IsHurt);
+        v.Heal(Balance.medicine);
+        Assert.IsFalse(v.IsHurt);
+    }
+
+    [Test]
     public void DeadlineStillEndsTheJourneyOnce()
     {
         var v = new WinterVitals(Balance);
@@ -60,6 +79,8 @@ public sealed class HealthTests
                 ""nodes"":[],""drops"":[{""item"":""food""}],""weather"":{""secondsLeft"":10}}";
             Assert.IsTrue(JourneyFiles.Write(key, json));
             Assert.IsTrue(s.LoadCheckpoint());
+            Assert.IsTrue(p.Winter.Vitals.IsHurt);
+            Assert.Zero(p.Winter.Vitals.HitFlash(Time.unscaledTime), "Loading is not an impact.");
             Assert.AreEqual("axe", p.Tool);
             Assert.AreEqual(2, p.Bag.StackCount);
             Assert.AreEqual(1, p.Bag.Count("shard"));

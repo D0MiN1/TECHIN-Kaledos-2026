@@ -59,7 +59,11 @@ public sealed partial class MarketAdventure : MonoBehaviour
     public void ReadLetter(string text, bool spoken = false) { dialogue = spoken; letter = text; Switch(Page.Letter); }
     private Page page;
     private readonly MarketDie rollDie = new MarketDie();
-    private void OnDestroy() => rollDie.Dispose();
+    private void OnDestroy()
+    {
+        winterHud.Dispose();
+        rollDie.Dispose();
+    }
     private string result;
     private Vector2 scroll;
     private readonly WinterHud winterHud = new();
@@ -202,6 +206,7 @@ public sealed partial class MarketAdventure : MonoBehaviour
         {
             var route=Story && Story.Trail ? Story.Trail.Route : null;
             if(route && route.AtlasOpen) return;
+            winterHud.DrawDamage(winter.Vitals);
             if(route) route.JourneyHud();
             else if(Story)
             {
