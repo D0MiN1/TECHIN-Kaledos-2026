@@ -17,62 +17,50 @@ MonoBehaviour:
     lt: Perskilusio akmens šukė
     en: Split Stone shard
     requiredEvent: 
-    minimumWarmth: 0
   - id: hoarfrost
     lt: Šerkšno šukė
     en: Hoarfrost shard
     requiredEvent: 
-    minimumWarmth: 0
   - id: gate
     lt: Vartų šukė
     en: Gatepost shard
     requiredEvent: 
-    minimumWarmth: 0
   - id: blue-ice
     lt: Mėlyno ledo šukė
     en: Blue Ice shard
     requiredEvent: letter
-    minimumWarmth: 0
   - id: fox-track
     lt: Lapės pėdos šukė
     en: Fox Track shard
     requiredEvent: courier
-    minimumWarmth: 0
   - id: deep-snow
     lt: Pusnies šukė
     en: Snowdrift shard
     requiredEvent: 
-    minimumWarmth: 0
   - id: postmark
     lt: Pašto ženklo šukė
     en: Postmark shard
     requiredEvent: letter
-    minimumWarmth: 0
   - id: ember
     lt: Žarijos šukė
     en: Ember shard
     requiredEvent: stove
-    minimumWarmth: 0.65
   - id: north
     lt: Šiaurinė šukė
     en: North shard
     requiredEvent: courier
-    minimumWarmth: 0
   - id: moon
     lt: Mėnulio šukė
     en: Moon shard
     requiredEvent: dial
-    minimumWarmth: 0
   - id: old-dial
     lt: Senojo disko šukė
     en: Old Dial shard
     requiredEvent: dial
-    minimumWarmth: 0
   - id: hearth
     lt: Židinio šukė
     en: Hearth shard
     requiredEvent: stove
-    minimumWarmth: 0
   quests:
   - lt: Surask dvylika šukių
     en: Recover twelve shards

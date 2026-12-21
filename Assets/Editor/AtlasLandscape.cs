@@ -192,7 +192,6 @@ internal static partial class Atlas
         LightAt(Group("Firelight",x,z,.8f),new Color(1,.36f,.09f),5,5);
         root.GetChild(root.childCount-1).SetParent(flame,true);
         flame.gameObject.SetActive(lit);
-        if(lit) t.gameObject.AddComponent<WinterHeat>();
         if(lit) Object.DestroyImmediate(fire);
         for(int i=0;i<7;i++)
             Prop("Snowcap boulder",x+.62f*Cos(i*.898f),z+.62f*Sin(i*.898f),.31f,i*51);

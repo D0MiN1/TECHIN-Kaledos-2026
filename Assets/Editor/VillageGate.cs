@@ -15,12 +15,11 @@ internal static partial class Atlas
         {
             shard.requiredEvent=shard.id switch {
                 "split-stone"=>"echo.wood", "hoarfrost"=>"echo.lake", "postmark"=>"echo.brass",
-                "gate"=>"letter", "ember"=>"warm-stove", "blue-ice"=>"challenge-06.completed",
+                "gate"=>"letter", "ember"=>"stove", "blue-ice"=>"challenge-06.completed",
                 "fox-track"=>"challenge-15.completed", "deep-snow"=>"challenge-08.completed",
                 "north"=>"challenge-12.completed", "hearth"=>"challenge-10.completed",
                 "moon"=>"archive", "old-dial"=>"dial", _=>throw new System.ArgumentException(shard.id)
             };
-            shard.minimumWarmth=0;
         }
         var quest=book.quests.Single(q=>q.events.Contains("challenge-05.completed"));
         quest.lt="Surink tris rakto dalis prie varpų ir atrakink miestelį";

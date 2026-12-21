@@ -77,7 +77,7 @@ public sealed class LostPenguins : TrailStop
             if(cooldown<=0 && (bird.position-Player.transform.position).sqrMagnitude<1.4f)
             {
                 var v=Player.Supplies.Winter.Vitals;
-                v.Health=Mathf.Max(0,v.Health-.035f); cooldown=1.6f;
+                v.TakeDamage(.035f); cooldown=1.6f;
             }
         }
     }

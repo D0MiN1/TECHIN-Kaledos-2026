@@ -63,8 +63,7 @@ public sealed partial class MarketAdventure : MonoBehaviour
     private string result;
     private Vector2 scroll;
     private readonly WinterHud winterHud = new();
-    private ExplorerStamina stamina;
-    private void Start() { stamina = GetComponent<ExplorerStamina>(); InitializeMenus(); }
+    private void Start() => InitializeMenus();
     public bool BlocksMovement => page != Page.World || Supplies.Winter.Vitals.Ended || (Story && Story.State != JourneyState.Playing);
     private int resumeFrame = -1;
     public bool BlocksInput => BlocksMovement || resumeFrame == Time.frameCount;
@@ -112,11 +111,7 @@ public sealed partial class MarketAdventure : MonoBehaviour
         {
             if(TryGetComponent<ExplorerController>(out var actor))
                 actor.Reach(nearby is SupplyTarget {kind:SupplyKind.Resource or SupplyKind.Pickup});
-            if (kb.leftShiftKey.isPressed && nearby is SupplyTarget fire && fire.kind == SupplyKind.Fire && fire.Activated)
-            {
-                if (!fire.Refuel(Supplies)) Notify(T("Reikia malkų arba laužavietė jau pilna.", "Needs wood or the fire is full."));
-            }
-            else nearby.Interact(this);
+            nearby.Interact(this);
         }
     }
 
@@ -207,14 +202,14 @@ public sealed partial class MarketAdventure : MonoBehaviour
         {
             var route=Story && Story.Trail ? Story.Trail.Route : null;
             if(route && route.AtlasOpen) return;
-            if(route) route.JourneyHud(stamina ? stamina.Fraction : 1);
+            if(route) route.JourneyHud();
             else if(Story)
             {
                 var left = Mathf.CeilToInt(winter.Vitals.MinutesLeft);
                 WinterUI.Badge(new Rect(Screen.width-255,10,245,30),
                     T("Šukės ", "Shards ") + Story.Count + "/12 · " + left + T(" min iki vidurnakčio"," min to midnight"));
             }
-            if(!route) winterHud.Draw(winter, stamina ? stamina.Fraction : 1, English);
+            if(!route) winterHud.Draw(winter, English);
             if (nearby != null)
                 DrawTargetBadge(nearby, GameOptions.Current.interact + "   " + nearby.Prompt(this));
             if (Time.unscaledTime < noticeUntil) WinterUI.Badge(route?new Rect(Screen.width*.5f-190,16,380,46):new Rect(16,16,320,28),notice);
@@ -259,7 +254,7 @@ public sealed partial class MarketAdventure : MonoBehaviour
             for (int i = 0; i < 3; i++)
             {
                 var mode = (WinterMode)i;
-                string label = i == 0 ? "Story" : i == 1 ? "Survival" : "Hardcore";
+                string label = i == 0 ? T("Istorija","Story") : i == 1 ? T("Nuotykis","Adventure") : T("Sunkus","Hardcore");
                 if (GUILayout.Button(label, winter.Mode == mode ? WinterUI.Selected : WinterUI.Button)) winter.Mode = mode;
             }
             GUILayout.EndHorizontal();
@@ -282,7 +277,6 @@ public sealed partial class MarketAdventure : MonoBehaviour
                     string condition = s.requiredEvent switch {
                         "letter"=>T("laiškas","letter"), "dial"=>T("laiškas ir diskas","letter and dial"),
                         "courier"=>T("laiškanešys","courier"), "stove"=>T("užkurta krosnelė","stove lit"),
-                        "warm-stove"=>T("užkurk krosnelę ir sušilk iki 65 %","light stove and reach 65% warmth"),
                         "archive"=>T("skaityk archyvo laišką","read archive letter"),
                         "echo.wood"=>T("miško varpas","forest bell"),
                         "echo.lake"=>T("ežero varpas","lake bell"),
@@ -294,7 +288,6 @@ public sealed partial class MarketAdventure : MonoBehaviour
                         "challenge-12.completed"=>T("įmink sargo mįslę","solve the keeper's riddle"),
                         "challenge-15.completed"=>T("pakartok eglių seką","repeat the tree pattern"), _=>"" };
                     if(Story.Trail.Route) condition+=" · "+Story.Trail.Route.Clue(s.id);
-                    if(s.minimumWarmth>0) condition += " · " + T("šiluma ","warmth ") + s.minimumWarmth.ToString("P0");
                     Body((Story.HasShard(s.id) ? "✓ " : "○ ") + T(s.lt,s.en) + "  " + condition);
                 }
         }

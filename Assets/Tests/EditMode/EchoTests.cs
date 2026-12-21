@@ -33,17 +33,17 @@ public class EchoTests
                 var target=ProximityTarget.Nearest(s.transform,WorldTarget.Active,2.8f);
                 Assert.IsNotNull(target);
                 Assert.AreEqual(t.GetComponent<TrailAction>(),target);
-                p.Supplies.Winter.Vitals.Warmth=.25f;
+                p.Supplies.Winter.Vitals.Health=.25f;
                 target.Interact(p);
                 Assert.AreEqual(i+1,r.Voices);
                 Assert.AreEqual(i+1,s.Trail.Gate.Count);
-                Assert.AreEqual(.49f,p.Supplies.Winter.Vitals.Warmth,.001f);
+                Assert.AreEqual(.49f,p.Supplies.Winter.Vitals.Health,.001f);
                 float left=r.Cooldown;
                 yield return null; yield return null;
                 Assert.AreEqual(left,r.Cooldown);
                 p.ReturnToWorld();
                 target.Interact(p);
-                Assert.AreEqual(.49f,p.Supplies.Winter.Vitals.Warmth,.001f);
+                Assert.AreEqual(.49f,p.Supplies.Winter.Vitals.Health,.001f);
                 p.ReturnToWorld();
             }
             s.saveKey=key;
@@ -59,10 +59,10 @@ public class EchoTests
             Assert.IsTrue(s.Trail.Gate.Locked);
             Assert.AreEqual(3,s.Trail.Gate.Count);
             var v=s.GetComponent<MarketAdventure>().Supplies.Winter.Vitals;
-            float before=v.Warmth;
+            float before=v.Health;
             Assert.IsTrue(r.SoundCompass());
             Assert.AreEqual(9,r.Cooldown,.2f);
-            Assert.AreEqual(before+.035f,v.Warmth,.001f);
+            Assert.AreEqual(before,v.Health,.001f);
             Assert.Zero(s.Count);
         }
         finally { JourneyFiles.RemoveTestSlot(key); }

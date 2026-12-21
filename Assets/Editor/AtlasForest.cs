@@ -29,10 +29,8 @@ internal static partial class Atlas
         Grove(-19,46,3,10); Grove(21,46,4,10); Grove(0,59,3,7);
         Hut(-11,28); Hut(12,31,1.29f,-25);
         Camp("hunters",-13.6f,25.3f,true);
-        var hearth=root.Find("hunters").GetComponent<WinterHeat>();
-        hearth.radius=5.5f; hearth.strength=1;
         Cache("wood",-6,26,8); Cache("matches",10,27,3);
-        Cache("water",13,35); Cache("medkit",-14,30);
+        Cache("medkit",-14,30);
         Camp("Lost camp",4,40); Cache("wood",6,41,5);
         Prop("Split rail",5,42,1.2f,17);
         Crag(15.6f,41,1.7f,3,2); Crag(19.8f,41,1.65f,3.8f,2);

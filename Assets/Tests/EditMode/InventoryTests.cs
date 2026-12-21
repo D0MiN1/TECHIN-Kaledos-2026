@@ -22,7 +22,7 @@ public sealed class InventoryTests
             Assert.Greater(item.grams, 0);
             Assert.Greater(item.stackLimit, 0);
         }
-        CollectionAssert.IsSubsetOf(new[] { "wood","matches","food","water","medkit","lantern","battery","axe","coat","shard" }, ids);
+        CollectionAssert.IsSubsetOf(new[] { "wood","matches","medkit","lantern","battery","axe","shard" }, ids);
     }
 
     [Test]
@@ -101,7 +101,7 @@ public sealed class InventoryTests
         yield return new EnterPlayMode();
         var player = Object.FindAnyObjectByType<MarketAdventure>();
         var supplies = player.Supplies;
-        var item = SupplyTarget.CreateDrop(player.transform.position + Vector3.up + Vector3.right, "food");
+        var item = SupplyTarget.CreateDrop(player.transform.position + Vector3.up + Vector3.right, "medkit");
         item.quantity = 2;
         var keyboard = InputSystem.AddDevice<Keyboard>();
         try
@@ -112,16 +112,18 @@ public sealed class InventoryTests
             InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
             yield return null;
             yield return null;
-            Assert.AreEqual(2, supplies.Bag.Count("food"));
+            Assert.AreEqual(2, supplies.Bag.Count("medkit"));
             item.Interact(player);
-            Assert.AreEqual(2, supplies.Bag.Count("food"));
-            player.GetComponent<ExplorerStamina>().Advance(true, 4);
-            Assert.IsTrue(supplies.Use("food"));
-            Assert.IsTrue(supplies.Drop("food"));
-            Assert.IsFalse(supplies.Drop("food"));
-            var dropped = GameObject.Find("Dropped food").GetComponent<SupplyTarget>();
+            Assert.AreEqual(2, supplies.Bag.Count("medkit"));
+            Assert.IsFalse(supplies.Use("medkit"), "A full health bar must not consume a kit.");
+            supplies.Winter.Vitals.TakeDamage(.6f);
+            Assert.IsTrue(supplies.Use("medkit"));
+            Assert.AreEqual(.85f, supplies.Winter.Vitals.Health, .001f);
+            Assert.IsTrue(supplies.Drop("medkit"));
+            Assert.IsFalse(supplies.Drop("medkit"));
+            var dropped = GameObject.Find("Dropped medkit").GetComponent<SupplyTarget>();
             dropped.Interact(player);
-            Assert.AreEqual(1, supplies.Bag.Count("food"));
+            Assert.AreEqual(1, supplies.Bag.Count("medkit"));
         }
         finally { InputSystem.RemoveDevice(keyboard); }
         yield return new ExitPlayMode();

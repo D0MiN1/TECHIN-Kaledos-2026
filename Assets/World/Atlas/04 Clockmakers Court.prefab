@@ -407,7 +407,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8752625268503445472}
-  - component: {fileID: 8387895352137036444}
   m_Layer: 0
   m_Name: kiln
   m_TagString: Untagged
@@ -431,20 +430,6 @@ Transform:
   - {fileID: 2721575120963915516}
   m_Father: {fileID: 6833687382207035871}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &8387895352137036444
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3352621227617447790}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 509f0cd8bd8662941b5d5284bee25a03, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Techin.Gameplay::WinterHeat
-  strength: 0.6
-  radius: 3
 --- !u!1 &3544500962423392380
 GameObject:
   m_ObjectHideFlags: 0
@@ -752,7 +737,6 @@ Transform:
   - {fileID: 4008222980540944038}
   - {fileID: 6117627266141656978}
   - {fileID: 9167240998043878127}
-  - {fileID: 6449197758729549251}
   - {fileID: 3749285751680718998}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -9205,105 +9189,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5000841052894524483, guid: 5423c9dabf6e07b4daf63dca5efdb8d4, type: 3}
   m_PrefabInstance: {fileID: 6779666360885421839}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &6903081114397214307
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 6833687382207035871}
-    m_Modifications:
-    - target: {fileID: 453892153371489184, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 25
-      objectReference: {fileID: 0}
-    - target: {fileID: 453892153371489184, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 453892153371489184, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 90
-      objectReference: {fileID: 0}
-    - target: {fileID: 453892153371489184, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 453892153371489184, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 453892153371489184, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 453892153371489184, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 453892153371489184, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 453892153371489184, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 453892153371489184, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3580223771231490953, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-      propertyPath: m_Name
-      value: food.04 Clockmakers Court.250.900
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 3580223771231490953, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 722776633011865258}
-  m_SourcePrefab: {fileID: 100100000, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
---- !u!23 &1195388168295485148 stripped
-MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: 5718010802966857919, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-  m_PrefabInstance: {fileID: 6903081114397214307}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &6449197758729549251 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 453892153371489184, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-  m_PrefabInstance: {fileID: 6903081114397214307}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &7954246713600054762 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 3580223771231490953, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-  m_PrefabInstance: {fileID: 6903081114397214307}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &722776633011865258
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7954246713600054762}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 57d4bb84beee5a64d9b33cbaab5e3897, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Techin.Gameplay::SupplyTarget
-  kind: 0
-  interactionOffset: {x: 0, y: 0.71, z: 0}
-  focusRenderer: {fileID: 1195388168295485148}
-  itemId: food
-  storyNode: food.04 Clockmakers Court.250.900
-  firstGatherLt: "U\u017Ekurk lau\u017E\u0105 degtuku."
-  firstGatherEn: Light a fire with a match.
-  quantity: 2
-  contents: []
-  linkedDoor: {fileID: 0}
-  letterLt: 
-  letterEn: 
 --- !u!1001 &6938438782935308110
 PrefabInstance:
   m_ObjectHideFlags: 0

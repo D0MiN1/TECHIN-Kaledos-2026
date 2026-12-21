@@ -62,14 +62,9 @@ public sealed class StoryCampaign : MonoBehaviour
             player.Notify(player.T("Žurnale patikrink šios šukės sąlygą.", "Check this shard's requirement in the journal."));
             return false;
         }
-        if(Winter.Vitals.Warmth < entry.minimumWarmth)
-        {
-            player.Notify(player.T("Pirmiausia sušilk prie krosnelės.", "Warm up by the stove first."));
-            return false;
-        }
         var bag = player.Supplies.Bag;
         if (!bag.Add("shard",1)) { player.Notify(player.T("Krepšyje netelpa.", "Bag is full.")); return false; }
-        Winter.Simulate(book.searchSeconds,false,false);
+        Winter.Simulate(book.searchSeconds);
         CheckEnd();
         if(State != JourneyState.Playing) { bag.Remove("shard",1); return false; }
         collected.Add(id);
@@ -93,10 +88,8 @@ public sealed class StoryCampaign : MonoBehaviour
 
     [Serializable] class Checkpoint
     {
-        public int version = 2;
-        public float stamina;
-        public bool canSprint;
-        public string tool, clothing;
+        public int version = 3;
+        public string tool;
         public List<Drop> drops = new();
         public string[] shards, eventsSeen;
         public ItemStore.Snapshot bag;
@@ -110,7 +103,7 @@ public sealed class StoryCampaign : MonoBehaviour
         public List<Node> nodes = new();
     }
     [Serializable] class Drop { public string item; public Vector3 position; }
-    [Serializable] class Node { public string id; public int quantity; public float fuel; public bool active, switched; }
+    [Serializable] class Node { public string id; public int quantity; public bool active, switched; }
     SupplyTarget[] Nodes() => Array.FindAll(FindObjectsByType<SupplyTarget>(FindObjectsInactive.Include),
         node => node.gameObject.scene == gameObject.scene && !string.IsNullOrEmpty(node.storyNode));
     public bool SaveCheckpoint()
@@ -119,17 +112,13 @@ public sealed class StoryCampaign : MonoBehaviour
         var data = new Checkpoint { shards = new List<string>(collected).ToArray(), eventsSeen = new List<string>(eventsSeen).ToArray(),
             vitals = JsonUtility.ToJson(Winter.Vitals), mode = Winter.Mode, weather = Winter.CaptureWeather(), bag = player.Supplies.Bag.Capture(),
             position = transform.position, heading = transform.eulerAngles.y };
-        var endurance = GetComponent<ExplorerStamina>();
-        data.stamina = endurance.Fraction;
-        data.canSprint = endurance.CanSprint;
         data.tool = player.Supplies.Tool;
-        data.clothing = player.Supplies.Clothing;
         foreach (var target in FindObjectsByType<SupplyTarget>(FindObjectsInactive.Exclude))
             if (target.IsDrop) data.drops.Add(new Drop { item=target.itemId, position=target.transform.position });
         var hazards = FindObjectsByType<FallingIcicle>(FindObjectsInactive.Exclude);
         data.trail = Trail.Capture();
         data.icicles = Array.ConvertAll(hazards, hazard => hazard.Capture());
-        foreach(var n in Nodes()) data.nodes.Add(new Node{ id=n.storyNode, quantity=n.quantity, fuel=n.FuelLeft,
+        foreach(var n in Nodes()) data.nodes.Add(new Node{ id=n.storyNode, quantity=n.quantity,
             active=n.gameObject.activeSelf, switched=n.Activated });
         return JourneyFiles.Write(saveKey,JsonUtility.ToJson(data));
     }
@@ -143,20 +132,26 @@ public sealed class StoryCampaign : MonoBehaviour
         try
         {
             var d = JsonUtility.FromJson<Checkpoint>(json);
-            if(d == null || (d.version != 1 && d.version != 2) || d.shards == null || d.eventsSeen == null || d.nodes == null ||
+            if(d == null || (d.version < 1 || d.version > 3) || d.shards == null || d.eventsSeen == null || d.nodes == null ||
                 string.IsNullOrEmpty(d.vitals) || Array.Exists(d.shards,id=>book.Find(id)==null) ||
                 new HashSet<string>(d.shards).Count != d.shards.Length) return false;
+            // Legacy packs can contain items that no longer exist. Leave other stacks in their original cells.
+            if (d.version < 3)
+            {
+                static bool Retired(string id) => id is "food" or "water" or "coat";
+                if (d.bag?.stacks != null) d.bag.stacks = Array.FindAll(d.bag.stacks, s => !Retired(s.id));
+                d.drops?.RemoveAll(drop => drop != null && Retired(drop.item));
+            }
             var restored = new WinterVitals(Winter.Balance);
             JsonUtility.FromJsonOverwrite(d.vitals,restored);
-            if (restored.Ended || !float.IsFinite(restored.MinutesLeft) || !float.IsFinite(d.position.sqrMagnitude) ||
+            if (restored.Ended || !float.IsFinite(restored.Health) || restored.Health > 1 || !float.IsFinite(restored.MinutesLeft) || !float.IsFinite(d.position.sqrMagnitude) ||
                 d.nodes.Exists(n => n == null || n.quantity < 0) || d.bag?.stacks == null ||
-                (d.version == 2 && (d.drops == null || d.drops.Exists(drop => drop == null ||
+                (d.version >= 2 && (d.drops == null || d.drops.Exists(drop => drop == null ||
                 player.Supplies.Bag.Catalog.Find(drop.item) == null || !float.IsFinite(drop.position.sqrMagnitude))))) return false;
             if (!player.Supplies.Bag.Restore(d.bag)) return false;
-            if (d.version == 2)
+            if (d.version >= 2)
             {
-                GetComponent<ExplorerStamina>().Load(d.stamina,d.canSprint);
-                player.Supplies.LoadEquipment(d.tool,d.clothing);
+                player.Supplies.LoadEquipment(d.tool);
                 foreach(var drop in d.drops) SupplyTarget.CreateDrop(drop.position,drop.item);
             }
             JsonUtility.FromJsonOverwrite(d.vitals,Winter.Vitals);
@@ -166,7 +161,7 @@ public sealed class StoryCampaign : MonoBehaviour
             foreach(var n in Nodes())
             {
                 var node=d.nodes.Find(s=>s.id==n.storyNode);
-                if(node!=null) n.RestoreStoryNode(node.quantity,node.fuel,node.active,node.switched);
+                if(node!=null) n.RestoreStoryNode(node.quantity,node.active,node.switched);
                 if(n.itemId=="shard" && HasShard(n.storyNode)) n.gameObject.SetActive(false);
             }
             if (d.icicles != null)

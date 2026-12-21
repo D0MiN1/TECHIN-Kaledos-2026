@@ -16,7 +16,6 @@ public sealed class ExplorerController : MonoBehaviour
     private Vector3 standingCenter, avatarScale;
     private float standingHeight;
     private readonly Collider[] clearance = new Collider[16];
-    public float Stamina => endurance.Fraction;
     public float Speed { get; private set; }
     private CharacterController motor;
     private MarketAdventure adventure;
@@ -25,10 +24,8 @@ public sealed class ExplorerController : MonoBehaviour
     private float fall;
     private bool inDeepSnow;
     private System.Func<string,bool> hasStoryEvent;
-    private ExplorerStamina endurance;
     private void Awake()
     {
-        endurance = GetComponent<ExplorerStamina>() ?? gameObject.AddComponent<ExplorerStamina>();
         spawn=transform.position;
         motor=GetComponent<CharacterController>();
         adventure=GetComponent<MarketAdventure>() ?? gameObject.AddComponent<MarketAdventure>();
@@ -71,7 +68,7 @@ public sealed class ExplorerController : MonoBehaviour
         }
         var input = new ExplorerInput(Keyboard.current, Gamepad.current);
         SetCrouch(input.Crouch);
-        bool sprint = input.Sprint && input.Move.sqrMagnitude > 0 && endurance.CanSprint && !IsCrouched;
+        bool sprint = input.Sprint && input.Move.sqrMagnitude > 0 && !IsCrouched;
         var movement = input.Move;
         if (adventure.Story && adventure.Story.Trail.Reversed) movement.x = -movement.x;
         Vector3 direction = rig ? rig.GroundDirection(movement) : new Vector3(movement.x, 0, movement.y);
@@ -110,10 +107,7 @@ public sealed class ExplorerController : MonoBehaviour
         var collisions = motor.Move((groundTravel + vertical) * Time.deltaTime);
         if ((collisions & CollisionFlags.Above) != 0 && fall > 0) fall = 0;
         Speed=new Vector2(motor.velocity.x,motor.velocity.z).magnitude;
-        bool running = sprint && Speed > moveSpeed * terrainFactor * input.Move.magnitude * .85f;
-        var winter = adventure.Supplies.Winter;
-        endurance.Advance(running, Time.deltaTime, winter.RecoveryFactor);
-        winter.Tick(Time.deltaTime, running);
+        adventure.Supplies.Winter.Tick(Time.deltaTime);
         UpdateAnimator();
         if(transform.position.y<spawn.y-10){motor.enabled=false;transform.position=spawn;motor.enabled=true;travel=Vector3.zero;fall=0;}
     }

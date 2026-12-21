@@ -50,10 +50,11 @@ public sealed class VillageTrailTests
         Walk(motor, 0, 8);
         var stove = Use("Refuge stove", player);
         Assert.IsTrue(stove.Activated);
-        winter.Vitals.Warmth = .4f;
-        winter.Simulate(3, false, false);
+        winter.Vitals.TakeDamage(.6f);
+        winter.Simulate(100);
         Assert.IsTrue(winter.Inside);
-        Assert.Greater(winter.Vitals.Warmth, .4f);
+        Assert.AreEqual(.4f,winter.Vitals.Health,.001f);
+        Assert.IsTrue(stove.Activated, "A story stove does not need refuelling.");
         // Try walking through the rear wall, then return through the actual doorway.
         for(int i=0;i<60;i++) motor.Move(new Vector3(0,-.04f,.12f));
         Assert.Less(player.transform.position.z, 10.4f);

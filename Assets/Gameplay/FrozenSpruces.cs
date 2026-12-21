@@ -43,7 +43,7 @@ public sealed class FrozenSpruces : TrailStop
             {
                 struck=true;
                 var vitals=Player.Supplies.Winter.Vitals;
-                vitals.Health=Mathf.Max(0,vitals.Health-.09f);
+                vitals.TakeDamage(.09f);
             }
         }
         if(Age>=2) Complete();

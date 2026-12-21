@@ -1,6 +1,7 @@
 # TECHIN development rules
 - Communicate in Lithuanian. Write code and meaningful commit messages in English.
-- Build an original single-player Windows x64 full 3D third-person winter survival adventure with C#, a semi-open world, perspective projection and URP. Keep Unity 6000.6.11f1 and URP unchanged without owner approval. Do not switch to a sprite-only or 2D Renderer architecture.
+- Build an original single-player Windows x64 full 3D third-person winter adventure with C#, a semi-open world, perspective projection and URP. Keep Unity 6000.6.11f1 and URP unchanged without owner approval. Do not switch to a sprite-only or 2D Renderer architecture.
+- Keep health as the only player vital. Sprint freely. Retain the story deadline, weather, obstacles, healing and one-time stove objective.
 - Follow GAME_DESIGN.md and the official competition story. Keep the 12-shard deadline at Christmas Eve midnight. Adapt each announced Grinch challenge to that story. Commit each official challenge separately.
 - Prefer installed Unity CLI, Pipeline and C# Editor automation. Verify syntax using local help. Inspect existing systems before changing them and preserve working mechanics, saves and .meta GUIDs.
 - Keep systems small and modular, optimize from the start and record only measured results. Test each completed system, commit separately and push after testing. No force pushes or rewritten history.

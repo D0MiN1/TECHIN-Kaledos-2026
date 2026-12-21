@@ -17,62 +17,50 @@ MonoBehaviour:
     lt: "Perskilusio akmens \u0161uk\u0117"
     en: Split Stone shard
     requiredEvent: echo.wood
-    minimumWarmth: 0
   - id: hoarfrost
     lt: "\u0160erk\u0161no \u0161uk\u0117"
     en: Hoarfrost shard
     requiredEvent: echo.lake
-    minimumWarmth: 0
   - id: gate
     lt: "Vart\u0173 \u0161uk\u0117"
     en: Gatepost shard
     requiredEvent: letter
-    minimumWarmth: 0
   - id: blue-ice
     lt: "M\u0117lyno ledo \u0161uk\u0117"
     en: Blue Ice shard
     requiredEvent: challenge-06.completed
-    minimumWarmth: 0
   - id: fox-track
     lt: "Lap\u0117s p\u0117dos \u0161uk\u0117"
     en: Fox Track shard
     requiredEvent: challenge-15.completed
-    minimumWarmth: 0
   - id: deep-snow
     lt: "Pusnies \u0161uk\u0117"
     en: Snowdrift shard
     requiredEvent: challenge-08.completed
-    minimumWarmth: 0
   - id: postmark
     lt: "Pa\u0161to \u017Eenklo \u0161uk\u0117"
     en: Postmark shard
     requiredEvent: echo.brass
-    minimumWarmth: 0
   - id: ember
     lt: "\u017Darijos \u0161uk\u0117"
     en: Ember shard
-    requiredEvent: warm-stove
-    minimumWarmth: 0
+    requiredEvent: stove
   - id: north
     lt: "\u0160iaurin\u0117 \u0161uk\u0117"
     en: North shard
     requiredEvent: challenge-12.completed
-    minimumWarmth: 0
   - id: moon
     lt: "M\u0117nulio \u0161uk\u0117"
     en: Moon shard
     requiredEvent: archive
-    minimumWarmth: 0
   - id: old-dial
     lt: "Senojo disko \u0161uk\u0117"
     en: Old Dial shard
     requiredEvent: dial
-    minimumWarmth: 0
   - id: hearth
     lt: "\u017Didinio \u0161uk\u0117"
     en: Hearth shard
     requiredEvent: challenge-10.completed
-    minimumWarmth: 0
   quests:
   - lt: "Surask dvylika \u0161uki\u0173"
     en: Recover twelve shards

@@ -1,8 +1,8 @@
 using System;
 using UnityEngine;
 
-public enum ItemCategory { Material, Supply, Tool, Clothing, Quest }
-public enum ItemAction { None, Eat, Equip, Light, Drink, Heal }
+public enum ItemCategory { Material, Supply, Tool, Quest = 4 }
+public enum ItemAction { None, Equip = 2, Light = 3, Heal = 5 }
 
 [Serializable]
 public class ItemSpec

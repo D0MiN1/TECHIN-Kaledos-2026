@@ -165,7 +165,7 @@ public sealed class InventoryGridView
     {
         var s = selected[index];
         var item = selected.Catalog.Find(s.id);
-        bool equipped = p.Supplies.Tool == s.id || p.Supplies.Clothing == s.id;
+        bool equipped = p.Supplies.Tool == s.id;
         GUI.Label(new Rect(24,330,620,30), (p.English ? item.en : item.lt) +
             $"   × {s.count}     {s.count*item.grams/1000f:0.###} kg     {item.width} × {item.height}" +
             (equipped ? p.T("   [naudojama]","   [equipped]") : ""), WinterUI.Body);

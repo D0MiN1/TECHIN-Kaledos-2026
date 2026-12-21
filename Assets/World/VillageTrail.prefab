@@ -7602,30 +7602,8 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 4672301884693986529, guid: 538f1e16013dc2c4d94c343f53e3b413, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 8712398475723478170}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 538f1e16013dc2c4d94c343f53e3b413, type: 3}
---- !u!1 &1453726980814076000 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 4672301884693986529, guid: 538f1e16013dc2c4d94c343f53e3b413, type: 3}
-  m_PrefabInstance: {fileID: 6123757720068703361}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &8712398475723478170
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1453726980814076000}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 509f0cd8bd8662941b5d5284bee25a03, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Techin.Gameplay::WinterHeat
-  strength: 0.6
-  radius: 3
 --- !u!4 &9204975206891049835 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3117987505077786602, guid: 538f1e16013dc2c4d94c343f53e3b413, type: 3}

@@ -19,7 +19,7 @@
 
 **Interpretacija.** Grinčas užpustė kelią į trobelę, rytų ir šiaurės kelius. Ant keterų liko trijų pirštų pėdsakai. Prieš Kūčių vidurnaktį žaidėjas sprendžia, ar bristi trumpesniu keliu, ar rinktis ilgesnį miško taką ir prisirinkti malkų.
 
-**Mechanika.** Pusnyje horizontalus ėjimo, bėgimo ir pritūpusio veikėjo greitis sumažėja iki 50 %. Persidengiant kelios pusnys poveikio nesumuoja. Išėjus grįžta įprastas greitis. Bėgimui naudojama ištvermė. Pusnys aktyvios nuo žaidimo pradžios. Zonos formą nustato jos padėtis ir mastelis, o vertikalų diapazoną – `StickySnowChallenge` duomenys.
+**Mechanika.** Pusnyje horizontalus ėjimo, bėgimo ir pritūpusio veikėjo greitis sumažėja iki 50 %. Persidengiant kelios pusnys poveikio nesumuoja. Išėjus grįžta įprastas greitis. Pusnys aktyvios nuo žaidimo pradžios. Zonos formą nustato jos padėtis ir mastelis, o vertikalų diapazoną – `StickySnowChallenge` duomenys.
 
 **Progresas.** Pirmas įžengimas registruoja `challenge-01.encountered`, išėjimas už visų pusnių ribų registruoja `challenge-01.completed`. Pastarasis įvykis užbaigia pasirenkamą istorijos žurnalo tikslą. Kitą kartą įžengus pusnis ir toliau lėtina. Kontroliniame taške įrašytas progresas atkuriamas ir išsaugojus pusnies viduje.
 
@@ -96,7 +96,7 @@ Auksinės dalys renkamos sąveikos klavišu bet kuria tvarka. Kiekviena turi ats
 
 > Grinčas palieka pėdsakus ant ledo. Užduotis: saugu eiti tik žaliais Grinčo pėdsakais, o kitur ledas lūžta.
 
-Saugus takas vingiuoja per brastą. Nukrypus atsiveria eketė, veikėjas sušlampa ir grįžta į krantą.
+Saugus takas vingiuoja per brastą. Nukrypus atsiveria eketė, veikėjas grįžta į krantą.
 
 **Patikra** `FrostTracksTests` praėjo.
 

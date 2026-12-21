@@ -76,7 +76,7 @@ public sealed class FallingLaughter : TrailStop
             {
                 hits++;
                 var v=Player.Supplies.Winter.Vitals;
-                v.Health=Mathf.Max(0,v.Health-.07f);
+                v.TakeDamage(.07f);
             }
         }
         if(Age>=8)

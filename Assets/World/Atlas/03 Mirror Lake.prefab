@@ -1046,7 +1046,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1020793477563283174}
-  - component: {fileID: 8790938044032843735}
   m_Layer: 0
   m_Name: Fisher's hearth
   m_TagString: Untagged
@@ -1070,20 +1069,6 @@ Transform:
   - {fileID: 692879116277236161}
   m_Father: {fileID: 1890162856366702362}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &8790938044032843735
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8420834220006309796}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 509f0cd8bd8662941b5d5284bee25a03, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Techin.Gameplay::WinterHeat
-  strength: 0.6
-  radius: 3
 --- !u!1 &8824745638318325701
 GameObject:
   m_ObjectHideFlags: 0
@@ -7691,7 +7676,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3580223771231490953, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
       propertyPath: m_Name
-      value: food.03 Mirror Lake.-380.680
+      value: medkit.03 Mirror Lake.-380.680
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -7726,11 +7711,11 @@ MonoBehaviour:
   kind: 0
   interactionOffset: {x: 0, y: 0.71, z: 0}
   focusRenderer: {fileID: 2721414833539362183}
-  itemId: food
-  storyNode: food.03 Mirror Lake.-380.680
+  itemId: medkit
+  storyNode: medkit.03 Mirror Lake.-380.680
   firstGatherLt: "U\u017Ekurk lau\u017E\u0105 degtuku."
   firstGatherEn: Light a fire with a match.
-  quantity: 2
+  quantity: 1
   contents: []
   linkedDoor: {fileID: 0}
   letterLt: 

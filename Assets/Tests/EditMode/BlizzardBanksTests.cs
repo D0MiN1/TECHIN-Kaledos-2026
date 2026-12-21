@@ -17,7 +17,7 @@ public class BlizzardBanksTests : TrailFixture
         Assert.IsTrue(stop.Blocked);
         var winter=story.GetComponent<MarketAdventure>().Supplies.Winter;
         Assert.AreEqual(WinterSky.Blizzard,winter.Sky);
-        winter.Simulate(34,false,false);
+        winter.Simulate(34);
         stop.Tick(.02f);
         Assert.IsFalse(stop.Blocked);
         yield return new ExitPlayMode();

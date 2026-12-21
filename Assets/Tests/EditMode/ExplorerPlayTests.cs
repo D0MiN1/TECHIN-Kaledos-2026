@@ -36,12 +36,11 @@ public sealed class ExplorerPlayTests
             var delta=player.transform.position-start;
             Assert.Greater(delta.x,.2f);
             Assert.Greater(delta.z,.2f);
-            Assert.Less(player.Stamina,1f);
-            float spent=player.Stamina;
+            Assert.Greater(player.Speed,5f);
             InputSystem.QueueStateEvent(keyboard,new KeyboardState());
             until = Time.time + .5f;
             while (Time.time < until) yield return null;
-            Assert.Greater(player.Stamina,spent);
+            Assert.Less(player.Speed,.1f);
             InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.I));
             float menuDeadline = Time.realtimeSinceStartup + 1;
             while (!adventure.BlocksMovement && Time.realtimeSinceStartup < menuDeadline) yield return null;
@@ -51,4 +50,3 @@ public sealed class ExplorerPlayTests
         yield return new ExitPlayMode();
     }
 }
-

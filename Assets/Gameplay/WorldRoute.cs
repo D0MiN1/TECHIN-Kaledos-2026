@@ -76,11 +76,8 @@ public sealed partial class WorldRoute : MonoBehaviour
         if(transform.position.y < -2 && transform.position.z>110)
         {
             story.Trail.Move(new Vector3(-8,0,108));
-            player.Supplies.Winter.Vitals.Wetness=1;
             player.Notify(player.T("Nukritai į tarpeklį. Grįžai prie tilto.","You fell into the gorge. Back at the bridge."));
         }
-        if(story.HasEvent("stove") && !story.HasEvent("warm-stove") && player.Supplies.Winter.Vitals.Warmth>=.65f)
-            story.Record("warm-stove");
         UpdateEchoes();
         var pos=transform.position;
         int next=Region(pos);

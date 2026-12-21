@@ -55,7 +55,7 @@ public sealed class FallingIcicle : MonoBehaviour
         {
             hit = true;
             var vitals = player.Supplies.Winter.Vitals;
-            vitals.Health = Mathf.Max(0,vitals.Health - challenge.damage);
+            vitals.TakeDamage(challenge.damage);
         }
         if (spike.localPosition.y <= 1f)
         {

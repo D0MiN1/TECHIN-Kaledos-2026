@@ -1,11 +1,11 @@
 # Žaidimo dizainas
-Originalus vieno žaidėjo trečiojo asmens 3D žiemos išgyvenimo nuotykis. Galutinis pavadinimas dar nepasirinktas.
+Originalus vieno žaidėjo trečiojo asmens 3D žiemos nuotykis. Galutinis pavadinimas dar nepasirinktas.
 
 Grinčas sudaužė Kalėdų Senelio kelrodę žvaigždę į 12 šukių. Jas reikia surinkti iki Kūčių vidurnakčio. Šukių ieškoma užšalusiuose ežeruose, užburtame eglių miške, prie griūvančių ledo tiltų ir Grinčo oloje ant Ledinio kalno. Kalėdų Senelis slepia paslaptį apie įvykį prieš 50 metų.
 
-Aikštė yra išbandymų ir pokalbių centras. Aštuoni prekeiviai siūlo d20 patikras, dovanas ir gebėjimų taškus. Dovanos ir šukės yra atskiri progreso tipai. WASD seka ekrano kryptis. Shift naudoja ištvermę. E pradeda pokalbį su artimiausiu matomu prekeiviu. Pelės ratukas keičia mastelį.
+Aikštė yra išbandymų ir pokalbių centras. Aštuoni prekeiviai siūlo d20 patikras, dovanas ir gebėjimų taškus. Dovanos ir šukės yra atskiri progreso tipai. WASD seka ekrano kryptis. Shift leidžia bėgti be laiko ribos. E pradeda pokalbį su artimiausiu matomu prekeiviu. Pelės ratukas keičia mastelį.
 
-Veikiantis išgyvenimo ciklas jungia šilumą, sveikatą, poreikius, orą, atsargas ir laiką. Krosnelė, laužas ir trobelė padeda atsigauti. Story palieka daugiau atsargų ir laiko tyrinėti. Survival ir Hardcore didina šalčio, nuovargio ir artėjančio vidurnakčio spaudimą.
+Keliautojo būklę rodo sveikata. Pavojai sužeidžia, vaistinėlės ir pirmąkart suskambę varpai gydo. Pūga gali paslėpti taką arba užpustyti kelią. Istorijos, nuotykio ir sunkus režimai keičia laiką iki vidurnakčio bei surenkamų malkų kiekį.
 
 ## Žibintų giraitės bandymas
 
@@ -13,13 +13,13 @@ Atskiroje scenoje žaidėjas gali nueiti nuo apsnigto tako iki trobelės ir paim
 
 ## Miestelio pakraštys
 
-Pirmoji teritorija yra `Assets/Scenes/VillageTrail.unity`. Prie miestelio vartų dega šiltas žibintas, ant stovo guli dvikalbis laiškas, šalia padėti degtukai. Nuo vartų į šiaurinę medžiotojo trobelę veda du takai. Tiesus kelias trumpesnis, bet jį užklojo judėjimą perpus sulėtinanti pusnis. Vakarinė miško kilpa ilgesnė, užtat prie jos galima prisirinkti malkų. Trobelėje galima užkurti krosnelę ir sušilti. Laiško nuoroda veda prie perskilusio akmens ir vienintelės šios teritorijos šukės.
+Pirmoji teritorija yra `Assets/Scenes/VillageTrail.unity`. Prie miestelio vartų dega šiltas žibintas, ant stovo guli dvikalbis laiškas, šalia padėti degtukai. Nuo vartų į šiaurinę medžiotojo trobelę veda du takai. Tiesus kelias trumpesnis, bet jį užklojo judėjimą perpus sulėtinanti pusnis. Vakarinė miško kilpa ilgesnė, užtat prie jos galima prisirinkti malkų. Trobelėje galima užkurti krosnelę. Laiško nuoroda veda prie perskilusio akmens ir vienintelės šios teritorijos šukės.
 
 Toliau numatomi medžiotojų prieglobsčiai, užšalęs ežeras, užburtas eglynas, griūvantys ledo tiltai, pamirštos dirbtuvės, Ledinis kalnas ir Grinčo ola. Jų dydis, tarpusavio jungtys ir šukių pasiskirstymas palikti vėlesniems žaidimo bandymams.
 
 ## Istorijos bandymas
 
-Gruodžio 23-iosios naktį užgeso Kalėdų Senelio kelrodė žvaigždė. Grinčas ją sudaužė į 12 šukių. Istorijos bandymas prasideda Kūčių vakarą. Skaityk kurjerio laišką, pasikalbėk su laiškanešiu ir pagal laiško nuorodą pasirink senojo disko ženklą. Prieglobsčio krosnelei reikia degtukų ir malkų. Žarijos šukei reikia užkurtos krosnelės ir bent 65 % kūno šilumos.
+Gruodžio 23-iosios naktį užgeso Kalėdų Senelio kelrodė žvaigždė. Grinčas ją sudaužė į 12 šukių. Istorijos bandymas prasideda Kūčių vakarą. Skaityk kurjerio laišką, pasikalbėk su laiškanešiu ir pagal laiško nuorodą pasirink senojo disko ženklą. Prieglobsčio krosnelei reikia degtukų ir malkų. Užkūrus krosnelę pasirodo Žarijos šukė.
 
 Bandomojoje `StoryTrial` scenoje visos 12 šukių laikinai sutelktos miestelio pakraštyje. Surinkus jas atsirakina auksinis kelrodis prie vartų. Įžiebus jį iki vidurnakčio pasiekiama bandymo pergalė. Vidurnaktis arba sveikatos netektis užbaigia žygį. Prieš 50 metų siųsto laiško antspaudas yra įkaltis. Paslapties paaiškinimas ir galutinė pabaiga laukia autoriaus sprendimo.
 

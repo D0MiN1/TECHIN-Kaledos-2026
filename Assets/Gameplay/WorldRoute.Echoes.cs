@@ -64,9 +64,7 @@ public sealed partial class WorldRoute
             story.Record(BellEvents[i]);
             story.Trail.Gate.BellRang();
             SyncVoices();
-            // The one-time warmth reward is recorded with each bell, so loading can't farm it.
-            var v=player.Supplies.Winter.Vitals;
-            v.Warmth=Mathf.Min(1,v.Warmth+.24f);
+            player.Supplies.Winter.Vitals.Heal(.24f);
         }
         choir.PlayOneShot(tones[i],GameOptions.Current.effects);
         string text=i switch
@@ -79,8 +77,8 @@ public sealed partial class WorldRoute
         if(gate.Locked) text=player.T($"Rakto dalys {gate.Count}/3 · "+(gate.Count==3?"Grįžk į pietus prie miestelio vartų.":"Kitų varpų ieškok žemėlapyje (M)."),
             $"Key pieces {gate.Count}/3 · "+(gate.Count==3?"Head south to unlock the village gate.":"Find the other bells on the map (M)."))+"\n\n"+text;
         player.ReadLetter(text+"\n\n"+player.T("Varpų sutartinė","The winter chord")+"   "+Voices+"/3\n"+
-            player.T("Kiekvienas balsas trumpina Q laukimą. Suradus visus tris, aidas grąžina truputį šilumos.",
-            "Each voice shortens the Q cooldown. With all three, sounding the chord restores a little warmth."));
+            player.T("Kiekvienas balsas trumpina Q laukimą. Pirmą kartą paskambinus varpu, atgausi 24 % sveikatos.",
+            "Each voice shortens the Q cooldown. Ring each bell for the first time to recover 24% health."));
     }
     public bool SoundCompass()
     {
@@ -118,11 +116,6 @@ public sealed partial class WorldRoute
         {
             var shard=story.book.Find(target.storyNode);
             if(shard!=null) player.Notify(player.T(shard.lt,shard.en));
-        }
-        if(Voices==3)
-        {
-            var v=player.Supplies.Winter.Vitals;
-            v.Warmth=Mathf.Min(1,v.Warmth+.035f);
         }
         for(int i=0;i<3;i++)
             if(i==0 || story.HasEvent(BellEvents[i])) choir.PlayOneShot(tones[i],GameOptions.Current.effects*.62f);

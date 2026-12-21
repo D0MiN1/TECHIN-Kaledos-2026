@@ -649,7 +649,6 @@ Transform:
   - {fileID: 3912393885510424768}
   - {fileID: 8214330515514954987}
   - {fileID: 4430355884402353826}
-  - {fileID: 5187673088280521263}
   - {fileID: 3462976203306465632}
   - {fileID: 2517275256674653339}
   - {fileID: 3420876531039876426}
@@ -1219,7 +1218,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2294183211992602163}
-  - component: {fileID: 2875456976453315454}
   m_Layer: 0
   m_Name: Relay
   m_TagString: Untagged
@@ -1243,20 +1241,6 @@ Transform:
   - {fileID: 3521269399671806297}
   m_Father: {fileID: 2371064455425709847}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2875456976453315454
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5255951910154328184}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 509f0cd8bd8662941b5d5284bee25a03, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Techin.Gameplay::WinterHeat
-  strength: 0.6
-  radius: 3
 --- !u!1 &5545947480447417618
 GameObject:
   m_ObjectHideFlags: 0
@@ -13677,7 +13661,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3580223771231490953, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
       propertyPath: m_Name
-      value: water.05 Shattered Pass.40.1410
+      value: medkit.05 Shattered Pass.40.1410
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -13707,8 +13691,8 @@ MonoBehaviour:
   kind: 0
   interactionOffset: {x: 0, y: 0.71, z: 0}
   focusRenderer: {fileID: 8389415770521198013}
-  itemId: water
-  storyNode: water.05 Shattered Pass.40.1410
+  itemId: medkit
+  storyNode: medkit.05 Shattered Pass.40.1410
   firstGatherLt: "U\u017Ekurk lau\u017E\u0105 degtuku."
   firstGatherEn: Light a fire with a match.
   quantity: 1
@@ -14836,105 +14820,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
   m_PrefabInstance: {fileID: 4703037773431696673}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &4734089915126192527
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 2371064455425709847}
-    m_Modifications:
-    - target: {fileID: 453892153371489184, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 5
-      objectReference: {fileID: 0}
-    - target: {fileID: 453892153371489184, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 6
-      objectReference: {fileID: 0}
-    - target: {fileID: 453892153371489184, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 140
-      objectReference: {fileID: 0}
-    - target: {fileID: 453892153371489184, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 453892153371489184, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 453892153371489184, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 453892153371489184, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 453892153371489184, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 453892153371489184, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 453892153371489184, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3580223771231490953, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-      propertyPath: m_Name
-      value: food.05 Shattered Pass.50.1400
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 3580223771231490953, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 6670495794044450956}
-  m_SourcePrefab: {fileID: 100100000, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
---- !u!23 &1074294558934995248 stripped
-MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: 5718010802966857919, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-  m_PrefabInstance: {fileID: 4734089915126192527}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &5187673088280521263 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 453892153371489184, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-  m_PrefabInstance: {fileID: 4734089915126192527}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &8078718031187053062 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 3580223771231490953, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
-  m_PrefabInstance: {fileID: 4734089915126192527}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &6670495794044450956
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8078718031187053062}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 57d4bb84beee5a64d9b33cbaab5e3897, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Techin.Gameplay::SupplyTarget
-  kind: 0
-  interactionOffset: {x: 0, y: 0.71, z: 0}
-  focusRenderer: {fileID: 1074294558934995248}
-  itemId: food
-  storyNode: food.05 Shattered Pass.50.1400
-  firstGatherLt: "U\u017Ekurk lau\u017E\u0105 degtuku."
-  firstGatherEn: Light a fire with a match.
-  quantity: 2
-  contents: []
-  linkedDoor: {fileID: 0}
-  letterLt: 
-  letterEn: 
 --- !u!1001 &4765567905102195209
 PrefabInstance:
   m_ObjectHideFlags: 0

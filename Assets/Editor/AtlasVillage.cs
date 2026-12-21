@@ -56,10 +56,9 @@ internal static partial class Atlas
         var witness=Node(Prop("Post rider",-4,3,1,18),"courier",SupplyKind.Witness);
         witness.letterLt="Prieš 50 metų nešiau tokį pat laišką. Senelis prašė tylėti. Eik per mišką, aplankyk abu slėnius. Žalios pėdos rodo saugų ledą.";
         witness.letterEn="I carried this seal fifty years ago. Santa asked me to keep quiet. Cross the woods and visit both valleys. Green tracks mark safe ice.";
-        Cache("matches",1.3f,-8,4); Cache("wood",-4,-4,6); Cache("food",6,1,2);
-        Cache("coat",3,-6); Cache("water",4,6,2); Cache("axe",-8,1);
+        Cache("matches",1.3f,-8,4); Cache("wood",-4,-4,6); Cache("medkit",6,1);
+        Cache("axe",-8,1);
         Camp("stove",-6,-1); Camp("Kitchen brazier",-12,1,true);
-        Node(Prop("Ribbon parcel",-11,5,1,0,.49f),"cot",SupplyKind.Bed);
         Shard("gate",3.9f,-10); Shard("ember",-8,-1);
         Prop("Clockwork",13,9).name="Lower lift"; Arch(13,10);
         End();

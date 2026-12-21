@@ -56,13 +56,12 @@ public sealed class SnowdriftTests
                 InputSystem.QueueStateEvent(pad,state);
                 float until = Time.time+.55f;
                 while (Time.time < until) yield return null;
-                float ordinary = player.Speed, stamina = player.Stamina;
+                float ordinary = player.Speed;
                 Assert.Greater(ordinary,1);
                 patch.SetActive(true);
                 until = Time.time+.2f;
                 while (Time.time < until) yield return null;
                 Assert.That(player.Speed / ordinary, Is.EqualTo(.5f).Within(.025f));
-                if (mode == 1) Assert.Less(player.Stamina,stamina);
                 patch.SetActive(false);
                 until = Time.time+.15f;
                 while (Time.time < until) yield return null;

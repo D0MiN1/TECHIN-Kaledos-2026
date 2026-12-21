@@ -4,7 +4,6 @@ public sealed class PlayerSupplies : MonoBehaviour
 {
     public ItemStore Bag { get; private set; }
     public string Tool { get; private set; }
-    public string Clothing { get; private set; }
     private Light lantern;
     public WinterSession Winter { get; private set; }
     private void Awake()
@@ -20,15 +19,12 @@ public sealed class PlayerSupplies : MonoBehaviour
         if (item == null || Bag.Count(id) == 0 || !Matches(index, id)) return false;
         switch (item.action)
         {
-            case ItemAction.Eat:
-            case ItemAction.Drink:
             case ItemAction.Heal:
-                if (!Winter.Vitals.CanUse(item.action) || !RemoveOne(id, index)) return false;
-                Winter.Vitals.Consume(item.action, Winter.Balance);
+                if (Winter.Vitals.Ended || Winter.Vitals.Health >= 1 || !RemoveOne(id, index)) return false;
+                Winter.Vitals.Heal(Winter.Balance.medicine);
                 return true;
             case ItemAction.Equip:
-                if (item.category == ItemCategory.Clothing) Clothing = Clothing == id ? null : id;
-                else Tool = Tool == id ? null : id;
+                Tool = Tool == id ? null : id;
                 return true;
             case ItemAction.Light:
                 if (lantern && lantern.enabled) { lantern.enabled = false; return true; }
@@ -49,17 +45,15 @@ public sealed class PlayerSupplies : MonoBehaviour
         }
     }
 
-    public void LoadEquipment(string tool, string clothing)
+    public void LoadEquipment(string tool)
     {
         Tool = tool;
-        Clothing = clothing;
         ReconcileEquipment();
     }
 
     public void ReconcileEquipment()
     {
         if (Tool != null && Bag.Count(Tool) == 0) Tool = null;
-        if (Clothing != null && Bag.Count(Clothing) == 0) Clothing = null;
         if (lantern && Bag.Count("lantern") == 0) lantern.enabled = false;
     }
 

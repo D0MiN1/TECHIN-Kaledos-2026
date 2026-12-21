@@ -114,7 +114,7 @@ public static class VillageTrailAuthoring
     {
         var yard = Group("Village gate and dispatch",module);
         Prop(yard,"Gilt gable refuge",-4,-10,.9f,90);
-        Prop(yard,"Wayfarer lantern",2,-10).AddComponent<WinterHeat>();
+        Prop(yard,"Wayfarer lantern",2,-10);
         var note=Target(yard,"Courier directions",SupplyKind.Letter,1.3f,-9);
         Shape(note.transform,"Dispatch stand",PrimitiveType.Cube,"Honey larch",Vector3.up*.51f,new Vector3(.82f,1,.48f),true);
         Shape(note.transform,"Folded letter",PrimitiveType.Cube,"Blue porcelain snow",Vector3.up*1.04f,new Vector3(.59f,.04f,.36f));

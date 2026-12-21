@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public enum SupplyKind { Pickup, Resource, Container, Door, Mechanism, Letter, Fire, Bed, Witness, Beacon, Wait }
+public enum SupplyKind { Pickup, Resource, Container, Door, Mechanism, Letter, Fire, Witness = 8, Beacon, Wait }
 public sealed class SupplyTarget : WorldTarget
 {
     public SupplyKind kind;
@@ -18,10 +18,10 @@ public sealed class SupplyTarget : WorldTarget
     }
     public string itemId;
     public string storyNode;
-    public void RestoreStoryNode(int remaining, float fuel, bool active, bool switched)
+    public void RestoreStoryNode(int remaining, bool active, bool switched)
     {
         quantity = remaining;
-        if(kind == SupplyKind.Fire) { FuelLeft = fuel; SetFire(switched); }
+        if(kind == SupplyKind.Fire) SetFire(switched);
         if(kind == SupplyKind.Mechanism) Activated = switched;
         gameObject.SetActive(active);
     }
@@ -32,20 +32,6 @@ public sealed class SupplyTarget : WorldTarget
     [TextArea] public string letterLt, letterEn;
     public ItemStore Storage { get; private set; }
     public bool Activated { get; private set; }
-    public float FuelLeft { get; private set; }
-    public void Burn(float seconds)
-    {
-        FuelLeft = Mathf.Max(0, FuelLeft - seconds);
-        if (FuelLeft == 0) SetFire(false);
-    }
-    public bool Refuel(PlayerSupplies supplies)
-    {
-        var b = supplies.Winter.Balance;
-        if (kind != SupplyKind.Fire || !Activated || FuelLeft + b.fuelSeconds > b.fuelSeconds * b.maxFuelLogs ||
-            !supplies.Bag.Remove("wood", 1)) return false;
-        FuelLeft += b.fuelSeconds;
-        return true;
-    }
     private void SetFire(bool lit)
     {
         Activated = lit;
@@ -90,9 +76,8 @@ public sealed class SupplyTarget : WorldTarget
             case SupplyKind.Mechanism when p.Story && storyNode == "dial": return p.T("Pasukti mėnulio diską", "Turn the moon dial");
             case SupplyKind.Mechanism when p.Story && storyNode == "sun-dial": return p.T("Pasukti saulės diską", "Turn the sun dial");
             case SupplyKind.Mechanism: return p.T("Perjungti vartų svirtį", "Toggle gate lever");
-            case SupplyKind.Bed: return p.T("Pailsėti trobelėje", "Rest in the cabin");
             case SupplyKind.Letter: return p.T("Skaityti laišką", "Read letter");
-            default: return Activated ? p.T("Gesinti · Shift+E malkos", "Extinguish · Shift+E fuel") : p.T("Užkurti laužą", "Light campfire");
+            default: return Activated ? p.T("Užgesinti", "Extinguish") : p.T("Užkurti laužą", "Light campfire");
         }
     }
 
@@ -126,7 +111,7 @@ public sealed class SupplyTarget : WorldTarget
                 if(p.Story)
                 {
                     float rate = balance.gameMinutesPerSecond * supplies.Winter.Rules.clock;
-                    if(rate > 0) supplies.Winter.Simulate(supplies.Winter.Vitals.MinutesLeft/rate+.1f,false,true);
+                    if(rate > 0) supplies.Winter.Simulate(supplies.Winter.Vitals.MinutesLeft/rate+.1f);
                     p.Story.CheckEnd();
                 }
                 break;
@@ -149,7 +134,7 @@ public sealed class SupplyTarget : WorldTarget
             case SupplyKind.Mechanism:
                 if(p.Story && storyNode == "sun-dial")
                 {
-                    supplies.Winter.Simulate(p.Story.book.searchSeconds,false,false);
+                    supplies.Winter.Simulate(p.Story.book.searchSeconds);
                     p.Notify(p.T("Saulės ženklas užgeso.", "The sun rune went dark."));
                     break;
                 }
@@ -172,11 +157,6 @@ public sealed class SupplyTarget : WorldTarget
             case SupplyKind.Letter:
                 if(p.Story) p.Story.Record(storyNode);
                 p.ReadLetter(p.T(letterLt, letterEn), kind == SupplyKind.Witness); break;
-            case SupplyKind.Bed:
-                if (supplies.Winter.Vitals.Fatigue <= 0) { p.Notify(p.T("Jau pailsėjai.", "Already rested.")); return; }
-                supplies.Winter.Simulate(supplies.Winter.Balance.restSeconds, false, true);
-                p.Notify(p.T("Poilsis baigtas.", "Rest completed."));
-                break;
             case SupplyKind.Fire:
                 if (!Activated)
                 {
@@ -185,7 +165,6 @@ public sealed class SupplyTarget : WorldTarget
                     bag.Remove("wood", balance.ignitionWood);
                     bag.Remove("matches", balance.ignitionMatches);
                 }
-                FuelLeft = Activated ? 0 : supplies.Winter.Balance.fuelSeconds;
                 SetFire(!Activated);
                 if(Activated && p.Story) p.Story.Record(storyNode);
                 break;

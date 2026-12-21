@@ -59,7 +59,7 @@ internal static partial class Atlas
         Shard("old-dial",16,91);
         Shard("postmark",29,86);
         Cache("matches",22,74,3); Camp("kiln",34,66,true); Cache("medkit",31,69);
-        Cache("food",25,90,2); Cache("wood",24,89,7);
+        Cache("wood",24,89,7);
         End();
     }
 }

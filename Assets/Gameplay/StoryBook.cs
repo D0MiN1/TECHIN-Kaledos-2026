@@ -7,7 +7,6 @@ public sealed class StoryBook : ScriptableObject
     [Serializable] public class Shard
     {
         public string id, lt, en, requiredEvent;
-        [Range(0,1)] public float minimumWarmth;
     }
     [Serializable] public class Quest
     {
@@ -22,4 +21,3 @@ public sealed class StoryBook : ScriptableObject
     [Min(0)] public float searchSeconds = 2;
     public Shard Find(string id) => Array.Find(shards, s => s.id == id);
 }
-

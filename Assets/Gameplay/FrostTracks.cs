@@ -63,7 +63,6 @@ public sealed class FrostTracks : TrailStop
         Enter();
         hole.position=center+new Vector3(Local.x,.08f,Local.z);
         hole.gameObject.SetActive(true); thaw=1.6f;
-        Player.Supplies.Winter.Vitals.Wetness=1;
         Hint("Ledas lūžo! Sek žaliais pėdsakais.","The ice broke! Follow the green tracks.");
         world.Move(center+Vector3.back*5.8f);
         nextStep=0;

@@ -72,7 +72,7 @@ internal static partial class Atlas
         Shard("deep-snow",-13,134);
         Shard("moon",13,134);
         Mark(8,0,137); Drift(-7,134); Camp("Relay",7,139,true);
-        Cache("water",4,141); Cache("food",5,140,2);
+        Cache("medkit",4,141);
         Prop("Clockwork",-8,140).name="Upper lift"; Arch(-8,141);
         IcicleAuthoring.Install(root);
         root.Find("Icicle ledges/forest-ledge").position=At(-8,108);

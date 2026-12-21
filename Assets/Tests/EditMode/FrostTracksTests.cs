@@ -18,7 +18,7 @@ public class FrostTracksTests : TrailFixture
         Place(0,6); stop.Tick(.02f);
         Assert.IsFalse(story.HasEvent("challenge-06.completed"));
         Place(4,0); stop.Tick(.02f);
-        Assert.AreEqual(1,story.GetComponent<MarketAdventure>().Supplies.Winter.Vitals.Wetness);
+        Assert.AreEqual(1,story.GetComponent<MarketAdventure>().Supplies.Winter.Vitals.Health);
         Assert.Less(story.transform.position.z,ChallengeTrail.Center(6).z-5);
         for(int i=0;i<=10;i++)
         {

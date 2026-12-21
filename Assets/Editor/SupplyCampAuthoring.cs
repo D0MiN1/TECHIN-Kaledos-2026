@@ -35,8 +35,8 @@ public static class SupplyCampAuthoring
         var chest = Target("Provision chest", SupplyKind.Container, -1.65f,.4f,1);
         Model("Oak chest", chest.transform, PrimitiveType.Cube, Vector3.zero, new Vector3(1.2f,.75f,.7f),"Oiled oak");
         Model("Brass latch", chest.transform, PrimitiveType.Cube, new Vector3(0,.15f,-.36f),Vector3.one*.16f,"Brass");
-        chest.contents = new[] { new ItemStack("food",3), new ItemStack("water",2), new ItemStack("medkit",1),
-            new ItemStack("lantern",1), new ItemStack("battery",3), new ItemStack("axe",1), new ItemStack("coat",1) };
+        chest.contents = new[] { new ItemStack("medkit",1),
+            new ItemStack("lantern",1), new ItemStack("battery",3), new ItemStack("axe",1) };
         var matches = Target("Matchbox", SupplyKind.Pickup, .7f,.17f,1.4f);
         matches.itemId = "matches"; matches.quantity = 5;
         Model("Box", matches.transform, PrimitiveType.Cube,Vector3.zero,new Vector3(.38f,.25f,.28f),"Oxblood paint");

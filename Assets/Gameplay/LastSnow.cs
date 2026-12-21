@@ -40,7 +40,7 @@ public sealed partial class MarketAdventure
         Star(new Vector2(0,0),15,Gold);
         Text(-255,12,510,48,LastWords,lossTitle,Gold);
         string reason=Supplies.Winter.Vitals.Health<=0
-            ? T("Nebeliko jėgų tęsti kelionę.","You collapsed from exposure or exhaustion.")
+            ? T("Žaizdos buvo per sunkios.","You succumbed to your wounds.")
             : T("Išmušė Kūčių vidurnaktis.","Christmas Eve midnight has arrived.");
         Text(-248,57,496,32,reason,lossReason,Snow);
         bool restart=GUI.Button(new Rect(-110,99,220,40),T("Pradėti iš naujo","Start again"),retry);

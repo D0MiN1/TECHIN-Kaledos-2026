@@ -27,7 +27,7 @@ public class MainWorldTests
         var controller=s.GetComponent<CharacterController>();
         Assert.IsTrue(s.Trail.Gate.Locked);
         Assert.Less(Vector3.Distance(s.transform.position,GameObject.Find("hunters").transform.position),3);
-        Assert.IsTrue(GameObject.Find("hunters").GetComponent<WinterHeat>().isActiveAndEnabled);
+        Assert.IsTrue(GameObject.Find("hunters").GetComponentInChildren<Light>().gameObject.activeInHierarchy);
         Assert.IsTrue(s.Trail.stops.All(stop=>!stop.InArea));
         s.Trail.Move(new Vector3(1,0,22.4f));
         Assert.Greater(s.transform.position.z,18);
@@ -76,7 +76,7 @@ public class MainWorldTests
         yield return null;
         yield return null;
         var player=s.GetComponent<MarketAdventure>();
-        player.Supplies.Winter.Simulate(.6f,false,false);
+        player.Supplies.Winter.Simulate(.6f);
         Assert.IsTrue(player.Supplies.Winter.Inside);
         Assert.IsTrue(s.Trail.Route.huts.All(t=>t.GetComponent<Renderer>().enabled));
         rig.smoothCamera=false;
@@ -203,8 +203,8 @@ public class MainWorldTests
             Use("beacon"); Assert.IsFalse(s.FinaleOpen);
             Use("letter"); Use("courier"); Use("gate"); Use("matches"); Use("wood"); Use("stove");
             Assert.IsTrue(s.HasEvent("stove"));
-            p.Supplies.Winter.Simulate(24,false,false);
-            yield return new WaitUntil(()=>s.HasEvent("warm-stove") || Time.timeSinceLevelLoad>12);
+            yield return null;
+            Assert.IsTrue(route.shards.First(n=>n.storyNode=="ember").isActiveAndEnabled);
             Use("ember"); Use("split-stone");
             var puzzle=(MemoryForest)Stop(15);
             Place(-13,40);

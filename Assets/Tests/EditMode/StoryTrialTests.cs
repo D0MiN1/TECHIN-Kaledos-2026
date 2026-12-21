@@ -64,8 +64,6 @@ public sealed class StoryTrialTests
         Use(story,"matches"); Use(story,"wood");
         var stove=Use(story,"stove");
         Assert.IsTrue(stove.Activated);
-        player.Supplies.Winter.Simulate(16,false,false);
-        Assert.GreaterOrEqual(player.Supplies.Winter.Vitals.Warmth,.65f);
         Use(story,"ember");
         Assert.IsTrue(story.HasShard("ember"));
         string slot="TECHIN.test.story."+System.Guid.NewGuid();
@@ -107,7 +105,7 @@ public sealed class StoryTrialTests
         story.StoryEvent += id=>{if(id=="midnight") signals++;};
         winter.Vitals.MinutesLeft=1;
         Use(story,"wait");
-        winter.Simulate(10,false,false);
+        winter.Simulate(10);
         Assert.AreEqual(JourneyState.GameOver,story.State);
         Assert.AreEqual(1,signals);
         Assert.IsFalse(story.Finish());
