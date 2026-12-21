@@ -16,10 +16,10 @@ internal static partial class Atlas
         Ridge(48,60,103); Ridge(2,61,100,6);
         Road(3.1f,snow,(26,60),(21,66),(28,72),(29,85),(25,96),(17,102));
         Road(2.2f,snow,(22,65),(11,74),(10,87),(18,97));
-        Grove(10,65,4,10); Grove(41,63,4,10); Grove(42,95,4,8);
+        Grove(10,65,4,10); Grove(41,63,4,10,(5,39.6f,63.3f)); Grove(42,95,4,8);
         Hut(36,71,1.65f,-14); Hut(40,81,1.37f,15); Hut(14,86,1.33f,22);
         Prop("Bell tower",33,89,1.2f,8);
-        Prop("Bell tower",40,70,.83f,18);
+        Prop("Bell tower",42.4f,70.5f,.83f,18);
         var forge=new StorybookMesh();
         for(int i=0;i<3;i++)
         {
@@ -37,7 +37,7 @@ internal static partial class Atlas
         for(int i=0;i<4;i++)
         {
             Prop("Clockwork",35+i*2,76,.55f+i*.17f,i*37);
-            Prop("Rime quartz",38+i,68,.44f+i*.18f,i*37);
+            Prop("Rime quartz",38.8f+i*.8f,67.48f+i*.18f,.44f+i*.18f,i*37);
             Prop("Log cache",9+i*1.6f,81,.9f,i*11);
         }
         Lamp(23,69); Lamp(32,84); Lamp(18,86);

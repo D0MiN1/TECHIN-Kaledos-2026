@@ -17,6 +17,51 @@ public class MainWorldTests
     }
 
     [UnityTest]
+    public IEnumerator WalkEveryChaletInBothDirections()
+    {
+        EditorSceneManager.OpenScene(Scene);
+        yield return new EnterPlayMode();
+        yield return null;
+        var story=Object.FindAnyObjectByType<StoryCampaign>();
+        story.Begin();
+        OpenGate(story);
+        var actor=story.GetComponent<ExplorerController>();
+        var motor=story.GetComponent<CharacterController>();
+        var huts=story.Trail.Route.huts;
+        Assert.AreEqual(12,huts.Length);
+        foreach(var hut in huts)
+        {
+            var label=hut.name+" at "+hut.position;
+            actor.RestorePosition(hut.TransformPoint(0,.15f,-3.18f),hut.rotation);
+            Physics.SyncTransforms();
+            motor.Move(Vector3.down*.35f);
+            // Standing walk, without crouch, jump or sideways correction.
+            Vector3 Local()=>hut.InverseTransformPoint(actor.transform.position);
+            void Walk(int direction,float goal)
+            {
+                bool onLanding=false;
+                for(int i=0;i<140 && direction*(goal-Local().z)>0;i++)
+                {
+                    motor.Move(hut.forward*(direction*.065f)+Vector3.down*.025f);
+                    var p=Local();
+                    Assert.Less(Mathf.Abs(p.x),.04f,"Diverted at "+label);
+                    if(p.z > -2.04f && p.z < -1.85f)
+                    {
+                        Assert.GreaterOrEqual(p.y,.239f,"Sank into landing at "+label);
+                        onLanding=true;
+                    }
+                }
+                Assert.IsTrue(onLanding,"Missed steps at "+label);
+                Assert.GreaterOrEqual(direction*(Local().z-goal),0,"Blocked at "+label);
+            }
+            Walk(1,-.25f);
+            Assert.IsTrue(hut.GetComponentInChildren<WinterShelter>().Contains(actor.transform.position),label);
+            Walk(-1,-3.1f);
+        }
+        yield return new ExitPlayMode();
+    }
+
+    [UnityTest]
     public IEnumerator WalkBothBranchesAndBothSlopes()
     {
         EditorSceneManager.OpenScene(Scene);

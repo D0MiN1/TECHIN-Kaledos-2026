@@ -98,12 +98,13 @@ internal static partial class Atlas
     {
         for(float x=x0;x<x1;x+=3.4f) Crag(x,z+.6f*Sin(x),2.65f,h+1.22f*Cos(x),2.6f);
     }
-    static void Grove(float x,float z,float r,int count)
+    static void Grove(float x,float z,float r,int count,(int index,float x,float z)? relocate=null)
     {
         for(int i=0;i<count;i++)
         {
             float a=i*2.39996f+x, d=r*Sqrt(i/(float)count);
             float u=x+Cos(a)*d,v=z+Sin(a)*d;
+            if(relocate is { } tree && i==tree.index) (u,v)=(tree.x,tree.z);
             Prop("Quill spruce",u,v,1.05f+.48f*Sin(i*16+x+z),i*107);
             if(i%3==0) Prop("Wind pillow",u+.5f,v-.56f,.92f+.32f*Cos(i),i*44);
             if(i%4==0) Prop("Rose hip spray",u-.57f,v-.82f,.9f,i*74);
@@ -176,10 +177,10 @@ internal static partial class Atlas
         n.itemId="shard";
         return n;
     }
-    static void Cache(string item,float x,float z,int quantity=1)
+    static void Cache(string item,float x,float z,int quantity=1,string id=null)
     {
         var t=Prop(item=="wood"?"Log cache":"Ribbon parcel",x,z);
-        var n=Node(t,item+"."+root.name+"."+Mathf.RoundToInt(x*10)+"."+Mathf.RoundToInt(z*10),item=="wood"?SupplyKind.Resource:SupplyKind.Pickup);
+        var n=Node(t,id??item+"."+root.name+"."+Mathf.RoundToInt(x*10)+"."+Mathf.RoundToInt(z*10),item=="wood"?SupplyKind.Resource:SupplyKind.Pickup);
         n.itemId=item; n.quantity=quantity;
         n.firstGatherLt="Užkurk laužą degtuku."; n.firstGatherEn="Light a fire with a match.";
     }
@@ -202,9 +203,9 @@ internal static partial class Atlas
         sign.letterLt=lt; sign.letterEn=en;
     }
     static void Mark(int id,float x,float z)=>Group("Challenge "+id,x,z);
-    static void Arch(float x,float z)
+    static void Arch(float x,float z,float yaw=0)
     {
-        var t=Prop("Solstice arch",x,z);
+        var t=Prop("Solstice arch",x,z,1,yaw);
         foreach(int s in new[]{-1,1}) Solid(t,P(2*s,1.7f,0),P(.76f,3.4f,.76f));
     }
     static void Drift(float x,float z)

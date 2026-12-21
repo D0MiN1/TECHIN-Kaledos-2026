@@ -22,7 +22,8 @@ internal static partial class Atlas
             Grove(15*s,151,3,7);
             Prop("Rime quartz",4*s,156,1.3f);
             Prop("Rime quartz",16*s,166,1.8f);
-            Arch(11*s,170);
+            if(s<0) Arch(-11,170);
+            else Arch(13.63f,168.67f,-17);
             Lamp(3*s,165);
             Road(2,snow,(0,165),(8*s,167),(11*s,171),(0,176));
         }
@@ -32,7 +33,9 @@ internal static partial class Atlas
         Prop("Bell tower",-16,174,.85f,-15);
         Hut(12,174,1.31f,-17);
         Camp("Summit brazier",9,169,true);
-        Cache("medkit",11,170); Cache("matches",13,170,4);
+        Cache("medkit",11,170);
+        // Keep the original pickup ID for existing saves.
+        Cache("matches",14.7f,170.35f,4,"matches.06 Observatory.130.1700");
         var ruins=new StorybookMesh();
         for(int i=0;i<11;i++)
         {

@@ -315,11 +315,23 @@ internal static partial class StorybookGrove
         }
     }
 
+    // Each tread doubles as its own collider. The landing meets the floor at z = -1.55.
+    static readonly (Vector3 center,Vector3 size)[] CabinSteps={
+        (P(0,.04f,-2.615f),P(1.70f,.08f,.35f)),
+        (P(0,.08f,-2.265f),P(1.58f,.16f,.35f)),
+        (P(0,.12f,-1.82f),P(1.46f,.24f,.54f))
+    };
+
+    static void AddCabinSteps(GameObject root)
+    {
+        foreach(var step in CabinSteps) ColliderBox(root,step.center,step.size);
+    }
+
     static StorybookMesh CabinMesh()
     {
         var b=new StorybookMesh();
         void Box(Material m,float x,float y,float z,float w,float h,float d)=>b.Box(m,P(x,y,z),P(w,h,d));
-        Box(rock,0,.14f,0,4,.28f,3.2f);
+        Box(rock,0,.12f,0,4,.24f,3.1f);
         Box(wood,0,1.35f,1.48f,3.95f,2.4f,.18f);
         foreach(int s in new[]{-1,1})
         {
@@ -358,7 +370,7 @@ internal static partial class StorybookGrove
         Box(red,1.02f,5.04f,.72f,.72f,.18f,.76f);
         Box(snow,1.02f,5.17f,.72f,.78f,.11f,.8f);
         Box(bark,1.02f,5.24f,.72f,.36f,.04f,.36f);
-        for(int i=0;i<3;i++)Box(rock,0,.04f+i*.046f,-2.61f+i*.32f,1.7f-i*.12f,.09f+i*.09f,.36f);
+        foreach(var step in CabinSteps) b.Box(rock,step.center,step.size);
         Joinery(b);
         return b;
     }
@@ -369,6 +381,7 @@ internal static partial class StorybookGrove
             ColliderBox(g,P(0,1.35f,1.48f),P(4,2.7f,.18f));
             foreach(int s in new[]{-1,1})ColliderBox(g,P(s*1.25f,1.35f,front),P(1.45f,2.7f,.18f));
             ColliderBox(g,P(0,.12f,0),P(3.9f,.24f,3.1f));
+            AddCabinSteps(g);
             var room=new GameObject("Sheltered interior");room.transform.SetParent(g.transform,false);
             room.transform.localPosition=Vector3.up*1.3f;room.AddComponent<WinterShelter>().size=P(3.8f,2.8f,2.95f);
         });

@@ -19,13 +19,15 @@ internal static partial class Atlas
         for(int j=-2;j<=2;j++) Grove(j*10,-24+Sin(j),5,12);
         Garland(-5,-6,5,-6); Garland(-6,8,6,8);
         Garland(-7,-3,-7,7);
-        Prop("Clockwork",-11,2,1.32f,11);
-        Prop("Clockwork",-9,2,1,-17);
+        Prop("Clockwork",-9.25f,.2f,1.32f,11);
+        Prop("Clockwork",-14.56f,1.8f,1,-17);
         Rim(15,-53,-21); Rim(15,23,54);
         foreach(int s in new[]{-1,1})
         {
             Ridge(24*s,-14,18);
-            Grove(18*s,-7,5,12); Grove(20*s,9,4,9);
+            // Keep the doorway of the west chalet and the interior of the east one clear.
+            Grove(18*s,-7,5,12,s<0 ? (10,-11.65f,-11.2f) : (9,19.3f,-1));
+            Grove(20*s,9,4,9);
             Grove(31*s,3,9,16);
             Lamp(2.8f*s,-6); Lamp(2.65f*s,10);
             Prop("Split rail",s*5,-7,1.3f,3*s);
@@ -58,7 +60,7 @@ internal static partial class Atlas
         witness.letterEn="I carried this seal fifty years ago. Santa asked me to keep quiet. Cross the woods and visit both valleys. Green tracks mark safe ice.";
         Cache("matches",1.3f,-8,4); Cache("wood",-4,-4,6); Cache("medkit",6,1);
         Cache("axe",-8,1);
-        Camp("stove",-6,-1); Camp("Kitchen brazier",-12,1,true);
+        Camp("stove",-6,-1); Camp("Kitchen brazier",-15.8f,.55f,true);
         Shard("gate",3.9f,-10); Shard("ember",-8,-1);
         Prop("Clockwork",13,9).name="Lower lift"; Arch(13,10);
         End();

@@ -168,7 +168,7 @@ internal static partial class StorybookGrove
             }
             b.Box(bark,P(x,.82f,-1.72f),P(1.12f,.13f,.38f));
             b.Box(gold,P(x,.82f,-1.916f),P(1.09f,.026f,.017f));
-            b.Box(bark,P(x,.36f,-1.64f),P(1.48f,.11f,.17f));
+            b.Box(bark,P(x,.36f,-1.64f),P(1.22f,.11f,.17f));
             b.Box(wood,P(x,2.25f,-1.69f),P(1.35f,.20f,.2f));
             for(int j=0;j<7;j++)
             {
