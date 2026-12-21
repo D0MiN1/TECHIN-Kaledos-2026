@@ -1,10 +1,14 @@
 # TECHIN-Kaledos-2026
-Atmospheric 3D winter survival adventure developed with Unity and URP for the TECHIN Christmas Vibe Coding 2026 challenge.
+Atmospheric 3D winter adventure developed with Unity and URP for the TECHIN Christmas Vibe Coding 2026 challenge.
 
 ## Paleidimas
 Atidaryti projektą su Unity 6000.6.11f1. Pagrindinis pasaulis yra **Assets/Scenes/MainWorld.unity**. Paspausk Play. [Pagrindiniame meniu](docs/World/TitleBells.png) spausk Enter. Žygis prasideda [medžiotojų stovykloje](docs/World/HuntersCamp.png), priešais pirmąjį varpą. Prie trijų varpų rink rakto dalis su E, tada grįžk ir atrakink vartus. Q parodo kryptį, J rodo šukių pasirodymo sąlygas. Laikyk M, kad pamatytum žemėlapį. [Teritorijos, maršrutai ir ekrano nuotraukos](docs/World/README.md). WASD judėti pagal kamerą, kairysis Alt eiti lėtai, Shift sprintuoti, tarpas šokti, kairysis Ctrl pritūpti, pelė dairytis, C grąžinti kamerą, ratukas priartinti, E sąveikauti, I inventorius, K gebėjimai, Esc meniu.
 
 Naudojamas URP 17.6.0, Windows x64 ir Unity Input System. Projekto taisyklės AGENTS.md. Istorija ir darbų seka GAME_DESIGN.md ir ROADMAP.md. Veikiant redaktoriui testus vykdyti su Unity Test Runner (EditMode) arba Pipeline komanda unity command test run --mode EditMode. Atskirame projekto checkout galima naudoti unity test --mode EditMode.
+
+## Sveikata
+
+Laikyk **Shift** ir bėk, kiek nori. Oras keičia matomumą. Sužeidus [ekranas trumpai parausta](docs/World/Impact.png), o likus [30 % sveikatos ar mažiau](docs/World/LowHealth.png) raudoni kraštai išlieka. Vaistinėlė iš krepšio atkuria iki 45 sveikatos taškų. Pirmą kartą paskambinęs kiekvienu varpu atgausi iki 24 taškų. Žygis baigiasi praradus visą sveikatą arba sulaukus vidurnakčio.
 
 ## Veikėjo valdymo bandymas
 
@@ -13,16 +17,14 @@ Atverkite `Assets/Scenes/IsometricLab.unity`, spauskite **Play** ir pasirinkite 
 Užlipkite šešiais laipteliais ir nuo aikštelės peršokite tarpą. Žemame praėjime atleiskite pritūpimą po sąrama. Veikėjas atsistos išėjęs į atvirą vietą. Pelės ratukas keičia izometrinės kameros mastelį. Kameros Inspector nustatymai **Mouse Sensitivity** ir **Smooth Camera** keičia priartinimo jautrumą ir sekimo bei mastelio glodinimą.
 ## Atsargos ir sąveika
 
-Pagrindinėje aikštėje prie veikėjo pradžios yra atsargų skrynia, degtukai, malkų krūva, laužavietė, vartai su svirtimi, laiškas ir viena žvaigždės šukė. Priartėkite ir spauskite E pagal užuominą. Klavišu I atversite krepšį, Esc grąžins į aikštę. Skrynioje galima perkelti po vieną daiktą abiem kryptimis.
+Bandymų scenoje „SampleScene“ prie veikėjo pradžios yra atsargų skrynia, degtukai, malkų krūva, laužavietė, vartai su svirtimi, laiškas ir viena žvaigždės šukė. Priartėkite ir spauskite E pagal užuominą. Klavišu I atversite krepšį, Esc grąžins į aikštę. Skrynioje galima perkelti po vieną daiktą abiem kryptimis.
 
-Krepšyje yra 16 vietų ir telpa 18 kg. Kirvis leidžia surinkti po dvi malkas. Laužui užkurti reikia vienų malkų ir degtuko. Žibintui įjungti reikia baterijos. Maistas malšina alkį, vanduo malšina troškulį, vaistinėlė atkuria sveikatą. Šukės lieka krepšyje ir skaičiuojamos iki 12. Naujos atsargos ir stovyklos būsena galioja vienam žaidimo seansui.
+Krepšyje yra 16 vietų ir telpa 18 kg. Kirvis leidžia surinkti po dvi malkas. Laužui užkurti reikia vienų malkų ir degtuko. Žibintui įjungti reikia baterijos. Vaistinėlę galima naudoti tik susižeidus. Šukės lieka krepšyje ir skaičiuojamos iki 12.
 Inventoriaus tinklelis: krepšys 4 × 4, skrynia 8 × 4. Spustelėkite ikoną, kad pamatytumėte daikto veiksmus. Tempkite visą krūvelę pele; R pasuka daiktą 90°. Žalia vieta tinka, raudona užimta arba per maža. Skrynioje vieną vienetą galima perkelti atskiru mygtuku.
 
-## Žiemos išbandymas
+## Žarijos šukė
 
-Prie turgaus įėjimo paimkite degtukų ir iš krūvos surinkite malkų. Nuo pradžios iki trobelės su sniego stogu yra apie 15 metrų, pasaulio koordinatės X −4, Z −26. Įėjimas atsuktas į aikštę. E prie židinio užkuria arba gesina ugnį, kairysis Shift + E prideda malkų. Prie gulto E leidžia pailsėti. Kol ilsitės, eina laikas, dega malkos, kinta orai, alkis ir troškulys.
-
-HUD rodo sveikatą, šilumą, ištvermę, alkį, troškulį, nuovargį, juntamą temperatūrą ir laiką. Dideli paskutinių trijų rodiklių lygiai reiškia didesnį poreikį. Aprangą apsivilkite inventoriuje. Pradedama Story režimu. Esc meniu galite pasirinkti Survival ar Hardcore. Meniu ir inventorius pristabdo išgyvenimo laiką. Balansą redaguokite Inspector lange pasirinkę Assets/Gameplay/Resources/WinterBalance.asset.
+Miestelyje paimk malkų ir degtukų. Prie krosnelės spausk **E**. Šukė pasirodys iškart. Sudėtingumas keičia laikrodžio greitį ir malkų išeigą. Nustatymai saugomi `Assets/Gameplay/Resources/WinterBalance.asset`.
 
 ## 07 · Istorija ir progresas
 
