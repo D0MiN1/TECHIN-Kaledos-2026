@@ -6,6 +6,13 @@ using static StorybookMesh;
 
 internal static partial class Atlas
 {
+    internal static void HangKey(Transform key)
+    {
+        key.localPosition=P(.746f,1.752f,-.235f);
+        key.localRotation=Quaternion.Euler(0,0,-7.5f);
+        key.localScale=Vector3.one*.67f;
+    }
+
     internal static void InstallGate(WorldRoute route)
     {
         var story=route.GetComponent<StoryCampaign>();
@@ -104,8 +111,7 @@ internal static partial class Atlas
             Paint(seal,boss,"Lock diamond");
             var key=new GameObject("Bell key").transform;
             key.SetParent(route.bells[i],false);
-            key.localPosition=P(0,1.39f,-.5f);
-            key.localRotation=Quaternion.Euler(0,0,34);
+            HangKey(key);
             var keyMesh=new StorybookMesh();
             Vector3 Loop(int j)=>P(.18f*Cos(j*PI/6),.21f+.18f*Sin(j*PI/6),0);
             for(int j=0;j<12;j++) keyMesh.Beam(light,Loop(j),Loop(j+1),.053f,.053f);

@@ -39,6 +39,9 @@ internal static partial class StorybookGrove
         var bell=new StorybookMesh();
         Atlas.CarveBell(bell);
         Replace("Assets/World/Atlas/Pilgrim bell",bell);
+        var sign=new StorybookMesh();
+        Atlas.CarveSign(sign);
+        Replace("Assets/World/Atlas/Trail vane",sign);
         AssetDatabase.SaveAssets();
     }
 

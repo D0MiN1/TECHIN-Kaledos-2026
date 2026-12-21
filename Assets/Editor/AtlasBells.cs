@@ -58,6 +58,10 @@ internal static partial class Atlas
             b.Face(red,Vector3.back,White,tail+w,tail+w-Vector3.up*.21f,tail);
             b.Beam(gold,tail-w,tail+w,.018f,.018f);
         }
+        // The small brass pin remains visible when the bell key is taken.
+        b.Beam(gold,P(.775f,1.98f,-.13f),P(.775f,1.98f,-.281f),.039f,.04f,8);
+        b.Beam(bark,P(.775f,1.98f,-.272f),P(.775f,1.98f,-.304f),.057f,.052f,8);
+        b.Beam(gold,P(.775f,1.98f,-.304f),P(.775f,1.98f,-.331f),.044f,.017f,6);
         b.Box(bark,P(0,2.53f,0),P(2.45f,.21f,.31f));
         b.Box(red,P(0,2.59f,-.17f),P(2.38f,.15f,.055f));
         for(int i=-5;i<=5;i++)

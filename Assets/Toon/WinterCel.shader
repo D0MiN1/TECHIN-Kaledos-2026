@@ -25,6 +25,7 @@ Shader "TECHIN/Toon/Winter Cel"
         float _Threshold,_Three,_Ambient,_Rim,_Spec,_Gloss,_Glow,_Wind,_Finish,_Cull;
         CBUFFER_END
         float4 _ToonWeather; // night, wind, extra effects, sky brightness
+        #include "Assets/Toon/BootShadow.hlsl"
         float4 _ChimeWave;
         struct Attributes {float3 p:POSITION; float3 n:NORMAL; half4 c:COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID};
         struct Varyings {float4 pos:SV_POSITION; float3 world:TEXCOORD0; half3 n:TEXCOORD1; half3 dye:COLOR; half fog:TEXCOORD2;};
@@ -135,6 +136,7 @@ Shader "TECHIN/Toon/Winter Cel"
                 half3 rgb=pigment*(value+_Glow)+accent*_ToonWeather.z;
                 float echo=abs(distance(i.world.xz,_ChimeWave.xy)-_ChimeWave.z);
                 rgb+=half3(.4,.96,1)*saturate(1-echo*2.7)*_ChimeWave.w*saturate(n.y);
+                rgb*=BootShadow(i.world,n.y);
                 return half4(MixFog(rgb,i.fog),1);
             }
             ENDHLSL

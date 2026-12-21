@@ -9,6 +9,44 @@ using Object = UnityEngine.Object;
 
 internal static partial class Atlas
 {
+    internal static void CarveSign(StorybookMesh b)
+    {
+        b.Beam(bark,Vector3.zero,P(0,2.38f,0),.128f,.09f,8);
+        foreach(float y in new[]{.12f,.46f,1.04f,2.22f})
+            b.Beam(gold,P(0,y,0),P(0,y+.045f,0),.134f,.136f,8);
+        b.Beam(bark,P(0,2.28f,0),P(0,2.53f,0),.209f,.037f,8);
+        foreach(int s in new[]{-1,1})
+        {
+            var paint=s<0?ice:red;
+            float y=1.617f+s*.245f;
+            Vector3 At(float x,float h,float z)=>P(x*s,y+h+x*.048f,z);
+            // Carved boards with dark end grain and a thin ridge of snow.
+            var board=new[]{At(-.24f,.128f,0),At(1.02f,.173f,0),At(1.255f,.02f,0),
+                            At(1.02f,-.163f,0),At(-.24f,-.143f,0)};
+            for(int j=0;j<board.Length;j++)
+            {
+                var a=board[j]; var c=board[(j+1)%board.Length];
+                var edge=Vector3.forward*.082f;
+                b.Face(bark,Vector3.Cross(c-a,Vector3.forward)*s,White,a-edge,a+edge,c+edge,c-edge);
+            }
+            foreach(int face in new[]{-1,1})
+            {
+                var n=Vector3.forward*face;
+                b.Face(paint,n,White,Array.ConvertAll(board,p=>p+n*.082f));
+                b.Beam(gold,At(-.18f,-.102f,.086f*face),At(1,-.123f,.086f*face),.012f,.012f,4);
+                b.Beam(bark,At(0,0,.082f*face),At(0,0,.117f*face),.059f,.049f,8);
+                b.Beam(gold,At(0,0,.117f*face),At(0,0,.13f*face),.034f,.028f,6);
+                foreach(float x in new[]{.785f,.979f})
+                foreach(int dir in new[]{-1,1})
+                    b.Beam(gold,At(x,dir*.088f,.092f*face),At(x+.113f,0,.092f*face),.012f,.027f,5);
+            }
+            b.Beam(snow,At(-.232f,.133f,0),At(.51f,.179f,0),.064f,.098f,7);
+            b.Beam(snow,At(.51f,.179f,0),At(1.047f,.168f,0),.098f,.034f,7);
+            b.Beam(glow,At(.398f,0,-.089f),At(.398f,0,-.096f),.087f,.08f,4);
+        }
+        b.Beam(snow,P(0,2.319f,0),P(0,2.581f,0),.218f,.03f,8);
+    }
+
     static void Models()
     {
         Model("Hearth room",b=>{
@@ -24,19 +62,7 @@ internal static partial class Atlas
             b.Box(wood,P(-1.38f,.46f,1.09f),P(.82f,.41f,.59f));
             b.Box(snow,P(-1.38f,.7f,1.09f),P(.87f,.1f,.62f));
         });
-        Model("Trail vane",b=>{
-            b.Beam(bark,Vector3.zero,P(0,2.4f,0),.125f,.083f);
-            b.Beam(gold,P(0,2.34f,0),P(0,2.65f,0),.21f,.01f,7);
-            foreach(int s in new[]{-1,1})
-            {
-                var m=s<0?ice:red;
-                float y=1.65f+s*.27f;
-                b.Box(m,P(.41f*s,y,0),P(1.42f,.39f,.17f));
-                b.Box(snow,P(.41f*s,y+.22f,0),P(1.42f,.07f,.2f));
-                b.Beam(gold,P(s*1.06f,y,0),P(s*1.53f,y,0),.35f,.01f,4);
-                b.Beam(glow,P(s*.55f,y,-.09f),P(s*.55f,y,-.12f),.14f,.14f,4);
-            }
-        });
+        Model("Trail vane",CarveSign);
         foreach(bool cave in new[]{true,false})
         Model(cave?"Cavern basalt":"Basalt crown",b=>{
             Vector3[] Layer(float y,float r,float dx)

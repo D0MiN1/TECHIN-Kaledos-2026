@@ -38,6 +38,7 @@ Shader "TECHIN/Storybook/Painted surface"
                 o.c=a.c; o.fog=ComputeFogFactor(o.p.z); return o;
             }
             // MainWorld sets these only while its lighting rig is active.
+            #include "Assets/Toon/BootShadow.hlsl"
             float4 _NightInk;
             float4 _ChimeWave;
             half4 Frag(V i):SV_Target
@@ -50,6 +51,7 @@ Shader "TECHIN/Storybook/Painted surface"
                 half3 pigment=_BaseColor.rgb*i.c.rgb*(1+brush*_Grain);
                 half3 rgb=pigment*(lerp(_Shade.rgb,half3(1,.97,.94),light)+_Glow);
                 rgb*=lerp(half3(1,1,1),sun.color,.22*light);
+                half3 baseLit=rgb;
                 #if defined(_ADDITIONAL_LIGHTS)
                 InputData inputData=(InputData)0;
                 inputData.positionWS=i.world;
@@ -68,7 +70,7 @@ Shader "TECHIN/Storybook/Painted surface"
                     band*=.69+.31*smoothstep(.54,.65,face);
                     half3 cold=lerp(half3(.25,.36,.63),_Shade.rgb,.35);
                     half3 lightTint=lerp(cold,lerp(1,sun.color,.42),band)*_NightInk.rgb;
-                    half3 local=rgb-pigment*(lerp(_Shade.rgb,half3(1,.97,.94),light)+_Glow)*lerp(half3(1,1,1),sun.color,.22*light);
+                    half3 local=rgb-baseLit;
                     half rim=smoothstep(.64,.76,1-saturate(dot(n,GetWorldSpaceNormalizeViewDir(i.world))));
                     rgb=pigment*(lightTint+_Glow*1.41)+local*.92;
                     rgb+=rim*saturate(n.y+.18)*half3(.031,.063,.109);
@@ -78,7 +80,7 @@ Shader "TECHIN/Storybook/Painted surface"
                         rgb+=half3(.4,.96,1)*saturate(1-delta*2.7)*_ChimeWave.w*saturate(n.y);
                     }
                     float2 xy=i.p.xy/_ScaledScreenParams.xy-.5;
-                    rgb*=1-.21*dot(xy,xy);
+                    rgb*=BootShadow(i.world,n.y)*(1-.21*dot(xy,xy));
                 }
                 return half4(MixFog(rgb,i.fog),1);
             }
