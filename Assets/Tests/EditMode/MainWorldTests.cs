@@ -27,6 +27,8 @@ public class MainWorldTests
         OpenGate(story);
         var actor=story.GetComponent<ExplorerController>();
         var motor=story.GetComponent<CharacterController>();
+        var rig=Camera.main.GetComponent<ThirdPersonCamera>();
+        rig.smoothCamera=false;
         var huts=story.Trail.Route.huts;
         Assert.AreEqual(12,huts.Length);
         foreach(var hut in huts)
@@ -57,6 +59,17 @@ public class MainWorldTests
             Walk(1,-.25f);
             Assert.IsTrue(hut.GetComponentInChildren<WinterShelter>().Contains(actor.transform.position),label);
             Walk(-1,-3.1f);
+
+            // Looking down and away from the door used to put the lens inside the carved beam.
+            actor.RestorePosition(hut.TransformPoint(0,.24f,-2.27f),hut.rotation);
+            rig.yaw=hut.eulerAngles.y+180;
+            rig.pitch=71;
+            rig.distance=6.1f;
+            int frame=Time.frameCount;
+            yield return new WaitUntil(()=>Time.frameCount>=frame+2);
+            var eye=hut.InverseTransformPoint(rig.transform.position);
+            Assert.Less(eye.z,-1.945f,"Camera clipped through the lintel at "+label);
+            Assert.Greater(eye.y,Local().y+1.45f/hut.lossyScale.y,"Camera below pivot at "+label);
         }
         yield return new ExitPlayMode();
     }

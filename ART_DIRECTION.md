@@ -54,6 +54,12 @@ Keliautojo siluetą išskiria palinkusi kepurė, šviesus kailio apvadas ir ilga
 [Stovykloje](docs/World/HuntersCamp.png) šilta ugnis įrėmina pirmąjį varpą. Takų dekoracijos retinamos generuojant teritorijas. „SpaceScenery“ išsaugo interaktyvias pusnis, resursus ir laužų akmenų žiedus.
 
 
+## Trobelių stogai ir įėjimai
+
+Patikrink senąsias dirbtuves dviem kampais. [Žvelgiant iš apačios](docs/World/CottageEaves.png), tarp sijų turi matytis medinis stogo paklotas. [Žvelgiant nuo laiptų](docs/World/CottageEntry.png), pakopos turi jungtis su slenksčiu, o kristalai augti šalia tako.
+
+Visos 12 trobelių naudoja `Gilt gable refuge`. Modelio pakopoms ir jų kolizijoms matmenis pateikia `CabinSteps`. Keičiant iškyšas patikrink ir `AddCabinCameraBounds` bei patį prefabą. Šios ribos pritraukia kamerą prie veikėjo ir palieka atvirą praėjimą.
+
 ## Sniego paviršiai ir miško pakraštys
 
 [Prieš](docs/World/RampartBefore.png) ir [po](docs/World/RampartAfter.png) nufotografuota toje pačioje vietoje prie vakarinės miestelio sienos. Kamera nukreipta 267,77° kryptimi ir pakelta 5,62° virš horizonto. Ta pati eglė, akmuo ir tolima uola leidžia patikrinti, ar vis dar matyti juostų.

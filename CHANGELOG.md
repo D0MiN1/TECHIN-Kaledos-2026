@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Closed the gaps under chalet roofs, aligned stair collision with the threshold, cleared all twelve entrances and kept the orbit camera out of the front trim.
 - Removed the repeated diagonal brush texture. Added curved, vertex-shaded snow, a layered skyline, slate courses along the village wall and separate elevations for the Frostwood paths and brook.
 - Reduced MainWorld mesh triangles by 38.1% at the same saved position, adjusted the traveller's boot height and shaped the footprints.
 - Replaced the title illustration with a view of the first bell in MainWorld. Reworked the firs, lodges, bells, signs, lanterns and HUD.

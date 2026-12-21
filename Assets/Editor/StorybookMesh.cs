@@ -327,6 +327,23 @@ internal static partial class StorybookGrove
         foreach(var step in CabinSteps) ColliderBox(root,step.center,step.size);
     }
 
+    // The orbit arm must clear overhanging trim without narrowing the walkable doorway.
+    static void AddCabinCameraBounds(GameObject root)
+    {
+        root.AddComponent<CameraObstacle>();
+        void Guard(Vector3 center,Vector3 size)
+        {
+            var box=root.AddComponent<BoxCollider>();
+            box.center=center;
+            box.size=size;
+            box.isTrigger=true;
+        }
+        Guard(P(0,3.8f,0),P(5.1f,2.52f,4.32f)); // eaves and attic
+        Guard(P(0,2.28f,-1.75f),P(1.37f,.55f,.39f)); // carved lintel
+        foreach(int side in new[]{-1,1})
+            Guard(P(side*1.27f,1.37f,-1.73f),P(1.5f,2.31f,.37f));
+    }
+
     static StorybookMesh CabinMesh()
     {
         var b=new StorybookMesh();
@@ -382,6 +399,7 @@ internal static partial class StorybookGrove
             foreach(int s in new[]{-1,1})ColliderBox(g,P(s*1.25f,1.35f,front),P(1.45f,2.7f,.18f));
             ColliderBox(g,P(0,.12f,0),P(3.9f,.24f,3.1f));
             AddCabinSteps(g);
+            AddCabinCameraBounds(g);
             var room=new GameObject("Sheltered interior");room.transform.SetParent(g.transform,false);
             room.transform.localPosition=Vector3.up*1.3f;room.AddComponent<WinterShelter>().size=P(3.8f,2.8f,2.95f);
         });
