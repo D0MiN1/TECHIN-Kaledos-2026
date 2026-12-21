@@ -267,6 +267,54 @@ internal static partial class StorybookGrove
 
 
     const float front=-1.52f;
+    // The soffit, gables and decorative timber follow the same bent roof.
+    static Vector3 Roof(int side,float u,float z)
+    {
+        float lift=.22f*Mathf.Pow(Mathf.Abs(z)/2.05f,3);
+        return P(side*u*2.53f,4.56f-2.95f*u+u*u+lift*(1+.55f*u),z);
+    }
+
+    static void CabinRoof(StorybookMesh b)
+    {
+        var top=Vector3.up*.235f;
+        var lip=Vector3.up*.115f;
+        void Edge(Vector3 a,Vector3 c,Vector3 normal,Color tint)
+        {
+            b.Face(wood,normal,White,a,a+lip,c+lip,c);
+            b.Face(snow,normal,tint,a+lip,a+top,c+top,c+lip);
+        }
+        // Meet the roof on its actual grid lines, including the kicked-up ends.
+        Vector3 Seat(Vector3 p)=>P(p.x,2.51f,p.z);
+        foreach(int s in new[]{-1,1})
+        for(int band=0;band<5;band++)for(int row=0;row<8;row++)
+        {
+            float u=band/5f,v=(band+1)/5f,z=(row-4)*.5125f,zz=(row-3)*.5125f;
+            Vector3 a=Roof(s,u,z),c=Roof(s,v,z),d=Roof(s,v,zz),e=Roof(s,u,zz);
+            var tint=Color.Lerp(Color.white,C("cdd9f0"),.18f+.13f*Mathf.Sin(band+row));
+            b.Face(bark,Vector3.down,White,a,c,d,e);
+            b.Face(snow,Vector3.up,tint,a+top,c+top,d+top,e+top);
+            if(row==0)
+            {
+                Edge(a,c,Vector3.back,tint);
+                b.Beam(red,a+Vector3.back*.035f,c+Vector3.back*.035f,.09f,.095f);
+            }
+            if(row==7) Edge(e,d,Vector3.forward,tint);
+            if(band==4)
+            {
+                Edge(c,d,Vector3.right*s,tint);
+                if(row>=1 && row<=6) b.Face(wood,Vector3.right*s,White,Seat(a),a,e,Seat(e));
+            }
+            else if(row==0 || row==7)
+            {
+                var left=row==0 ? e : a;
+                var right=row==0 ? d : c;
+                b.Face(red,row==0 ? Vector3.back : Vector3.forward,White,Seat(left),left,right,Seat(right));
+            }
+            if(s==1 && band==0)
+                b.Beam(gold,a+top,e+top,.068f,.068f);
+        }
+    }
+
     static StorybookMesh CabinMesh()
     {
         var b=new StorybookMesh();
@@ -289,11 +337,8 @@ internal static partial class StorybookGrove
             Box(wood,s*2.08f,1.45f,.12f,.06f,1.12f,.075f);
             Box(wood,s*2.08f,1.45f,.12f,.06f,.07f,.99f);
         }
-        foreach(float z in new[]{front,1.5f})
-        {
-            b.Face(red,Vector3.forward*Mathf.Sign(z),White,P(-2,2.52f,z),P(0,4.52f,z),P(2,2.52f,z));
-            b.Beam(bark,P(-2.04f,2.56f,z-.10f),P(2.04f,2.56f,z-.10f),.12f,.12f);
-        }
+        foreach(float z in new[]{-1.62f,1.62f})
+            b.Beam(bark,P(-2.04f,2.56f,z),P(2.04f,2.56f,z),.12f,.12f);
         Box(bark,0,2.28f,front,1.08f,.55f,.15f);
         // Amber diamond and gold chevrons set into the front gable.
         b.Face(glass,Vector3.back,White,P(0,2.84f,-1.57f),P(.32f,3.23f,-1.57f),P(0,3.68f,-1.57f),P(-.32f,3.23f,-1.57f));
@@ -302,34 +347,10 @@ internal static partial class StorybookGrove
             b.Beam(gold,P(0,3.83f,-1.63f),P(s*.5f,3.22f,-1.63f),.037f,.037f);
             b.Beam(gold,P(s*.50f,3.22f,-1.63f),P(s*.72f,3.36f,-1.63f),.037f,.025f);
         }
-        // Sagging planes lift at the tips like the corners of a bound book.
-        Vector3 Roof(int side,float u,float z)
-        {
-            float lift=.22f*Mathf.Pow(Mathf.Abs(z)/2.05f,3);
-            return P(side*u*2.53f,4.56f-2.95f*u+1.00f*u*u+lift*(1+.55f*u),z);
-        }
-        foreach(int s in new[]{-1,1})
-        for(int band=0;band<5;band++)for(int row=0;row<8;row++)
-        {
-            float u=band/5f,v=(band+1)/5f,z=-2.05f+row*.5125f,zz=z+.5125f;
-            Vector3 a=Roof(s,u,z),c=Roof(s,v,z),d=Roof(s,v,zz),e=Roof(s,u,zz);
-            b.Face(bark,Vector3.up,White,a,c,d,e);
-            Vector3 up=Vector3.up*.14f;
-            var tint=Color.Lerp(Color.white,C("cdd9f0"),.18f+.13f*Mathf.Sin(band+row));
-            b.Face(snow,Vector3.up,tint,a+up,c+up,d+up,e+up);
-            if(row==0) b.Face(wood,Vector3.back,White,a,a+up,c+up,c);
-            if(row==7) b.Face(wood,Vector3.forward,White,e,e+up,d+up,d);
-            if(band==4)b.Face(snow,Vector3.right*s,tint,c,c+up,d+up,d);
-            if(row==0)b.Beam(red,a+Vector3.back*.035f,c+Vector3.back*.035f,.09f,.095f);
-        }
-        for(int i=0;i<5;i++)
-        {
-            float z=-2.15f+i*.88f;
-            b.Beam(gold,Roof(1,0,z)+Vector3.up*.21f,Roof(1,0,z+.87f)+Vector3.up*.21f,.068f,.065f);
-        }
+        CabinRoof(b);
         for(int side=-1;side<=1;side+=2)
         {
-            Vector3 basePoint=P(0,4.93f,-2.14f);
+            Vector3 basePoint=Roof(1,0,-2.05f)+Vector3.up*.235f;
             b.Beam(gold,basePoint,basePoint+P(.21f*side,.23f,-.04f),.049f,.035f);
             b.Beam(gold,basePoint+P(.21f*side,.23f,-.04f),basePoint+P(.18f*side,.44f,-.06f),.035f,.009f);
         }

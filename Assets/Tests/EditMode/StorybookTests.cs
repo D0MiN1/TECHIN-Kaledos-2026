@@ -48,6 +48,35 @@ public sealed class StorybookTests
     }
 
     [Test]
+    public void CabinRoofCoversBothEavesAndMeetsTheWalls()
+    {
+        var probe=new GameObject("Roof probe");
+        try
+        {
+            var roof=probe.AddComponent<MeshCollider>();
+            roof.sharedMesh=AssetDatabase.LoadAssetAtPath<Mesh>("Assets/Storybook/Gilt gable refuge.asset");
+            void Expect(Vector3 origin,Vector3 direction,float range)
+            {
+                Assert.IsTrue(roof.Raycast(new Ray(origin,direction),out var hit,range),
+                    $"Gap from {origin} toward {direction}");
+                Assert.Less(Vector3.Dot(hit.normal,direction),0,"Back face at "+hit.point);
+            }
+            foreach(int side in new[]{-1,1})
+            {
+                foreach(float x in new[]{-2.27f,-1.52f,-.89f,-.43f,.43f,.89f,1.52f,2.27f})
+                {
+                    Expect(new Vector3(x,2.65f,side*1.86f),Vector3.up,2.3f);
+                    Expect(new Vector3(x,5.5f,side*1.86f),Vector3.down,2.8f);
+                }
+                Expect(new Vector3(2.28f*side,2.65f,.14f),Vector3.up,.5f);
+                Expect(new Vector3(2.6f*side,2.74f,.14f),Vector3.left*side,.61f);
+                Expect(new Vector3(1.69f,2.94f,2.4f*side),Vector3.back*side,.91f);
+            }
+        }
+        finally { Object.DestroyImmediate(probe); }
+    }
+
+    [Test]
     public void OriginalPropsHaveMeshesAndSupportedMaterials()
     {
         string[] names = { "Quill spruce", "Snowcap boulder", "Split rail", "Wayfarer lantern",

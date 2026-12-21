@@ -178,16 +178,17 @@ internal static partial class StorybookGrove
             }
             for(int j=0;j<4;j++)
             {
-                float u=(j+.5f)*.51f;
-                float h=4.66f-u*1.05f+u*u*.14f;
-                b.Beam(bark,P(u*s,h,-1.55f),P(u*s,h,-2.14f),.119f,.116f,8);
-                b.Beam(wood,P(u*s,h,-2.14f),P(u*s,h,-2.159f),.082f,.08f,8);
+                float u=(j+.5f)/5f;
+                var start=Roof(s,u,-1.51f)+Vector3.down*.068f;
+                var end=Roof(s,u,-2.05f)+P(0,-.068f,-.09f);
+                b.Beam(bark,start,end,.119f,.116f,8);
+                b.Beam(wood,end,end+Vector3.back*.019f,.082f,.08f,8);
             }
-            b.Beam(bark,P(1.89f*s,2.04f,-1.66f),P(2.39f*s,2.72f,-1.85f),.078f,.096f,5);
+            b.Beam(bark,P(1.89f*s,2.04f,-1.66f),Roof(s,.94f,-1.85f),.078f,.096f,5);
             b.Beam(snow,P(x-.48f,2.12f,-1.8f),P(x+.48f,2.12f,-1.8f),.069f,.083f,7);
             for(int j=0;j<4;j++)
             {
-                var p=P(s*(1.64f+.12f*j),2.77f-.061f*j,-2.07f);
+                var p=Roof(s,.78f+.054f*j,-2.05f)+P(0,.14f,-.027f);
                 b.Beam(snow,p,p+P(0,-.165f-.18f*Cos(j*3+s)*Cos(j*3+s),0),.052f,.004f,5);
             }
         }
