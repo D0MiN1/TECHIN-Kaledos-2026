@@ -161,7 +161,8 @@ public sealed class StoryCampaign : MonoBehaviour
             foreach(var n in Nodes())
             {
                 var node=d.nodes.Find(s=>s.id==n.storyNode);
-                if(node!=null) n.RestoreStoryNode(node.quantity,node.active,node.switched);
+                if(node!=null) n.RestoreStoryNode(node.quantity,node.active,
+                    n.storyNode=="dial" ? HasEvent("dial") : node.switched);
                 if(n.itemId=="shard" && HasShard(n.storyNode)) n.gameObject.SetActive(false);
             }
             if (d.icicles != null)

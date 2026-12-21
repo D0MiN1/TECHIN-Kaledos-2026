@@ -99,12 +99,15 @@ public sealed partial class WorldRoute
          player.T("Rakto dalys prie varpų miške, ežero vakaruose ir dirbtuvių rytuose. Skambink varpais.","Ring the bells in the forest, west of the lake and east of the workshop to collect key pieces.")) :
         region switch
     {
-        0 when !story.HasEvent("letter")=>player.T("Perskaityk laišką raudonoje dėžutėje prie vartų. Prieš iškeliaudamas pasiimk paltą.","Read the letter in the red postbox at the gate. Pick up a coat before you leave."),
+        0 when !story.HasEvent("letter")=>player.T("Perskaityk laišką raudonoje dėžutėje prie vartų. Įsidėmėk disko ženklą.","Read the letter in the red postbox at the gate. Remember the sign on the dial."),
         0 when !story.HasEvent("courier")=>player.T("Laiškanešys laukia prie varpinės. Užkurk krosnelę, kad pasirodytų Žarijos šukė.","Meet the courier at the bell tower. Light the stove to reveal the ember shard."),
         0=>player.T("Užkurk laužą prie aikštės. Į mišką keliauk į šiaurę pro žibintus.","Light the square’s fire. Head north through the lanterns to the forest."),
         1=>player.T("Vakarų eglės gieda. Rytuose ieškok perskilusio akmens. Aplankyk abu slėnius.","The western trees sing. Look for split stone in the east. Visit both valleys."),
         2=>player.T("Pėdsakais eik iš pietų į šiaurę. Vakarinė pakrantė nuves už salos.","Follow tracks south to north. Take the west shore to explore behind the island."),
-        3=>player.T("Atrakink miestelio vartus. Archyvo ženklą rasi miestelio laiške.","Unlock the village gate. The village letter reveals the archive symbol."),
+        3 when !story.HasEvent("letter")=>player.T("Miestelio laiške rask archyvo ženklą.","Find the archive symbol in the village letter."),
+        3 when !story.HasEvent("dial")=>player.T("Vakaruose rask du diskus. Pasuk tą, kurio ženklas pavaizduotas laiške.","Find the two dials to the west. Turn the one matching the letter."),
+        3 when story.HasShard("old-dial")=>player.T("Arkos atvertos. Į šiaurę veda takas ledo perėjų link.","The way is open. Follow the north trail to the ice passes."),
+        3=>player.T("Už šiaurinės arkos ieškok Senojo disko šukės.","Find the Old Dial shard beyond the northern arch."),
         4=>player.T("Keltuvą atrakinsi viršuje. Pusnis peršok tarpo klavišu.","Unlock the lift at the upper station. Press Space to jump the snowbanks."),
         5=>player.T("Atsakyk sargui. Pastogė rytiniuose griuvėsiuose.","Answer the keeper. The eastern ruins offer shelter."),
         _=>player.T("Pasiimk žibintą. Šukės ieškok vakarinėje nišoje. Kelrodis laukia šiaurėje.","Take the lantern. Search the western alcove for a shard. The beacon lies to the north.")

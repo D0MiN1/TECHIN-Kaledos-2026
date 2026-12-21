@@ -348,7 +348,7 @@ public sealed partial class MarketAdventure : MonoBehaviour
     }
     private static void DrawTargetBadge(WorldTarget vendor, string text)
     {
-        Vector3 p = Camera.main.WorldToScreenPoint(vendor.Point + Vector3.up * .5f);
+        Vector3 p = Camera.main.WorldToScreenPoint(vendor.Point + Vector3.up * vendor.promptHeight);
         if (p.z <= 0) return;
         var badge = new Rect(Mathf.Clamp(p.x-112,0,Mathf.Max(0,Screen.width-224)), Mathf.Clamp(Screen.height-p.y-30,8,Mathf.Max(8,Screen.height-40)),224,28);
         WinterUI.Badge(badge,text);

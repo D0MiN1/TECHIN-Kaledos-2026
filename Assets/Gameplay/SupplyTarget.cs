@@ -22,7 +22,11 @@ public sealed class SupplyTarget : WorldTarget
     {
         quantity = remaining;
         if(kind == SupplyKind.Fire) SetFire(switched);
-        if(kind == SupplyKind.Mechanism) Activated = switched;
+        if(kind == SupplyKind.Mechanism)
+        {
+            Activated=switched;
+            if(TryGetComponent<CelestialDial>(out var dial)) dial.Restore(Activated);
+        }
         gameObject.SetActive(active);
     }
     public string firstGatherLt, firstGatherEn;
@@ -73,6 +77,8 @@ public sealed class SupplyTarget : WorldTarget
                 return p.T("Įstatyti šukes į kelrodį", "Place shards in the beacon");
             case SupplyKind.Container: return p.T("Atverti skrynią", "Open chest");
             case SupplyKind.Door: return Activated ? p.T("Uždaryti duris", "Close door") : p.T("Atidaryti duris", "Open door");
+            case SupplyKind.Mechanism when p.Story && (storyNode=="dial" || storyNode=="sun-dial") && p.Story.HasEvent("dial"):
+                return p.T("Archyvo vartai atverti","Archive gate open");
             case SupplyKind.Mechanism when p.Story && storyNode == "dial": return p.T("Pasukti mėnulio diską", "Turn the moon dial");
             case SupplyKind.Mechanism when p.Story && storyNode == "sun-dial": return p.T("Pasukti saulės diską", "Turn the sun dial");
             case SupplyKind.Mechanism: return p.T("Perjungti vartų svirtį", "Toggle gate lever");
@@ -132,14 +138,34 @@ public sealed class SupplyTarget : WorldTarget
                 if(p.Story && !p.Story.Finish()) p.Notify(p.T("Reikia visų 12 šukių.", "Gather all 12 shards."));
                 break;
             case SupplyKind.Mechanism:
-                if(p.Story && storyNode == "sun-dial")
+                if(p.Story && (storyNode=="sun-dial" || storyNode=="dial"))
                 {
-                    supplies.Winter.Simulate(p.Story.book.searchSeconds);
-                    p.Notify(p.T("Saulės ženklas užgeso.", "The sun rune went dark."));
+                    if(p.Story.HasEvent("dial"))
+                    {
+                        p.Notify(p.T("Šukės ieškok už šiaurinės arkos.","Look for the shard beyond the northern arch."));
+                        break;
+                    }
+                    TryGetComponent<CelestialDial>(out var dial);
+                    if(dial && dial.Turning) break;
+                    if(storyNode=="sun-dial")
+                    {
+                        if(dial) dial.Turn(false);
+                        supplies.Winter.Simulate(p.Story.book.searchSeconds);
+                        p.Notify(p.T("Saulės ženklas užgeso. Patikrink laiško antspaudą.","The sun faded. Check the seal on the letter."));
+                        break;
+                    }
+                    if(!p.Story.HasEvent("letter"))
+                    {
+                        p.Notify(p.T("Trūksta antspaudo. Perskaityk laišką miestelyje.","Missing seal. Read the letter in the village."));
+                        break;
+                    }
+                    Activated=true;
+                    if(dial) dial.Turn(true);
+                    p.Story.Record(storyNode);
+                    if(linkedDoor) linkedDoor.ToggleDoor();
+                    p.Notify(p.T("Pusmėnulis nušvito. Šukė laukia už šiaurinės arkos.","The crescent shines. Find the shard beyond the northern arch."));
                     break;
                 }
-                if(p.Story && storyNode == "dial" && !p.Story.HasEvent("letter"))
-                { p.Notify(p.T("Ant disko trūksta užrašo. Surask laišką.", "The dial inscription is missing. Find the letter.")); break; }
                 if(p.Story) p.Story.Record(storyNode);
                 if (linkedDoor) linkedDoor.ToggleDoor();
                 Activated = !Activated;

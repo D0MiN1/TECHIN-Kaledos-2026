@@ -7,6 +7,7 @@ public abstract class WorldTarget : MonoBehaviour
     public static IReadOnlyList<WorldTarget> Active => active;
     protected virtual void OnEnable() => active.Add(this);
     protected virtual void OnDisable() => active.Remove(this);
+    [Min(0)] public float promptHeight=.5f;
     public virtual Vector3 Point => transform.position;
     public virtual float Range => 2.8f;
     public virtual void SetHighlighted(bool selected) {}
