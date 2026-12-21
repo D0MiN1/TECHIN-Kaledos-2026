@@ -45,6 +45,7 @@ internal static partial class Atlas
         Surface("Fabric","FFFFFF","8982C3",.094f,.015f,.16f);
         Surface("Crimson","CA3037","A24172",.05f,.05f,.06f);
         Surface("Crystal","46FF97","28589A",.31f,.99f,.87f);
+        Surface("Starlight","FFFFFF","5E6AA6",.065f,.08f,.78f);
         Surface("Amber","FFAC38","CF5128",.24f,.5f,1.94f);
         if(!Cel("Sky")) AssetDatabase.CreateAsset(new Material(Shader.Find("TECHIN/Toon/Northern sky")),ToonDir+"Toon Sky.mat");
         if(!Cel("Ink")) AssetDatabase.CreateAsset(new Material(Shader.Find("TECHIN/Toon/Silhouette")),ToonDir+"Toon Ink.mat");

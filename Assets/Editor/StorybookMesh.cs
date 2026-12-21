@@ -101,16 +101,16 @@ internal sealed class StorybookMesh
         return ring;
     }
 
-    internal void Beam(Material mat,Vector3 start,Vector3 end,float r,float top,int sides=6)
+    internal void Beam(Material mat,Vector3 start,Vector3 end,float r,float top,int sides=6,Color? tint=null)
     {
         var rotation=Quaternion.FromToRotation(Vector3.up,end-start);
         var a=Ring(Vector3.zero,r,r,sides,Mathf.PI/4); var b=Ring(Vector3.zero,top,top,sides,Mathf.PI/4);
         for(int i=0;i<sides;i++){a[i]=start+rotation*a[i]; b[i]=end+rotation*b[i];}
         for(int i=0;i<sides;i++)
         {
-            int k=(i+1)%sides; Face(mat,(a[i]+a[k])*.5f-start,White,a[i],b[i],b[k],a[k]);
+            int k=(i+1)%sides; Face(mat,(a[i]+a[k])*.5f-start,tint??White,a[i],b[i],b[k],a[k]);
         }
-        Face(mat,start-end,White,a); Face(mat,end-start,White,b);
+        Face(mat,start-end,tint??White,a); Face(mat,end-start,tint??White,b);
     }
 
     internal void Box(Material m,Vector3 center,Vector3 size)
@@ -120,13 +120,20 @@ internal sealed class StorybookMesh
         Loft(m,new[]{Lower(center-u),Lower(center+u)},White);
     }
 
+    internal void Scale(float scale)
+    {
+        for(int i=0;i<vertices.Count;i++) vertices[i]*=scale;
+    }
+
     internal void PaintLast(params Color[] values)
     {
         for(int i=0;i<values.Length;i++)colors[colors.Count-values.Length+i]=values[i].linear;
     }
-    internal Mesh Bake(string name)
+    internal Mesh Bake(string name,Mesh mesh=null)
     {
-        var mesh=new Mesh{name=name,subMeshCount=materials.Count};
+        if(mesh) mesh.Clear(false);
+        else mesh=new Mesh{name=name};
+        mesh.subMeshCount=materials.Count;
         mesh.SetVertices(vertices); mesh.SetColors(colors);
         for(int i=0;i<faces.Count;i++) mesh.SetTriangles(faces[i],i);
         mesh.RecalculateNormals(); mesh.RecalculateBounds(); return mesh;

@@ -47,7 +47,8 @@ internal static partial class Atlas
         archive.letterEn="December 23, fifty years ago. A crescent seal marks the place where Santa signed. The second entrance lies beneath the bell tower.";
         Node(Prop("Clockwork",14,76),"dial",SupplyKind.Mechanism);
         Node(Prop("Clockwork",19,76),"sun-dial",SupplyKind.Mechanism);
-        Prop("Rime quartz",18,77,.61f);
+        FitDials(root);
+        Prop("Rime quartz",22.6f,77.7f,.61f);
         foreach(int s in new[]{-1,1})
         {
             Crag(16+s*3.65f,91,1.65f,4,4);

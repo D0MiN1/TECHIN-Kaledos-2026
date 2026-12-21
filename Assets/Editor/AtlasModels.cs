@@ -119,18 +119,7 @@ internal static partial class Atlas
             b.Box(snow,P(0,1.22f,-.22f),P(.62f,.35f,.04f));
             b.Beam(gold,P(0,1.2f,-.25f),P(0,1.2f,-.29f),.1f,.1f);
         });
-        Model("Clockwork",b=>{
-            b.Beam(bark,Vector3.zero,P(0,.85f,0),.5f,.37f,8);
-            b.Beam(gold,P(0,1.1f,0),P(0,1.1f,-.24f),.68f,.65f,16);
-            b.Beam(rock,P(0,1.1f,-.25f),P(0,1.1f,-.28f),.5f,.5f,16);
-            for(int i=0;i<12;i++)
-            {
-                var dir=P(Sin(i*PI/6),Cos(i*PI/6),0);
-                b.Beam(wood,P(0,1.1f,0)+dir*.59f,P(0,1.1f,0)+dir*.81f,.11f,.095f,4);
-                b.Beam(glow,P(0,1.1f,-.31f)+dir*.35f,P(0,1.1f,-.31f)+dir*.43f,.023f,.023f);
-            }
-            b.Beam(gold,P(0,1.1f,-.32f),P(-.2f,1.42f,-.32f),.055f,.025f);
-        });
+        Model("Clockwork",ClockworkBody);
         Model("Post rider",b=>{
             foreach(int s in new[]{-1,1})
             {

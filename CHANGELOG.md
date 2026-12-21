@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Rebuilt the workshop dials, celestial paving and shared village clocks. The sun recoils after one time cost. The moon locks in place after reading the letter and restores its alignment on load.
 - Closed the gaps under chalet roofs, aligned stair collision with the threshold, cleared all twelve entrances and kept the orbit camera out of the front trim.
 - Removed the repeated diagonal brush texture. Added curved, vertex-shaded snow, a layered skyline, slate courses along the village wall and separate elevations for the Frostwood paths and brook.
 - Reduced MainWorld mesh triangles by 38.1% at the same saved position, adjusted the traveller's boot height and shaped the footprints.

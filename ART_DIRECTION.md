@@ -54,6 +54,14 @@ Keliautojo siluetą išskiria palinkusi kepurė, šviesus kailio apvadas ir ilga
 [Stovykloje](docs/World/HuntersCamp.png) šilta ugnis įrėmina pirmąjį varpą. Takų dekoracijos retinamos generuojant teritorijas. „SpaceScenery“ išsaugo interaktyvias pusnis, resursus ir laužų akmenų žiedus.
 
 
+## Senųjų dirbtuvių laikrodžiai
+
+[Saulės ir Mėnulio diskus](docs/World/WorkshopDials.png) skiria siluetas ir spalva. Pusmėnulis su trimis žvaigždėmis šviečia melsvai, o Saulę žymi gintariniai spinduliai. Įprasti miestelio ir keltuvų laikrodžiai turi dvi žalvarines rodykles. Grindinio žvaigždės ilgiausias spindulys veda link archyvo.
+
+[Atvertų vartų kadre](docs/World/WorkshopAlignment.png) Mėnulio rodyklė sutampa su viršutiniu ženklu. Abiem kadrams naudotas „Unity Game View“ su bandomuoju apšvietimu. Palyginimui atverk „MainWorld“ ir prieik prie dirbtuvių iš pietų. Diskai stovi ties X 14 ir 19, Z 76.
+
+Komanda `TECHIN/World/Refit workshop dials` atnaujina ciferblatus, rodyklę, grindinį ir bendrą laikrodžių modelį. Ženklus ir jų vietas aprašo `AtlasDials.cs`, rodyklės judesį ir švytėjimą valdo `CelestialDial.cs`.
+
 ## Trobelių stogai ir įėjimai
 
 Patikrink senąsias dirbtuves dviem kampais. [Žvelgiant iš apačios](docs/World/CottageEaves.png), tarp sijų turi matytis medinis stogo paklotas. [Žvelgiant nuo laiptų](docs/World/CottageEntry.png), pakopos turi jungtis su slenksčiu, o kristalai augti šalia tako.
