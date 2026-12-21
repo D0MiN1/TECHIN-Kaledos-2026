@@ -62,21 +62,23 @@ Shader "TECHIN/Storybook/Painted surface"
                 #endif
                 if (_NightInk.w > 0)
                 {
-                    half luminous=saturate(_Glow*1.6h);
-                    half wash=SAMPLE_TEXTURE2D(_Brush,sampler_Brush,i.world.xz*.052+i.world.y*.084).r;
-                    half3 dusk=lerp(half3(.38,.48,.88),_NightInk.rgb,light);
-                    half facing=saturate(dot(n,GetWorldSpaceNormalizeViewDir(i.world)));
-                    half rim=pow(1-facing,3)*saturate(n.y+.18);
-                    half3 reflected=rgb*(dusk+(.22h*wash-.11h))+rim*half3(.08,.14,.24);
-                    reflected+=half3(.021,.017,.041)*saturate(1-light);
-                    rgb=lerp(reflected,rgb*1.52,luminous);
+                    // Match the flat groups of light on the village and the traveller.
+                    half face=dot(n,sun.direction);
+                    half band=smoothstep(.005,.135,face)*smoothstep(.32,.68,sun.shadowAttenuation);
+                    band*=.69+.31*smoothstep(.54,.65,face);
+                    half3 cold=lerp(half3(.25,.36,.63),_Shade.rgb,.35);
+                    half3 lightTint=lerp(cold,lerp(1,sun.color,.42),band)*_NightInk.rgb;
+                    half3 local=rgb-pigment*(lerp(_Shade.rgb,half3(1,.97,.94),light)+_Glow)*lerp(half3(1,1,1),sun.color,.22*light);
+                    half rim=smoothstep(.64,.76,1-saturate(dot(n,GetWorldSpaceNormalizeViewDir(i.world))));
+                    rgb=pigment*(lightTint+_Glow*1.41)+local*.92;
+                    rgb+=rim*saturate(n.y+.18)*half3(.031,.063,.109);
                     if (_ChimeWave.w>0)
                     {
                         float delta=abs(distance(i.world.xz,_ChimeWave.xy)-_ChimeWave.z);
                         rgb+=half3(.4,.96,1)*saturate(1-delta*2.7)*_ChimeWave.w*saturate(n.y);
                     }
                     float2 xy=i.p.xy/_ScaledScreenParams.xy-.5;
-                    rgb*=1-.36*dot(xy,xy);
+                    rgb*=1-.21*dot(xy,xy);
                 }
                 return half4(MixFog(rgb,i.fog),1);
             }

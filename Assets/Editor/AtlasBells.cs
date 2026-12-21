@@ -24,34 +24,98 @@ internal static partial class Atlas
         EditorSceneManager.SaveScene(route.gameObject.scene);
         AssetDatabase.SaveAssets();
     }
+    internal static void CarveBell(StorybookMesh b)
+    {
+        // Eight sides to the foot, eight hammered leaves to the bell and a split sun on the gable.
+        Vector3[] Tier(float y,float r,int n=16)=>Ring(P(0,y,0),r,r,n,PI/n);
+        b.Loft(rock,new[]{Tier(-.07f,1.14f,8),Tier(.14f,1.12f,8),Tier(.27f,.98f,8)},White);
+        b.Loft(gold,new[]{Tier(.16f,1.108f,8),Tier(.205f,1.074f,8)},White);
+        b.Loft(snow,new[]{Tier(.249f,1.045f,8),Tier(.32f,.98f,8),Tier(.36f,.84f,8)},White);
+        foreach(int s in new[]{-1,1})
+        {
+            float x=s*.775f;
+            b.Box(bark,P(x,1.47f,0),P(.19f,2.52f,.235f));
+            b.Box(red,P(x,1.41f,-.121f),P(.148f,2.18f,.035f));
+            b.Box(pine,P(x,.51f,0),P(.266f,.38f,.285f));
+            foreach(float y in new[]{.38f,.7f,1.98f,2.41f})
+                b.Box(gold,P(x,y,0),P(.27f,.052f,.298f));
+            b.Beam(bark,P(x,1.94f,0),P(.4f*s,2.52f,0),.076f,.084f,6);
+            b.Beam(bark,P(x,2.08f,0),P(1.13f*s,2.54f,0),.06f,.063f,6);
+            for(int j=0;j<5;j++)
+            {
+                float y=.87f+j*.225f;
+                foreach(int side in new[]{-1,1})
+                    b.Beam(gold,P(x,y,-.145f),P(x+side*.07f,y+.09f,-.145f),.014f,.012f,4);
+            }
+            // Folded, notched streaming ribbons, attached at the corner pins.
+            var a=P(s*.88f,2.58f,-.16f);
+            var mid=P(s*1.04f,2.1f,-.05f);
+            var tail=P(s*1.21f,1.55f,-.13f);
+            var w=P(.093f,0,0);
+            b.Face(red,Vector3.back,White,a-w,mid-w,mid+w,a+w);
+            b.Face(red,Vector3.back,White,mid-w,tail-w,tail+w,mid+w);
+            b.Face(red,Vector3.back,White,tail-w,tail-w-Vector3.up*.21f,tail);
+            b.Face(red,Vector3.back,White,tail+w,tail+w-Vector3.up*.21f,tail);
+            b.Beam(gold,tail-w,tail+w,.018f,.018f);
+        }
+        b.Box(bark,P(0,2.53f,0),P(2.45f,.21f,.31f));
+        b.Box(red,P(0,2.59f,-.17f),P(2.38f,.15f,.055f));
+        for(int i=-5;i<=5;i++)
+        {
+            float x=i*.18f;
+            b.Beam(gold,P(x,2.58f,-.192f),P(x,2.58f,-.211f),.046f,.042f,4);
+        }
+        Vector3 Roof(int side,float u,float z)=>P(side*1.31f*u,3.54f-1.42f*u+.57f*u*u+.035f*z,z);
+        foreach(int s in new[]{-1,1})
+        {
+            for(int j=0;j<7;j++)
+            {
+                float u=j/7f,v=(j+1)/7f;
+                var a=Roof(s,u,-.64f);var c=Roof(s,v,-.64f);
+                var e=Roof(s,u,.64f);var d=Roof(s,v,.64f);
+                var up=Vector3.up*(.14f+.026f*Sin(j*1.5f));
+                var end=Vector3.up*(.14f+.026f*Sin((j+1)*1.5f));
+                b.Face(snow,Vector3.up,White,a+up,e+up,d+end,c+end);
+                b.Face(pine,Vector3.down,White,a,c,d,e);
+                b.Face(snow,Vector3.back,White,a,c,c+end,a+up);
+                b.Face(snow,Vector3.forward,White,e,d,d+end,e+up);
+                if(j==6) b.Face(snow,Vector3.right*s,White,c,d,d+end,c+end);
+                b.Beam(red,a,c,.088f,.084f,8);
+                b.Beam(gold,a+P(0,-.055f,-.067f),c+P(0,-.055f,-.067f),.017f,.017f,5);
+                b.Face(pine,Vector3.back,White,P(a.x,2.56f,-.12f),a+P(0,0,.52f),c+P(0,0,.52f),P(c.x,2.56f,-.12f));
+            }
+        }
+        var rose=P(0,2.955f,-.224f);
+        b.Beam(bark,rose,rose+Vector3.back*.05f,.285f,.289f,16);
+        rose+=Vector3.back*.064f;
+        for(int i=0;i<8;i++)
+        {
+            var dir=P(Cos(i*PI/4),Sin(i*PI/4),0);
+            var cross=P(-dir.y,dir.x,0)*.05f;
+            b.Face(gold,Vector3.back,White,rose,rose+dir*.112f+cross,rose+dir*(i%2==0?.255f:.193f),rose+dir*.112f-cross);
+        }
+        b.Beam(glow,rose,rose+Vector3.back*.05f,.068f,.047f,8);
+        b.Beam(bark,P(0,2.15f,0),P(0,2.6f,0),.066f,.07f);
+        b.Loft(gold,new[]{Tier(1.16f,.57f),Tier(1.24f,.56f),Tier(1.32f,.46f),Tier(1.52f,.355f),
+            Tier(1.92f,.304f),Tier(2.07f,.257f),Tier(2.16f,.1f)},White,.14f);
+        b.Loft(bark,new[]{Tier(1.14f,.5f),Tier(1.166f,.534f)},White);
+        foreach(var band in new[]{(1.17f,.586f),(1.32f,.482f),(1.86f,.329f),(1.96f,.32f),(2.14f,.18f)})
+            b.Loft(gold,new[]{Tier(band.Item1,band.Item2),Tier(band.Item1+.038f,band.Item2)},White);
+        for(int j=0;j<16;j++)
+        {
+            float a=j*PI/8;
+            var d=P(Cos(a),0,Sin(a));
+            var w=P(-d.z,0,d.x)*.047f;
+            var p=d*.35f+Vector3.up*1.62f;
+            b.Face(j%2==0?bark:red,d,White,p-w,p+P(0,.141f,0)-d*.018f,p+w,p-P(0,.141f,0)+d*.028f);
+        }
+        b.Beam(gold,P(0,.83f,0),P(0,1.23f,0),.06f,.056f);
+        b.Loft(glow,new[]{Tier(.775f,.065f,8),Tier(.865f,.118f,8),Tier(.964f,.06f,8)},White);
+    }
+
     static void Decorate(WorldRoute route)
     {
-        Model("Pilgrim bell",b=>{
-            Vector3 U(float h)=>Vector3.up*h;
-            Vector3[] Tier(float y,float r)=>Ring(U(y),r,r,8,PI/8);
-            b.Loft(rock,new[]{Tier(0,1.14f),Tier(.2f,1.03f),Tier(.33f,.92f)},White);
-            b.Loft(gold,new[]{Tier(.33f,.95f),Tier(.39f,.94f)},White);
-            b.Loft(snow,new[]{Tier(.39f,.89f),Tier(.44f,.83f)},White);
-            foreach(int s in new[]{-1,1})
-            {
-                b.Beam(bark,P(s*.72f,.28f,0),P(s*.79f,2.77f,0),.14f,.095f);
-                for(int j=0;j<3;j++)
-                {
-                    float y=.52f+1.01f*j;
-                    b.Beam(gold,P(s*.76f,y,0),P(s*.76f,y+.1f,0),.158f,.149f);
-                }
-                b.Beam(red,P(s*.79f,2.72f,0),P(s*1.04f,1.59f,0),.083f,.028f,4);
-                b.Beam(gold,P(s*1.04f,1.7f,0),P(s*1.04f,1.53f,0),.075f,.01f,4);
-            }
-            b.Loft(pine,new[]{Tier(2.6f,1.34f),Tier(2.95f,.61f),Tier(3.55f,.08f)},White);
-            b.Loft(snow,new[]{Tier(2.73f,1.27f),Tier(3.07f,.6f),Tier(3.65f,.08f)},White);
-            b.Beam(gold,U(3.5f),U(4),.15f,.01f,5);
-            b.Beam(bark,U(2.05f),U(2.76f),.055f,.066f);
-            b.Loft(gold,new[]{Tier(1.15f,.57f),Tier(1.35f,.4f),Tier(1.99f,.29f),Tier(2.15f,.09f)},White,.26f);
-            b.Loft(glow,new[]{Tier(1.1f,.57f),Tier(1.2f,.56f)},White);
-            b.Beam(gold,U(.86f),U(1.23f),.126f,.07f);
-            b.Beam(glow,U(.79f),U(.96f),.065f,.13f);
-        });
+        Model("Pilgrim bell",CarveBell);
         Model("Candle reed",b=>{
             for(int i=0;i<9;i++)
             {

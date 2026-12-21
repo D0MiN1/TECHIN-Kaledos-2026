@@ -90,7 +90,7 @@ internal sealed class StorybookMesh
     }
 }
 
-internal static class StorybookGrove
+internal static partial class StorybookGrove
 {
     const string Dir="Assets/Storybook/";
     const string ScenePath="Assets/Scenes/LanternGrove.unity";
@@ -150,35 +150,7 @@ internal static class StorybookGrove
 
     static GameObject Fir()
     {
-        var b=new StorybookMesh();
-        b.Beam(bark,P(0,0,0),P(.08f,4.5f,.05f),.22f,.055f,8);
-        for(int tier=0;tier<5;tier++)
-        {
-            float r=1.48f-tier*.245f,h=.72f+tier*.75f;
-            int count=9-tier;
-            b.Loft(leaf,new[]{Ring(P(0,h+.16f,0),r*.63f,r*.63f,count,tier*.79f),
-                Ring(P(.025f*tier,h+.9f,0),r*.14f,r*.14f,count,tier*.79f)},White,.14f);
-            for(int j=0;j<count;j++)
-            {
-                float a=j*2*Mathf.PI/count+tier*.79f;
-                Vector3 dir=P(Mathf.Sin(a),0,Mathf.Cos(a)), side=P(dir.z,0,-dir.x);
-                float span=r*(.86f+.14f*Mathf.Sin(16*a+1));
-                Vector3 hub=P(.025f*tier,h+.96f,0), tip=dir*span+P(0,h+.1f*Mathf.Cos(3*a),0);
-                Vector3 crown=Vector3.Lerp(hub,tip,.61f)+Vector3.up*.085f;
-                Vector3 left=Vector3.Lerp(hub,tip,.73f)-side*span*.38f;
-                Vector3 right=Vector3.Lerp(hub,tip,.73f)+side*span*.38f;
-                foreach(var edge in new[]{left,right})
-                {
-                    b.Face(leaf,Vector3.up,White,hub,edge,tip);
-                    b.Face(leaf,dir,White,edge,tip,edge-Vector3.up*.22f);
-                    var rim=Vector3.Lerp(edge,crown,.25f)+Vector3.up*.065f;
-                    var lip=Vector3.Lerp(tip,crown,.31f)+Vector3.up*.04f;
-                    b.Face(snow,Vector3.up,White,hub+Vector3.up*.05f,rim,crown+Vector3.up*.1f);
-                    b.Face(snow,Vector3.up,White,rim,lip,crown+Vector3.up*.1f);
-                }
-            }
-        }
-        return Asset("Quill spruce",b,g=>{var c=g.AddComponent<CapsuleCollider>();c.center=P(0,1.3f,0);c.height=2.6f;c.radius=.27f;});
+        return Asset("Quill spruce",FirMesh(),g=>{var c=g.AddComponent<CapsuleCollider>();c.center=P(0,1.3f,0);c.height=2.6f;c.radius=.27f;});
     }
 
     static GameObject Stone(bool bank)
@@ -208,7 +180,7 @@ internal static class StorybookGrove
         return Asset("Split rail",b,g=>ColliderBox(g,P(0,.55f,0),P(2.15f,1.1f,.18f)));
     }
 
-    static GameObject Lantern()
+    static StorybookMesh LanternMesh()
     {
         var b=new StorybookMesh();
         b.Beam(bark,P(0,0,0),P(-.13f,2.4f,0),.13f,.095f);
@@ -221,7 +193,19 @@ internal static class StorybookGrove
         b.Loft(glass,new[]{R(1.62f,.14f),R(2.02f,.246f)},White);
         b.Loft(gold,new[]{R(1.54f,.07f),R(1.63f,.2f)},White);
         for(int i=0;i<4;i++) b.Beam(bark,R(1.62f,.17f)[i],R(2.02f,.255f)[i],.023f,.024f);
-        return Asset("Wayfarer lantern",b,g=>ColliderBox(g,P(0,1.1f,0),P(.23f,2.2f,.23f)));
+        // Metal hood and turned, iron-bound timber foot.
+        b.Loft(glass,new[]{R(1.76f,.19f),R(1.92f,.236f)},C("ffdc9b"));
+        b.Loft(wood,new[]{R(2.04f,.36f),R(2.11f,.30f)},C("5b4545"));
+        b.Beam(bark,P(-.11f,2.1f,0),P(-.13f,2.3f,0),.13f,.13f,8);
+        b.Beam(gold,P(-.12f,2.12f,0),P(-.12f,2.15f,0),.135f,.135f,8);
+        b.Beam(bark,P(0,0,0),P(-.025f,.52f,0),.176f,.152f,8);
+        b.Beam(gold,P(-.025f,.49f,0),P(-.025f,.55f,0),.162f,.163f,8);
+        b.Beam(bark,P(.5f,1.56f,0),P(.5f,1.43f,0),.067f,.018f);
+        return b;
+    }
+    static GameObject Lantern()
+    {
+        return Asset("Wayfarer lantern",LanternMesh(),g=>ColliderBox(g,P(0,1.1f,0),P(.23f,2.2f,.23f)));
     }
 
     static GameObject Shard()
@@ -240,10 +224,10 @@ internal static class StorybookGrove
     }
 
 
-    static GameObject Cabin()
+    const float front=-1.52f;
+    static StorybookMesh CabinMesh()
     {
         var b=new StorybookMesh();
-        const float front=-1.52f;
         void Box(Material m,float x,float y,float z,float w,float h,float d)=>b.Box(m,P(x,y,z),P(w,h,d));
         Box(rock,0,.14f,0,4,.28f,3.2f);
         Box(wood,0,1.35f,1.48f,3.95f,2.4f,.18f);
@@ -312,7 +296,12 @@ internal static class StorybookGrove
         Box(snow,1.02f,5.17f,.72f,.78f,.11f,.8f);
         Box(bark,1.02f,5.24f,.72f,.36f,.04f,.36f);
         for(int i=0;i<3;i++)Box(rock,0,.04f+i*.046f,-2.61f+i*.32f,1.7f-i*.12f,.09f+i*.09f,.36f);
-        return Asset("Gilt gable refuge",b,g=>{
+        Joinery(b);
+        return b;
+    }
+    static GameObject Cabin()
+    {
+        return Asset("Gilt gable refuge",CabinMesh(),g=>{
             ColliderBox(g,P(-1.93f,1.35f,0),P(.18f,2.7f,3.1f));ColliderBox(g,P(1.93f,1.35f,0),P(.18f,2.7f,3.1f));
             ColliderBox(g,P(0,1.35f,1.48f),P(4,2.7f,.18f));
             foreach(int s in new[]{-1,1})ColliderBox(g,P(s*1.25f,1.35f,front),P(1.45f,2.7f,.18f));
@@ -488,4 +477,3 @@ internal static class StorybookGrove
         AssetDatabase.SaveAssets();
     }
 }
-
