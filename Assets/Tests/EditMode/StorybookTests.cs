@@ -8,6 +8,46 @@ using UnityEngine.TestTools;
 public sealed class StorybookTests
 {
     [Test]
+    public void WinterSurfacesDoNotSampleTheOldBrushOverlay()
+    {
+        var shader=Shader.Find("TECHIN/Storybook/Painted surface");
+        Assert.IsNotNull(shader);
+        Assert.IsTrue(shader.isSupported);
+        Assert.IsFalse(ShaderUtil.ShaderHasError(shader));
+        Assert.AreEqual(-1,shader.FindPropertyIndex("_Brush"));
+        Assert.AreEqual(-1,shader.FindPropertyIndex("_Grain"));
+    }
+
+    [Test]
+    public void SpruceHasContinuousShadingWithinTheReducedTriangleBudget()
+    {
+        var mesh=AssetDatabase.LoadAssetAtPath<Mesh>("Assets/Storybook/Quill spruce.asset");
+        Assert.LessOrEqual(mesh.triangles.Length/3,1300);
+        Assert.Less(mesh.vertexCount,mesh.triangles.Length/3);
+        Assert.Greater(mesh.bounds.size.y,4.7f);
+        Assert.AreEqual(3,mesh.subMeshCount);
+        foreach(var n in mesh.normals) Assert.AreEqual(1,n.sqrMagnitude,.002f);
+    }
+
+    [Test]
+    public void FrostwoodBrookIsBelowTheCrossingTrails()
+    {
+        var forest=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/World/Atlas/02 Frostwood.prefab");
+        float brook=float.NegativeInfinity,lowestTrail=float.PositiveInfinity;
+        int count=0;
+        foreach(var f in forest.GetComponentsInChildren<MeshFilter>(true))
+        {
+            if(f.name!="Trail wash") continue;
+            count++;
+            if(f.GetComponent<Renderer>().sharedMaterial.name=="Glacier ink") brook=f.sharedMesh.bounds.max.y;
+            else lowestTrail=Mathf.Min(lowestTrail,f.sharedMesh.bounds.min.y);
+        }
+        Assert.AreEqual(8,count);
+        Assert.Greater(brook,0);
+        Assert.Less(brook,lowestTrail-.002f);
+    }
+
+    [Test]
     public void OriginalPropsHaveMeshesAndSupportedMaterials()
     {
         string[] names = { "Quill spruce", "Snowcap boulder", "Split rail", "Wayfarer lantern",

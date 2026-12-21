@@ -10,3 +10,19 @@ Unity redaktoriaus Game View, PC kokybė, 1970 × 902, pradinis kadras. Po apši
 ## VillageTrail
 
 Miestelio vartai, įprastas kameros mastelis, sningant. Unity redaktoriaus Game View, 1970 × 902. Po 30 apšilimo kadrų per 240 kadrų mediana buvo 5,20 ms, 95-asis procentilis 6,68 ms. Matuoti intervalai tarp redaktoriaus atnaujinimų, kai pasikeitė žaidimo kadras. Atskiros Windows versijos našumas dar nematuotas.
+
+
+## „MainWorld“ geometrija prie vakarinės sienos
+
+Palyginti [pradinis vaizdas](docs/World/RampartBefore.png) ir [atnaujintas vaizdas](docs/World/RampartAfter.png) iš tos pačios žaidėjo ir kameros pozicijos. Skaičiuota „Unity“ žaidimo režimu, įtraukiant visus „MainWorld“ scenos `MeshFilter` komponentus su priskirtu tinkleliu, įskaitant neaktyvius. Kiekvieno bendro tinklelio trikampių skaičius padaugintas iš jo egzempliorių skaičiaus.
+
+| Tinklelis | Egzemplioriai | Trikampiai prieš | Trikampiai po |
+| --- | ---: | ---: | ---: |
+| Quill spruce | 335 | 933 980 | 409 035 |
+| Snowcap boulder | 331 | 27 142 | 20 853 |
+| Wind pillow | 229 | 18 778 | 14 427 |
+| Rose hip spray | 66 | 30 096 | 20 592 |
+| Candle reed | 89 | 19 224 | 13 706 |
+| Visa scena su kitais objektais | | 1 435 463 | 889 020 |
+
+Scenos tinkleliuose yra 38,1 % mažiau trikampių. Kiek konkrečiu kadru apdoroja vaizdo plokštė, priklauso nuo kameros, matomumo ir šešėlių. FPS pokytis šiame etape nematuotas.

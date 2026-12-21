@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Removed the repeated diagonal brush texture. Added curved, vertex-shaded snow, a layered skyline, slate courses along the village wall and separate elevations for the Frostwood paths and brook.
+- Reduced MainWorld mesh triangles by 38.1% at the same saved position, adjusted the traveller's boot height and shaped the footprints.
 - Replaced the title illustration with a view of the first bell in MainWorld. Reworked the firs, lodges, bells, signs, lanterns and HUD.
 - Removed survival upkeep and sprint limits. The clock, weather and all 16 challenges remain active. Lighting the stove reveals the ember shard immediately.
 - Added a red impact flash, persistent screen edges at 30% health or less and one-time healing at each bell. A first aid kit restores up to 45% health.

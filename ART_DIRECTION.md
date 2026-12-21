@@ -37,9 +37,9 @@ Toliau pateikti vaizdai ir medžiagų aprašai dokumentuoja senesnius bandymus.
 
 Atverk `Assets/Scenes/LanternGrove.unity` ir spausk Play. Pirmame kadre šiltas trobelės langas žymi prieglobstį. Nuo jo žvilgsnį prie upelio veda mėlynas takas, o žalsva šukės šviesa išsiskiria iš gintarinių žibintų. Stambios, asimetriškos eglių šakos ir raudonas stogo frontonas išlieka įskaitomi atitolinus kamerą.
 
-Sniego pagrindas yra #E6ECFF, jo šešėlis #928ABF, ledas #65A9C2, spygliai #28685E, maumedis #B7794F, langai #FFBC59, o magijos akcentas #63EFAC. Medžiagos sujungia viršūnių spalvas, švelnų tono perėjimą ir bendrą procedūrinę potėpių tekstūrą. Dangaus spalvas galima keisti medžiagoje `Violet hour`, rūką – scenos apšvietimo nustatymuose. Žaidimo metu matomumą taip pat valdo orų sistema.
+Sniego pagrindas yra #E6ECFF, jo šešėlis #928ABF, ledas #65A9C2, spygliai #28685E, maumedis #B7794F, langai #FFBC59, o magijos akcentas #63EFAC. Šaltos šešėlių spalvos ir šviesūs šakų kraštai gaunami iš paviršiaus krypčių bei viršūnių spalvų. Senasis bendras įstrižų potėpių raštas išjungtas. Dangaus spalvas galima keisti medžiagoje `Violet hour`, rūką – scenos apšvietimo nustatymuose. Žaidimo metu matomumą taip pat valdo orų sistema.
 
-Visi šio rinkinio modeliai, potėpių tekstūra ir šešėliavimo kodas sukurti projektui. Palyginimui išsaugoti du tikri Game View kadrai aplanke `Screenshots`. Prieš taikant stilių turgui vertinama trobelės ir veikėjo siluetų, tako bei šukės įskaitomumas.
+Visi šio rinkinio modeliai ir šešėliavimo kodas sukurti projektui. Palyginimui išsaugoti du tikri Game View kadrai aplanke `Screenshots`. Prieš taikant stilių turgui vertinama trobelės ir veikėjo siluetų, tako bei šukės įskaitomumas.
 
 ## Žvaigždžių kurjeris
 
@@ -52,3 +52,12 @@ Keliautojo siluetą išskiria palinkusi kepurė, šviesus kailio apvadas ir ilga
 [Pagrindiniame meniu](docs/World/TitleBells.png) kamera žvelgia į pirmąjį miško varpą. Pradėjus žygį ji grįžta už veikėjo. Varpą, eglių šakas, žibintus ir trobelių stogus formuoja projekto 3D tinkleliai. Komanda `TECHIN/World/Carve winter landmarks` juos atnaujina vietoje. Sveikatos juosta su širdimi lieka apačioje kairėje. [Žalos efektas](docs/World/LowHealth.png) palieka atvirą vaizdo centrą.
 
 [Stovykloje](docs/World/HuntersCamp.png) šilta ugnis įrėmina pirmąjį varpą. Takų dekoracijos retinamos generuojant teritorijas. „SpaceScenery“ išsaugo interaktyvias pusnis, resursus ir laužų akmenų žiedus.
+
+
+## Sniego paviršiai ir miško pakraštys
+
+[Prieš](docs/World/RampartBefore.png) ir [po](docs/World/RampartAfter.png) nufotografuota toje pačioje vietoje prie vakarinės miestelio sienos. Kamera nukreipta 267,77° kryptimi ir pakelta 5,62° virš horizonto. Ta pati eglė, akmuo ir tolima uola leidžia patikrinti, ar vis dar matyti juostų.
+
+Eglės šakų apačia, spyglių kraštas ir sniego kepurė turi bendrą siluetą. Išlinkimą išryškina tolygiai kintančios normalės. Kalnus sudaro dvi atskiros keteros. Tolimoji šviesesnė, jos sniego riba leidžiasi tarpekliais. [Stovyklos](docs/World/HuntersCamp.png) takai virš užšalusio upelio išdėstyti skirtingame aukštyje, kad vienas paviršius nemirgėtų per kitą.
+
+Po modelių pakeitimų naudok `TECHIN/World/Carve winter landmarks`. Ši komanda atnaujina bendrus tinklelius vietoje, išlaiko objektų nuorodas bei kolizijas. Visos scenos generuoti iš naujo nereikia.
