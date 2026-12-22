@@ -2404,6 +2404,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Snowcap boulder
       objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.4378691
@@ -2996,6 +3000,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Snowcap boulder
       objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.7928
@@ -3218,6 +3226,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Snowcap boulder
       objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.8005122
@@ -3418,6 +3430,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Wind pillow
       objectReference: {fileID: 0}
+    - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3439,6 +3455,10 @@ PrefabInstance:
     - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_Name
       value: Snowcap boulder
+      objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
@@ -3588,6 +3608,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Rime quartz
       objectReference: {fileID: 0}
+    - target: {fileID: 118012669041361748, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 654160845430691288, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.9205133
@@ -3661,6 +3685,10 @@ PrefabInstance:
     - target: {fileID: 118012669041361748, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
       propertyPath: m_Name
       value: Rime quartz
+      objectReference: {fileID: 0}
+    - target: {fileID: 118012669041361748, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 654160845430691288, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
       propertyPath: m_LocalScale.x
@@ -4517,6 +4545,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Snowcap boulder
       objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.31
@@ -4872,6 +4904,10 @@ PrefabInstance:
     - target: {fileID: 7993082530981684831, guid: e00424e6acdf11c49921ad9483b3ae8f, type: 3}
       propertyPath: m_Name
       value: Rose hip spray
+      objectReference: {fileID: 0}
+    - target: {fileID: 7993082530981684831, guid: e00424e6acdf11c49921ad9483b3ae8f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -5527,6 +5563,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Wind pillow
       objectReference: {fileID: 0}
+    - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -5675,6 +5715,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Wind pillow
       objectReference: {fileID: 0}
+    - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -5770,6 +5814,10 @@ PrefabInstance:
     - target: {fileID: 118012669041361748, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
       propertyPath: m_Name
       value: Rime quartz
+      objectReference: {fileID: 0}
+    - target: {fileID: 118012669041361748, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 654160845430691288, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
       propertyPath: m_LocalScale.x
@@ -5993,6 +6041,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Snowcap boulder
       objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.31
@@ -6192,6 +6244,10 @@ PrefabInstance:
     - target: {fileID: 7993082530981684831, guid: e00424e6acdf11c49921ad9483b3ae8f, type: 3}
       propertyPath: m_Name
       value: Rose hip spray
+      objectReference: {fileID: 0}
+    - target: {fileID: 7993082530981684831, guid: e00424e6acdf11c49921ad9483b3ae8f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -6711,6 +6767,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Wind pillow
       objectReference: {fileID: 0}
+    - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6860,6 +6920,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Snowcap boulder
       objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.8533151
@@ -6985,6 +7049,10 @@ PrefabInstance:
     - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
       propertyPath: m_Name
       value: Wind pillow
+      objectReference: {fileID: 0}
+    - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -7417,6 +7485,10 @@ PrefabInstance:
     - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
       propertyPath: m_Name
       value: Wind pillow
+      objectReference: {fileID: 0}
+    - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -7884,6 +7956,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Rime quartz
       objectReference: {fileID: 0}
+    - target: {fileID: 118012669041361748, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 654160845430691288, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.0534087
@@ -8253,6 +8329,10 @@ PrefabInstance:
     - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_Name
       value: Snowcap boulder
+      objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
@@ -8676,6 +8756,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Rose hip spray
       objectReference: {fileID: 0}
+    - target: {fileID: 7993082530981684831, guid: e00424e6acdf11c49921ad9483b3ae8f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8845,6 +8929,10 @@ PrefabInstance:
     - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_Name
       value: Snowcap boulder
+      objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
@@ -9364,6 +9452,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Snowcap boulder
       objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.9399272
@@ -9506,15 +9598,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 57d4bb84beee5a64d9b33cbaab5e3897, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Techin.Gameplay::SupplyTarget
+  promptHeight: 0.5
   kind: 5
   interactionOffset: {x: 0, y: 0.71, z: 0}
   focusRenderer: {fileID: 8833616298447051086}
-  itemId: 
+  itemId:
   storyNode: bridges
-  firstGatherLt: 
-  firstGatherEn: 
+  firstGatherLt:
+  firstGatherEn:
   quantity: 1
   contents: []
   linkedDoor: {fileID: 0}
@@ -9662,6 +9755,10 @@ PrefabInstance:
     - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
       propertyPath: m_Name
       value: Wind pillow
+      objectReference: {fileID: 0}
+    - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -9820,6 +9917,10 @@ PrefabInstance:
     - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_Name
       value: Snowcap boulder
+      objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
@@ -10635,6 +10736,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Snowcap boulder
       objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.483917
@@ -10931,6 +11036,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Rime quartz
       objectReference: {fileID: 0}
+    - target: {fileID: 118012669041361748, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 654160845430691288, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.8205702
@@ -11131,6 +11240,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Wind pillow
       objectReference: {fileID: 0}
+    - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -11204,6 +11317,10 @@ PrefabInstance:
     - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
       propertyPath: m_Name
       value: Wind pillow
+      objectReference: {fileID: 0}
+    - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -11395,6 +11512,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Snowcap boulder
       objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.3159496
@@ -11469,6 +11590,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Rime quartz
       objectReference: {fileID: 0}
+    - target: {fileID: 118012669041361748, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 654160845430691288, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
       propertyPath: m_LocalScale.x
       value: 2.0437765
@@ -11542,6 +11667,10 @@ PrefabInstance:
     - target: {fileID: 118012669041361748, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
       propertyPath: m_Name
       value: Rime quartz
+      objectReference: {fileID: 0}
+    - target: {fileID: 118012669041361748, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 654160845430691288, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
       propertyPath: m_LocalScale.x
@@ -11838,6 +11967,10 @@ PrefabInstance:
     - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_Name
       value: Snowcap boulder
+      objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
@@ -12291,6 +12424,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Rime quartz
       objectReference: {fileID: 0}
+    - target: {fileID: 118012669041361748, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 654160845430691288, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.8205702
@@ -12416,6 +12553,10 @@ PrefabInstance:
     - target: {fileID: 8689663958963180130, guid: 68de2eef8fcaa324bbf9f2013c0df2fe, type: 3}
       propertyPath: m_Name
       value: Quill spruce
+      objectReference: {fileID: 0}
+    - target: {fileID: 8689663958963180130, guid: 68de2eef8fcaa324bbf9f2013c0df2fe, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -12587,6 +12728,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Rime quartz
       objectReference: {fileID: 0}
+    - target: {fileID: 118012669041361748, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 654160845430691288, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
       propertyPath: m_LocalScale.x
       value: 2.006591
@@ -12661,6 +12806,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Snowcap boulder
       objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.7992586
@@ -12734,6 +12883,10 @@ PrefabInstance:
     - target: {fileID: 118012669041361748, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
       propertyPath: m_Name
       value: Rime quartz
+      objectReference: {fileID: 0}
+    - target: {fileID: 118012669041361748, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 654160845430691288, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
       propertyPath: m_LocalScale.x
@@ -12883,6 +13036,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Snowcap boulder
       objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.6617646
@@ -13030,6 +13187,10 @@ PrefabInstance:
     - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_Name
       value: Snowcap boulder
+      objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
@@ -13686,8 +13847,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 57d4bb84beee5a64d9b33cbaab5e3897, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Techin.Gameplay::SupplyTarget
+  promptHeight: 0.5
   kind: 0
   interactionOffset: {x: 0, y: 0.71, z: 0}
   focusRenderer: {fileID: 8389415770521198013}
@@ -13698,8 +13860,8 @@ MonoBehaviour:
   quantity: 1
   contents: []
   linkedDoor: {fileID: 0}
-  letterLt: 
-  letterEn: 
+  letterLt:
+  letterEn:
 --- !u!4 &4430355884402353826 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 453892153371489184, guid: 481e21f54c3acc440ae46f4cde684572, type: 3}
@@ -13773,6 +13935,10 @@ PrefabInstance:
     - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
       propertyPath: m_Name
       value: Wind pillow
+      objectReference: {fileID: 0}
+    - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -13921,6 +14087,10 @@ PrefabInstance:
     - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
       propertyPath: m_Name
       value: Wind pillow
+      objectReference: {fileID: 0}
+    - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -14757,6 +14927,10 @@ PrefabInstance:
     - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_Name
       value: Snowcap boulder
+      objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
@@ -15982,6 +16156,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Wind pillow
       objectReference: {fileID: 0}
+    - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -16129,6 +16307,10 @@ PrefabInstance:
     - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
       propertyPath: m_Name
       value: Wind pillow
+      objectReference: {fileID: 0}
+    - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -16870,6 +17052,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Rose hip spray
       objectReference: {fileID: 0}
+    - target: {fileID: 7993082530981684831, guid: e00424e6acdf11c49921ad9483b3ae8f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -17040,6 +17226,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Snowcap boulder
       objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.31
@@ -17187,6 +17377,10 @@ PrefabInstance:
     - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_Name
       value: Snowcap boulder
+      objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
@@ -17409,6 +17603,10 @@ PrefabInstance:
     - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_Name
       value: Snowcap boulder
+      objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
@@ -17758,6 +17956,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Quill spruce
       objectReference: {fileID: 0}
+    - target: {fileID: 8689663958963180130, guid: 68de2eef8fcaa324bbf9f2013c0df2fe, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -17980,6 +18182,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Wind pillow
       objectReference: {fileID: 0}
+    - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -18053,6 +18259,10 @@ PrefabInstance:
     - target: {fileID: 8689663958963180130, guid: 68de2eef8fcaa324bbf9f2013c0df2fe, type: 3}
       propertyPath: m_Name
       value: Quill spruce
+      objectReference: {fileID: 0}
+    - target: {fileID: 8689663958963180130, guid: 68de2eef8fcaa324bbf9f2013c0df2fe, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -18286,6 +18496,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Snowcap boulder
       objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.3046331
@@ -18411,6 +18625,10 @@ PrefabInstance:
     - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
       propertyPath: m_Name
       value: Wind pillow
+      objectReference: {fileID: 0}
+    - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -18581,6 +18799,10 @@ PrefabInstance:
     - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_Name
       value: Snowcap boulder
+      objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
@@ -19026,6 +19248,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Snowcap boulder
       objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.5641915
@@ -19099,6 +19325,10 @@ PrefabInstance:
     - target: {fileID: 118012669041361748, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
       propertyPath: m_Name
       value: Rime quartz
+      objectReference: {fileID: 0}
+    - target: {fileID: 118012669041361748, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 654160845430691288, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
       propertyPath: m_LocalScale.x
@@ -19618,6 +19848,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Snowcap boulder
       objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.4327208
@@ -19766,6 +20000,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Snowcap boulder
       objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.1927627
@@ -19839,6 +20077,10 @@ PrefabInstance:
     - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_Name
       value: Snowcap boulder
+      objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
@@ -20187,6 +20429,10 @@ PrefabInstance:
     - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
       propertyPath: m_Name
       value: Wind pillow
+      objectReference: {fileID: 0}
+    - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -20682,6 +20928,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Rose hip spray
       objectReference: {fileID: 0}
+    - target: {fileID: 7993082530981684831, guid: e00424e6acdf11c49921ad9483b3ae8f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -20755,6 +21005,10 @@ PrefabInstance:
     - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
       propertyPath: m_Name
       value: Wind pillow
+      objectReference: {fileID: 0}
+    - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -20903,6 +21157,10 @@ PrefabInstance:
     - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
       propertyPath: m_Name
       value: Wind pillow
+      objectReference: {fileID: 0}
+    - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -21135,6 +21393,10 @@ PrefabInstance:
     - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_Name
       value: Snowcap boulder
+      objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
@@ -21653,6 +21915,10 @@ PrefabInstance:
     - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_Name
       value: Snowcap boulder
+      objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
@@ -22224,6 +22490,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Quill spruce
       objectReference: {fileID: 0}
+    - target: {fileID: 8689663958963180130, guid: 68de2eef8fcaa324bbf9f2013c0df2fe, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -22393,6 +22663,10 @@ PrefabInstance:
     - target: {fileID: 118012669041361748, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
       propertyPath: m_Name
       value: Rime quartz
+      objectReference: {fileID: 0}
+    - target: {fileID: 118012669041361748, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 654160845430691288, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
       propertyPath: m_LocalScale.x
@@ -22816,6 +23090,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Quill spruce
       objectReference: {fileID: 0}
+    - target: {fileID: 8689663958963180130, guid: 68de2eef8fcaa324bbf9f2013c0df2fe, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -23038,6 +23316,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Wind pillow
       objectReference: {fileID: 0}
+    - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -23133,6 +23415,10 @@ PrefabInstance:
     - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_Name
       value: Snowcap boulder
+      objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
@@ -23692,6 +23978,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Wind pillow
       objectReference: {fileID: 0}
+    - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -23861,6 +24151,10 @@ PrefabInstance:
     - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_Name
       value: Snowcap boulder
+      objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
@@ -24136,6 +24430,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Quill spruce
       objectReference: {fileID: 0}
+    - target: {fileID: 8689663958963180130, guid: 68de2eef8fcaa324bbf9f2013c0df2fe, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -24157,6 +24455,10 @@ PrefabInstance:
     - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_Name
       value: Snowcap boulder
+      objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
@@ -24676,6 +24978,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Rime quartz
       objectReference: {fileID: 0}
+    - target: {fileID: 118012669041361748, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 654160845430691288, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.0162235
@@ -24972,6 +25278,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Rime quartz
       objectReference: {fileID: 0}
+    - target: {fileID: 118012669041361748, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 654160845430691288, guid: 9c12ee69c4607644486f5149ffd420f3, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.0534087
@@ -25045,6 +25355,10 @@ PrefabInstance:
     - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_Name
       value: Snowcap boulder
+      objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
@@ -25246,6 +25560,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Wind pillow
       objectReference: {fileID: 0}
+    - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -25341,6 +25659,10 @@ PrefabInstance:
     - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_Name
       value: Snowcap boulder
+      objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
@@ -25489,6 +25811,10 @@ PrefabInstance:
     - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_Name
       value: Snowcap boulder
+      objectReference: {fileID: 0}
+    - target: {fileID: 1651374295904363526, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4395096875105674667, guid: 3115d3be3d87ab149a95594656da64a9, type: 3}
       propertyPath: m_LocalScale.x
