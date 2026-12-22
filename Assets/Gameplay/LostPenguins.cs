@@ -13,9 +13,21 @@ public sealed class LostPenguins : TrailStop
     {
         for(int i=0;i<3;i++)
         {
-            var bird=birds[i]=Part("Penguin",i-1,.55f,1,.75f,1.15f,.7f,Dark,false,PrimitiveType.Sphere);
-            Part("Bib",i-1,.46f,.74f,.51f,.72f,.28f,Snow,false,PrimitiveType.Sphere).SetParent(bird,true);
-            Part("Beak",i-1,.85f,.63f,.19f,.12f,.25f,Gold).SetParent(bird,true);
+            var bird=birds[i]=world.Group("Penguin",center+new Vector3(i-1,.55f,1));
+            void Shape(string name,Vector3 at,Vector3 size,Color color) =>world.Detail(bird,name,at,size,color);
+            Shape("Coat",Vector3.down*.043f,new Vector3(.69f,.916f,.63f),Dark);
+            Shape("Bib",new Vector3(0,-.076f,-.154f),new Vector3(.568f,.75f,.427f),Snow);
+            Shape("Head",Vector3.up*.326f,new Vector3(.624f,.614f,.61f),Dark);
+            Shape("Collar",Vector3.up*.136f,new Vector3(.645f,.118f,.612f),i==1?Red:new Color(.15f,.52f,.49f));
+            Shape("Beak",new Vector3(0,.271f,-.318f),new Vector3(.194f,.106f,.233f),Gold);
+            foreach(int side in new[]{-1,1})
+            {
+                Shape("Cheek",new Vector3(.111f*side,.354f,-.223f),new Vector3(.232f,.268f,.136f),Snow);
+                Shape("Eye",new Vector3(.114f*side,.378f,-.281f),new Vector3(.082f,.11f,.058f),Dark);
+                Shape("Foot",new Vector3(.151f*side,-.462f,-.08f),new Vector3(.251f,.14f,.33f),Gold);
+                world.Detail(bird,"Flipper",new Vector3(.346f*side,-.033f,0),new Vector3(.147f,.55f,.267f),Dark)
+                    .localRotation=Quaternion.Euler(0,0,side*27);
+            }
             TrailAction.Attach(bird,"Padovanoti taškų","Gift points",Give);
         }
     }
@@ -71,9 +83,13 @@ public sealed class LostPenguins : TrailStop
         for(int i=0;i<3;i++)
         {
             var delta=Local;
-            delta.y=.55f+.1f*Mathf.Sin(clock*9+i);
+            delta.y=.54f+.064f*Mathf.Abs(Mathf.Sin(clock*9+i));
             var bird=birds[i];
-            bird.position=Vector3.MoveTowards(bird.position,center+delta+Vector3.right*(i-1)*.52f,dt*4.6f);
+            var away=Vector3.ProjectOnPlane(bird.position-Player.transform.position,Vector3.up);
+            if(away.sqrMagnitude>.04f)
+                bird.rotation=Quaternion.RotateTowards(bird.rotation,Quaternion.LookRotation(away),dt*405);
+            var fan=Quaternion.Euler(0,(i-1)*61,0)*Vector3.forward*.94f;
+            bird.position=Vector3.MoveTowards(bird.position,center+delta+fan,dt*4.6f);
             if(cooldown<=0 && (bird.position-Player.transform.position).sqrMagnitude<1.4f)
             {
                 var v=Player.Supplies.Winter.Vitals;
