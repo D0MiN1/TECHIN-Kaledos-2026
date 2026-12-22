@@ -22,6 +22,11 @@ public sealed class SupplyTarget : WorldTarget
     {
         quantity = remaining;
         if(kind == SupplyKind.Fire) SetFire(switched);
+        if(kind == SupplyKind.Door && TryGetComponent<ChaletDoor>(out var door))
+        {
+            Activated=switched;
+            door.Snap(switched);
+        }
         if(kind == SupplyKind.Mechanism)
         {
             Activated=switched;
@@ -112,7 +117,10 @@ public sealed class SupplyTarget : WorldTarget
                     p.Notify(p.T(string.IsNullOrEmpty(firstGatherLt) ? "Su degtuku užkurk židinį trobelėje už turgaus įėjimo." : firstGatherLt, string.IsNullOrEmpty(firstGatherEn) ? "Take a match to the cabin beyond the market entrance." : firstGatherEn));
                 if (quantity == 0) gameObject.SetActive(false);
                 break;
-            case SupplyKind.Door: ToggleDoor(); break;
+            case SupplyKind.Door:
+                if (TryGetComponent<ChaletDoor>(out var door)) door.Slide(this, p);
+                else ToggleDoor();
+                break;
             case SupplyKind.Wait:
                 if(p.Story)
                 {
@@ -196,6 +204,8 @@ public sealed class SupplyTarget : WorldTarget
                 break;
         }
     }
+
+    internal void SetSlidingOpen(bool open) => Activated = open;
 
     private void ToggleDoor()
     {

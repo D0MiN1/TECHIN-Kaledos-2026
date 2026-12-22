@@ -163,6 +163,10 @@ public sealed class StoryCampaign : MonoBehaviour
                 var node=d.nodes.Find(s=>s.id==n.storyNode);
                 if(node!=null) n.RestoreStoryNode(node.quantity,node.active,
                     n.storyNode=="dial" ? HasEvent("dial") : node.switched);
+                // Old saves may place the traveller in what used to be an empty arch.
+                if(n.kind==SupplyKind.Door && !n.Activated && n.TryGetComponent<ChaletDoor>(out var entry)
+                    && entry.Occupied(GetComponent<CharacterController>(),d.position))
+                    n.RestoreStoryNode(n.quantity,true,true);
                 if(n.itemId=="shard" && HasShard(n.storyNode)) n.gameObject.SetActive(false);
             }
             if (d.icicles != null)
