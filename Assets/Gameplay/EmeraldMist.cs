@@ -5,7 +5,32 @@ public sealed class EmeraldMist : TrailStop
 {
     public override int Number => 9;
     readonly Transform[] clouds=new Transform[11];
+    const float Edge=2.4f;
     float clock;
+    bool crossing;
+    Vector3 previous;
+
+    [System.Serializable] class Passage
+    {
+        public float clock;
+        public bool crossing;
+        public Vector3 previous;
+    }
+
+    public override string Capture()=>JsonUtility.ToJson(new Passage{
+        clock=clock,crossing=crossing,previous=previous
+    });
+
+    public override void Restore(string json)
+    {
+        if(string.IsNullOrEmpty(json)) return;
+        var saved=JsonUtility.FromJson<Passage>(json);
+        if(saved==null || !float.IsFinite(saved.clock)) return;
+        clock=saved.clock;
+        crossing=saved.crossing;
+        previous=saved.previous;
+        Pose();
+    }
     // The moving core and visible clouds share the same centre.
     Vector3 Drift=>world.Route ? Vector3.right*(3.25f*Mathf.Sin(clock*1.12f)) : Vector3.zero;
     protected override void Build()
@@ -23,11 +48,37 @@ public sealed class EmeraldMist : TrailStop
     }
     public override void Tick(float dt)
     {
-        if(!Near) return;
+        if(Player.BlocksMovement) return;
+        var p=Local;
+        // Both marked cave paths bend outside the original 5.5 m interaction area.
+        if(Mathf.Abs(p.z)>7 || Mathf.Abs(p.x)>(world.Route?9:5.5f) || Mathf.Abs(p.y)>3)
+        {
+            crossing=false;
+            return;
+        }
         clock+=dt; Pose();
-        var offset=Local-Drift;
-        if(offset.x*offset.x+offset.z*offset.z>4.6f) return;
-        Enter(); world.Move(world.StartPoint); Complete();
-        Hint("Rūkas grąžino į pradžią. Palauk, kol praslinks.","Back at the start. Wait for the fog to pass.");
+        var offset=p-Drift;
+        if(offset.x*offset.x+offset.z*offset.z<=4.6f)
+        {
+            crossing=false;
+            Enter();
+            world.Move(world.StartPoint);
+            Hint("Rūkas grąžino į pradžią. Palauk, kol praslinks.","Back at the start. Wait for the fog to pass.");
+            return;
+        }
+        if(Story.HasEvent("challenge-09.completed")) return;
+        if(crossing && (p-previous).sqrMagnitude>9) crossing=false;
+        if(!crossing && p.z<=-Edge)
+        {
+            Enter();
+            crossing=true;
+        }
+        if(crossing && p.z>=Edge)
+        {
+            crossing=false;
+            Complete();
+            Hint("Žalias rūkas liko už nugaros.","You made it past the green mist.");
+        }
+        previous=p;
     }
 }
