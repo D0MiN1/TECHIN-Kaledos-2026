@@ -126,7 +126,9 @@ Vietoje šukės lieka anglis. Šalia galima perskaityti užuominą apie ištrint
 
 > Žalias rūkas. Grinčas leidžia žalią rūką. Užduotis: jei veikėjas patenka į rūką, jis teleportuojamas į žaidimo pradžią.
 
-Žalias sūkurys grąžina į pradinę miestelio vietą. Rūką galima apeiti pakraščiu.
+„MainWorld“ oloje saugiai praeik pro slenkantį rūką vienu iš dviejų takų link kelrodžio. Tikslas įskaitomas tik kirtus tolimąją zonos ribą. Palietus rūką veikėjas grąžinamas į medžiotojų stovyklą. Tai galioja ir vėliau, kai tikslas jau įskaitytas. Uždirbtas įrašas išlieka.
+
+2026-12-22 pataisa `d80cfee`. „Unity“ testas `OnlyASafeCrossingAwardsTheObjectiveAndTheMistStaysDangerous` praėjo. Patikrintas nutrauktas bandymas, įėjimas iš priešingos pusės, atkūrimas viduryje kelio ir grąžinimas į pradžią prieš įskaitymą bei po jo. Per visą žygį tikslas įskaitytas vakariniame take, likus 172,30 žaidimo minutės.
 
 **Patikra** `EmeraldMistTests` praėjo.
 
@@ -258,4 +260,4 @@ Olos vakarinėje nišoje kaukėtas sargas pradeda atakas, kai žaidėjas surenka
 | 17–21 | 5 | Aukščiau nurodyti `LastTrailTests` scenarijai „MainWorld“ scenoje |
 | Integracija | 2 | `RestoreWorldThenLightCaveBeacon` ir `LightPreviewPreservesMissionAndRespondsToQuality` |
 
-Integracijos testas patikrina visus 21 žurnalo įrašus, žaidimo atkūrimą, 12 šukių ir pergalę. Jis perkelia veikėją tarp tikrinamų vietų. Visas žygis rankomis nepereitas, FPS nematuotas.
+Integracijos testas patikrina visus 21 žurnalo įrašus, žaidimo atkūrimą, 12 šukių ir pergalę. Jis perkelia veikėją tarp tikrinamų vietų. Atskirame [žygyje be teleportacijų](World/README.md#žygis-be-teleportacijų) įprastais žaidimo valdikliais įveiktas visas maršrutas nuo naujo žaidimo iki pergalės.

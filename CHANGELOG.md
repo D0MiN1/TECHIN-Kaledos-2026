@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Award challenge 09 on a safe crossing of either cave path. Contact with the moving mist still sends the player back to camp, even after completing the objective.
+- Separate the optional courier conversation from the required village letter and mark shard requirements as mandatory in the MainWorld journal.
 - Added challenges 17–21 to MainWorld and the bilingual journal. Dodge rolling ornaments, recover a boot, repair the fast clock, chase a stolen shard and bring the old photograph to the cave warden.
 - Furnished all twelve chalets for six trades. Pocket doors open from either side, reverse when obstructed and retain their state across saves.
 - Rebuilt the workshop dials, celestial paving and shared village clocks. The sun recoils after one time cost. The moon locks in place after reading the letter and restores its alignment on load.

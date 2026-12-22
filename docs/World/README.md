@@ -18,6 +18,17 @@ Iš [pagrindinio meniu](TitleBells.png) pateksi į [medžiotojų stovyklą](Hunt
 - Į kalną kopk stebėdamas nuo akmenų atšokančius žaisliukus. Vienas pataikymas užbaigia bandymą.
 - Surink kitas 11 šukių ir žibintu nubaidyk šikšnosparnius. Vakariniame olos pakraštyje paduok nuotrauką sargui su **E**. Atidarytoje dėžutėje perskaityk laišką, paimk paskutinę šukę ir prie šiaurinio kelrodžio pristatyk dovaną.
 
+## Žygis be teleportacijų
+
+2026-12-22 „Unity Editor“ žaidimo režimu vienu bandymu nuo naujo žaidimo iki pergalės įskaitytas **21 iš 21 trukdžio**, surinkta **12 iš 12 šukių** ir pristatyta dovana. „Story“ režimu kelionė prasidėjo 20:00 ir baigėsi 21:11. Liko 168,63 žaidimo minutės ir 100 % sveikatos.
+
+- Automatizuotos pultelio, klaviatūros ir pelės įvestys valdė įprastą veikėją. Maršruto planavimui naudotos žaidimo meniu pauzės. Laiko greitis nekeistas, keltuvu nesinaudota, įrašai neįkelti.
+- Per 289,75 s aktyvaus žaidimo įveikta 955,3 m. Užfiksuoti 33 564 aktyvaus žaidimo kadrai. Didžiausias poslinkis per kadrą buvo 0,30 m. Teleportacijų nebuvo. Trukmė atspindi automatizuotą maršrutą su iš anksto žinomais sprendimais.
+- Vakariniu taku saugiai praeita pro žalią rūką. Tada sargui įteikta nuotrauka, paimta paskutinė šukė ir perskaitytas laiškas. Išsisukus nuo trijų raidžių bangų dovana pristatyta prie kelrodžio.
+- Pergalė pasiekta neprašius laiškanešio užuominos. Po žygio žurnale šis pokalbis atskirtas nuo privalomo laiško skaitymo. Pataisytas privalomų šukių užduočių žymėjimas. Pakeitimas patikrintas testu `JournalSeparatesTheOptionalCourierFromShardRequirements`.
+
+[64 įvykių laikai ir koordinatės](MainWorldJourney.csv) · [Už rūko](MistPassed.png) · [Pergalės ekranas](MainWorldVictory.png)
+
 ## Ankstesni trečiojo asmens vaizdai
 
 [Miestelis](ThirdPerson.png) · [Trobelė](Refuge.png) · [Miškas](ForestView.png) · [Ežeras](LakeView.png) · [Dirbtuvės](Workshop.png) · [Perėja](Crossing.png) · [Kalnas](Summit.png) · [Ola](Vault.png)
