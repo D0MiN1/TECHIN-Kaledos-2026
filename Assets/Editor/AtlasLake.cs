@@ -49,7 +49,7 @@ internal static partial class Atlas
         Mark(6,-28,80); Mark(13,-35,92);
         Crag(-37,81,2.4f,1.2f,2); Grove(-37,81,1.42f,3);
         Crag(-19,76,2,1.25f,2); Prop("Quill spruce",-19,76,.88f);
-        Prop("Rime quartz",-34,88,1.22f);
+        Prop("Rime quartz",-21,85,1.22f);
         Hut(-40,68,1.26f,17); Hut(-12,89,1.22f,-35);
         Lamp(-30,73); Lamp(-27,87);
         Camp("Fisher's hearth",-37,65,true); Cache("medkit",-35.4f,68,1,"medkit.03 Mirror Lake.-380.680"); Cache("wood",-14,85,6);
