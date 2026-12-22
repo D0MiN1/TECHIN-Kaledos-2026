@@ -15,9 +15,18 @@ public sealed class FrostTracks : TrailStop
         {
             float x=1.35f*Mathf.Sin(i*.55f);
             steps[i]=new Vector3(x,0,i-5);
-            Part("Sole",x,.055f,i-5,.92f,.075f,1.42f,Green,false,PrimitiveType.Sphere);
-            for(int toe=-1;toe<=1;toe++)
-                Part("Toe",x+toe*.3f,.074f,i-4.45f,.22f,.07f,.26f,Green,false,PrimitiveType.Sphere);
+            // The dark edge keeps each alternating boot print distinct on bright ice.
+            var foot=world.Group("Frost print",center+steps[i]+Vector3.up*.061f);
+            float turn=Mathf.Atan(.74f*Mathf.Cos(i*.55f))*Mathf.Rad2Deg;
+            foot.localRotation=Quaternion.Euler(0,turn+(i%2==0?-9:9),0);
+            void Stamp(string name,float z,float width,float depth)
+            {
+                world.Detail(foot,name+" rim",new Vector3(0,0,z),new Vector3(width+.065f,.025f,depth+.065f),
+                    new Color(.035f,.26f,.26f));
+                world.Detail(foot,name,new Vector3(0,.015f,z),new Vector3(width,.023f,depth),new Color(.23f,1,.54f));
+            }
+            Stamp("Heel",-.244f,.38f,.206f);
+            Stamp("Sole",.145f,.514f,.45f);
         }
         hole=Part("Broken ice",0,.08f,0,2,.1f,2,Dark,false,PrimitiveType.Sphere);
         hole.gameObject.SetActive(false);
