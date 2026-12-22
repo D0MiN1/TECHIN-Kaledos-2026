@@ -214,3 +214,48 @@ Išliko visi 16 paskelbtų trukdžių. Pradinė [medžiotojų stovykla](World/Hu
 | 14 | [„CHA“ bangos](World/CaveLetters.png) leidžiasi iki olos grindų. Įspėjimai kartojasi kas 1,02 s. | 63eaab2 |
 
 „Unity“ redaktoriuje praėjo 59 iš 59 testų. Papildomai žaidimo režimu „CharacterController“ perėjo 11 pėdsakų taką ir dviem šuoliais įveikė abi pusnis. Atskirai patikrintos varpų prieigos užrakintais vartais. Tai atskirų atkarpų bandymai. Visas žygis rankomis nepereitas.
+
+## 17 · Žaisliukų lavina (challenge-17)
+
+Gauta 2026-12-22. „17 Grinčo trukdis: Žaisliukų lavina. Kartu su sniegu nuo kalno rieda dideli eglutės žaisliukai. Užduotis: žaisliukai atšoka nuo kliūčių į šalis, o pataikęs į veikėją žaisliukas sudūžta ir atima vieną gyvybę.“
+
+Kalno šlaitu rieda trys žaisliukai. Atšokę nuo dviejų akmenų jie keičia kryptį. Žaidėjas turi vieną gyvybę, todėl tiesioginis smūgis užbaigia bandymą. Perėjus šlaitą iki viršaus lavina sustoja. Commit `4dd5d35`. Praėjo `OrnamentsBounceShatterAndCostOneLife`.
+
+## 18 · Grinčo šuo (challenge-18)
+
+Gauta 2026-12-22. „18 Grinčo trukdis: Grinčo šuo. Šuo eina veikėjo pėdsakais. Užduotis: kuo ilgiau veikėjas stovi vietoje, tuo arčiau prieina šuo, todėl reikia nuolat judėti. Priėjęs šuo pagriebia veikėjo batą ir nubėga. Be bato veikėjas eina lėčiau, kol jo neatgauna“
+
+Miške prie kryžkelės šuo seka nueitą taką. Pavogęs kairįjį batą jis sprunka į laisvą vietą. Greitis krenta iki 63 %. Priėjęs prie šuns spausk **E**. Išsaugoma persekiojimo būsena, pėdsakai ir bato vieta. Commit `56d650d`. Praėjo `HoundTracksStealsAndReturnsBoot`.
+
+## 19 · Užburtas laikrodis (challenge-19)
+
+Gauta 2026-12-22. „19 Grinčo trukdis: Grinčas užbūrė laikrodį, ir šis ėmė skubėti, todėl žaidimo laikas bėga dvigubai greičiau. Užduotis: veikėjas turi surasti laikrodį ir atidaryti jo langelį, kad jį pataisytų, o viduje randa nuotrauką su Kalėdų Seneliu ir Grinču, darytą prieš 50 metų.“
+
+Iki remonto laikas bėga dvigubai greičiau pagal pasirinktą sunkumą. Laikrodis pažymėtas atlase į rytus nuo archyvo. Paspaudus **E** atsidaro langelis, o į žurnalą patenka sepijos spalvų nuotrauka. Joje tas pats originalus kaukėtas sargas kaip oloje. Commit `f81745d`. Praėjo `RepairRunningClockAndKeepPhoto`.
+
+## 20 · Pavogta šukė (challenge-20)
+
+Gauta 2026-12-22. „20 Grinčo trukdis: Pavogta šukė. Veikėjui radus šukę, ją pagriebia paslaptingas šešėlis ir pabėga. Užduotis: veikėjas turi vytis šešėlį, o pasivijęs pamato, kad tai ne Grinčas, o elfas, kuris šnabžda: „Kalėdų Senelis liepė jos neatiduoti.““
+
+Šešėlis pagriebia `postmark` šukę prie dirbtuvių arkos ir bėga į šiaurę. Jį sekti padeda **Q**. Pasivijus **E** atskleidžia elfą ir grąžina vienintelę šukę. Įrašas išlaiko gaudynių vietą. Commit `30780cf`. Praėjo `ChasePreservesExactlyOneShard`.
+
+## 21 · Nuotrauka oloje (challenge-21)
+
+Gauta 2026-12-22. „21 Grinčo trukdis: Grinčo oloje veikėjas susiduria su pačiu Grinču, kuris saugo paskutinę, dvyliktąją šukę. Užduotis: Grinčas puola naudodamas ankstesnius trukdžius (varveklius, anglis, žalią rūką, savo šunį), tačiau jo nugalėti neįmanoma. Kova baigiasi tik tada, kai veikėjas paduoda Grinčui rastą seną nuotrauką: Grinčas nuleidžia rankas, ir šalia šukės atsiveria dėžutė su jo laišku Kalėdų Seneliui.“
+
+Olos vakarinėje nišoje kaukėtas sargas pradeda atakas, kai žaidėjas surenka kitas 11 šukių ir nubaido šikšnosparnius. Nuotraukos perdavimas klavišu **E** sustabdo atakas, atveria laiško dėžutę ir atskleidžia `hearth` šukę. Laiškas palieka atvirą prieš 50 metų įvykusios istorijos klausimą. Pergalei reikia 12 šukių ir pristatytos dovanos. Commit `1d16b64`. Praėjo `WardenRelentsOnlyForPhotograph`.
+
+## 2026-12-22 · Visų 21 trukdžio patikra
+
+„Unity 6000.6.11f1“ redaktoriuje per kelis tikslinius paleidimus praėjo 24 iš 24 skirtingų testų. Visas projekto testų rinkinys nekartotas.
+
+| Aprėptis | Praėjo | Tikrinta |
+|---|---:|---|
+| 01 | 1 | Ėjimas, bėgimas ir pritūpimas pusnims persidengiant, greitis ×0,5 |
+| 02 | 2 | Sekundės įspėjimas, pauzė, išsisukimas, vienkartinė žala ir atkūrimas |
+| 03–15 | 13 | Po vieną `Verify` scenarijų kiekvienam trukdžiui „StoryTrial“ scenoje |
+| 16 | 1 | Dovanos svoris, pauzė, išsaugojimas ir vienkartinis pristatymas |
+| 17–21 | 5 | Aukščiau nurodyti `LastTrailTests` scenarijai „MainWorld“ scenoje |
+| Integracija | 2 | `RestoreWorldThenLightCaveBeacon` ir `LightPreviewPreservesMissionAndRespondsToQuality` |
+
+Integracijos testas patikrina visus 21 žurnalo įrašus, žaidimo atkūrimą, 12 šukių ir pergalę. Jis perkelia veikėją tarp tikrinamų vietų. Visas žygis rankomis nepereitas, FPS nematuotas.

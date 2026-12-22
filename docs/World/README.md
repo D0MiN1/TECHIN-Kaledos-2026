@@ -10,6 +10,14 @@ Iš [pagrindinio meniu](TitleBells.png) pateksi į [medžiotojų stovyklą](Hunt
 
 [Smūgis](Impact.png) trumpai nudažo ekraną raudonai. Likus [30 % sveikatos ar mažiau](LowHealth.png), kraštai lieka raudoni. Atverk krepšį su **I** ir panaudok vaistinėlę.
 
+## Kelias iki paskutinės šukės
+
+- Laikas iki vidurnakčio bėga dvigubai greičiau. Prie archyvo rytinės pusės rask auksinį laikrodį ir atverk langelį su **E**. Nuotrauką gali vėl apžiūrėti žurnale su **J**.
+- Miško kryžkelėje nestovėk vietoje. Jei šuo pavogė batą, pasivyk jį ir spausk **E**. Namų dvivėres duris tuo pačiu klavišu galima atverti ir užverti iš abiejų pusių.
+- Prie dirbtuvių arkos šešėlis pagriebia šukę. Vykis jį į šiaurę. **Q** rodo jo kryptį, **E** pradeda pokalbį.
+- Į kalną kopk stebėdamas nuo akmenų atšokančius žaisliukus. Vienas pataikymas užbaigia bandymą.
+- Surink kitas 11 šukių ir žibintu nubaidyk šikšnosparnius. Vakariniame olos pakraštyje paduok nuotrauką sargui su **E**. Atidarytoje dėžutėje perskaityk laišką, paimk paskutinę šukę ir prie šiaurinio kelrodžio pristatyk dovaną.
+
 ## Ankstesni trečiojo asmens vaizdai
 
 [Miestelis](ThirdPerson.png) · [Trobelė](Refuge.png) · [Miškas](ForestView.png) · [Ežeras](LakeView.png) · [Dirbtuvės](Workshop.png) · [Perėja](Crossing.png) · [Kalnas](Summit.png) · [Ola](Vault.png)
@@ -27,12 +35,12 @@ Miestelyje paimk degtukų ir malkų. Perskaityk laišką, pakalbėk su laiškane
 | Teritorija | Šukės | Orientyrai ir užduotys | Trukdžiai | Commit |
 |---|---|---|---|---|
 | [Miestelis](01-Village.png) | gate, ember | Laiškas ir laužas. Žarijos šukė pasirodo įžiebus ugnį. | 05 | 832473d |
-| [Miškas](02-Forest.png) | split-stone, fox-track | Rytuose perskilęs akmuo, vakaruose eglių seka. Paskambink miško varpu. | 01, 04, 11, 15 | fc8af81 |
+| [Miškas](02-Forest.png) | split-stone, fox-track | Rytuose perskilęs akmuo, vakaruose eglių seka. Paskambink miško varpu. | 01, 04, 11, 15, 18 | fc8af81 |
 | [Ežeras](03-Lake.png) | blue-ice, hoarfrost | Brasta iš pietų į šiaurę, sala ir ilgesnė vakarinė pakrantė. | 01, 06, 13 | e9eefec |
-| [Dirbtuvės](04-Workshop.png) | old-dial, postmark | Mėnulio diskas atveria archyvą. Antrą šukę atskleidžia dirbtuvių varpas. | 03, 07 | 7131c52 |
+| [Dirbtuvės](04-Workshop.png) | old-dial, postmark | Mėnulio diskas atveria archyvą. Antrą šukę atskleidžia dirbtuvių varpas. | 03, 07, 19, 20 | 7131c52 |
 | [Perėjos](05-Pass.png) | deep-snow, moon | Medinis ir ledinis tiltas, šukės abipus tarpeklio viršutinės aikštelės. | 02, 08 | 93b0381 |
-| [Kalnas](06-Summit.png) | north | Sniego senis, observatorijos griuvėsiai ir pastogė. | 01, 12, 16 | b8f1fe5 |
-| [Ola](07-Lair.png) | hearth | Nubaidyk šikšnosparnius, ieškok vakarinės nišos. Pristatyk dovaną. Su 12 šukių įžiebk kelrodį šiaurėje. | 09, 10, 14, 16 | 27c535f |
+| [Kalnas](06-Summit.png) | north | Sniego senis, observatorijos griuvėsiai ir pastogė. | 01, 12, 16, 17 | b8f1fe5 |
+| [Ola](07-Lair.png) | hearth | Nubaidyk šikšnosparnius, ieškok vakarinės nišos. Pristatyk dovaną. Su 12 šukių įžiebk kelrodį šiaurėje. | 09, 10, 14, 16, 21 | 27c535f |
 
 ## Kelio užuominos
 
@@ -56,7 +64,7 @@ Pagrindinėje scenoje laikyk **M**, kad atvertum kelionės atlasą. Žydras romb
 
 Paspaudus **Q**, šviesos banga ir kibirkščių virtinė parodo kryptį link artimiausios pasirodžiusios ir dar nepaimtos šukės tame regione. Aidas rodo kryptį tiesia linija. Aplink uolas ar vartus kelią reikia rasti pačiam. Surinkus dvylika šukių aidas nukreipia link kelrodžio. Žemėlapis ir aidas nepakeičia užduočių sąlygų.
 
-Ieškok trijų varpų, kad patektum į miestelį. Kiekvieną pirmą kartą palietus sąveikos klavišu **E**, grįžta iki 24 sveikatos taškų, atrakinama užuomina ir aido laukimas sutrumpėja 3 sekundėmis. Nuo 18 sekundžių jis sutrumpėja iki 9. Žygio įraše saugomi atskiri varpų įvykiai. Oficialus 16 trukdžių sąrašas ir 12 tikrų šukių misija išlieka tie patys.
+Ieškok trijų varpų, kad patektum į miestelį. Kiekvieną pirmą kartą palietus sąveikos klavišu **E**, grįžta iki 24 sveikatos taškų, atrakinama užuomina ir aido laukimas sutrumpėja 3 sekundėmis. Nuo 18 sekundžių jis sutrumpėja iki 9. Žygio įraše saugomi atskiri varpų įvykiai. [Trukdžių registre](../CHALLENGES.md) aprašyti visi 21 trukdis ir 12 šukių misija.
 
 [Pradžios ekranas](Title.png) · [Šukių paieška](Echo.png) · [Atlasas](Atlas.png) · [Miško varpas](Bell.png)
 

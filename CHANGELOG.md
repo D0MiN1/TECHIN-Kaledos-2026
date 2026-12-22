@@ -1,12 +1,14 @@
 # Changelog
 
 ## Unreleased
+- Added challenges 17–21 to MainWorld and the bilingual journal. Dodge rolling ornaments, recover a boot, repair the fast clock, chase a stolen shard and bring the old photograph to the cave warden.
+- Furnished all twelve chalets for six trades. Pocket doors open from either side, reverse when obstructed and retain their state across saves.
 - Rebuilt the workshop dials, celestial paving and shared village clocks. The sun recoils after one time cost. The moon locks in place after reading the letter and restores its alignment on load.
 - Closed the gaps under chalet roofs, aligned stair collision with the threshold, cleared all twelve entrances and kept the orbit camera out of the front trim.
 - Removed the repeated diagonal brush texture. Added curved, vertex-shaded snow, a layered skyline, slate courses along the village wall and separate elevations for the Frostwood paths and brook.
 - Reduced MainWorld mesh triangles by 38.1% at the same saved position, adjusted the traveller's boot height and shaped the footprints.
 - Replaced the title illustration with a view of the first bell in MainWorld. Reworked the firs, lodges, bells, signs, lanterns and HUD.
-- Removed survival upkeep and sprint limits. The clock, weather and all 16 challenges remain active. Lighting the stove reveals the ember shard immediately.
+- Removed survival upkeep and sprint limits. The clock, weather and earlier challenges remain active. Lighting the stove reveals the ember shard immediately.
 - Added a red impact flash, persistent screen edges at 30% health or less and one-time healing at each bell. A first aid kit restores up to 45% health.
 - Checkpoint V3 reads V1 and V2 journeys and skips retired food, water and clothing items.
 
