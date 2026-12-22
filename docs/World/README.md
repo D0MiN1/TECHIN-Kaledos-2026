@@ -29,6 +29,16 @@ Iš [pagrindinio meniu](TitleBells.png) pateksi į [medžiotojų stovyklą](Hunt
 
 [64 įvykių laikai ir koordinatės](MainWorldJourney.csv) · [Už rūko](MistPassed.png) · [Pergalės ekranas](MainWorldVictory.png)
 
+### „Hardcore“ žygis
+
+2026-12-22 „Unity Editor“ scenoje „MainWorld“ (`adbd384`) pasiekta pergalė **22:39**, likus 80,89 žaidimo minutės iki vidurnakčio. Žurnale kiekvienas iš 21 trukdžio ir kiekviena iš 12 šukių įregistruoti po vieną kartą. Inventoriuje buvo 12 šukių, dovana pristatyta, sveikata 100 %.
+
+- Naujas žygis prasideda „Story“ režimu. Pirmame kadre atvertas pauzės meniu. „Hardcore“ pasirinktas prieš pirmą žingsnį ir pirmą laikrodžio atnaujinimą, kai buvo likusios visos 240 minučių. Iki pat pergalės režimas nekeistas.
+- Automatizuotos įprastos pultelio, klaviatūros ir pelės įvestys. Naudotas žinomas maršrutas ir meniu pauzės. Aktyviai žaista 278,43 s, nueita 950,5 m. Tarp 32 744 aktyvaus žaidimo kadrų didžiausias poslinkis siekė 0,45 m. Teleportacijų, kelionių keltuvu ir išsaugoto žaidimo įkėlimų nebuvo.
+- Laikrodis pataisytas likus 175,13 min., pro rūką saugiai praeita likus 89,79 min., paskutinė šukė paimta likus 88,10 min. Šis bandymas patvirtina, kad maršrutą galima užbaigti. Pirmą kartą vietoves tyrinėjančio žaidėjo tempas gali skirtis.
+
+[Režimo pasirinkimas](HardcoreStart.png) · [Dvylikta šukė](HardcoreShard.png) · [Pergalė](HardcoreVictory.png) · [64 žygio įvykiai](HardcoreJourney.csv)
+
 ## Ankstesni trečiojo asmens vaizdai
 
 [Miestelis](ThirdPerson.png) · [Trobelė](Refuge.png) · [Miškas](ForestView.png) · [Ežeras](LakeView.png) · [Dirbtuvės](Workshop.png) · [Perėja](Crossing.png) · [Kalnas](Summit.png) · [Ola](Vault.png)
