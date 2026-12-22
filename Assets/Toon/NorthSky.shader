@@ -67,11 +67,12 @@ Shader "TECHIN/Toon/Northern sky"
                 color=lerp(color,half3(1.7,1.66,1.44),1-smoothstep(.043,.046,moon));
                 // Flat banks of high cloud. Leave a clean horizon behind the treetops.
                 float2 p=d.xz/(.25+y)*float2(1.42,3.8)+time*float2(.009,.002);
-                float n=.70*noise(p)+.30*noise(p*2.7);
-                float coverage=n+_Clouds-1.10+.17*_ToonWeather.w;
+                float n=.60*noise(p)+.28*noise(p*2.7)+.12*noise(p*5.2+time*.003);
+                float coverage=n+_Clouds-1.10+.10*_ToonWeather.w;
+                // Break up the flat pink ceiling in storms and soften the holes above the mountains.
                 float3 cloud=lerp(half3(.67,.46,.54),half3(.038,.081,.173),night);
                 cloud+=half3(.36,.195,.121)*(1-night)*(1-smoothstep(.002,.057,coverage));
-                color=lerp(color,cloud,smoothstep(-.012,.03,coverage)*.60*smoothstep(.01,.14,y)*smoothstep(.07,.22,moon));
+                color=lerp(color,cloud,smoothstep(-.037,.11,coverage)*.52*smoothstep(.01,.14,y)*smoothstep(.07,.22,moon));
                 return half4(lerp(color,unity_FogColor.rgb,saturate((.09-y)*9+_ToonWeather.w*.31)),1);
             }
             ENDHLSL
