@@ -5,21 +5,30 @@ using static ChallengeTrail;
 public sealed class BootHound : TrailStop
 {
     public override int Number=>18;
-    protected override Vector3 Location=>new(0,0,47);
+    protected override Vector3 Location=>world.StartPoint+new Vector3(-2.2f,0,-2.8f);
     readonly Queue<Vector3> tracks=new(48);
     readonly Transform[] legs=new Transform[4];
     Transform dog,tail,boot,sock,stolen;
     TrailAction recover;
     Vector3 last,escape;
     float gait,summoned;
-    bool running;
+    bool running,pursuing,pacified;
+    float delay=5,elapsed,rest,fleeLeft,stalled;
+    HoundCourse course;
+    public bool Pacified=>pacified;
+    public override bool InArea=>Missing;
+    public float Speed {get; private set;}
+    float ChaseSpeed=>summoned>0 ? 8.4f : Mathf.Lerp(2.45f,6.35f,Mathf.Clamp01(elapsed/28));
     public bool Missing {get;private set;}
     public float SpeedFactor=>Missing?.63f:1;
     public Transform Dog=>dog;
 
     protected override void Build()
     {
-        dog=world.Group("Bramble",center);
+        course=new HoundCourse();
+        last=world.StartPoint;
+        if(!HoundCourse.Project(center,out var den)) den=world.StartPoint;
+        dog=world.Group("Bramble",den);
         var fur=new Color(.65f,.29f,.126f);
         var cream=new Color(1,.79f,.51f);
         Transform Fur(string name,float x,float y,float z,float w,float h,float d,Color col)=>
@@ -47,7 +56,7 @@ public sealed class BootHound : TrailStop
         recover=TrailAction.Attach(dog,"Atsiimti batą","Recover your boot",Recover);
         recover.focusOffset=Vector3.up*.83f;
         SetBoot(false);
-        dog.gameObject.SetActive(false);
+        Wait(last,1);
     }
 
     void SetBoot(bool missing)
@@ -60,14 +69,24 @@ public sealed class BootHound : TrailStop
         recover.enabled=missing;
     }
 
-    public void Summon(float seconds) => summoned=seconds;
+    public void Summon(float seconds)
+    {
+        if(pacified) return;
+        summoned=seconds;
+        rest=0;
+        tracks.Clear();
+        course.Reset();
+    }
 
     public void StandDown()
     {
-        running=false;
-        if(Missing) Recover();
+        if(Missing) { running=false; Recover(); }
+        pacified=true;
         summoned=0;
-        dog.gameObject.SetActive(false);
+        Speed=0;
+        tracks.Clear();
+        course.Reset();
+        Pose(0);
     }
 
     void Recover()
@@ -75,62 +94,81 @@ public sealed class BootHound : TrailStop
         if(!Missing || running) return;
         SetBoot(false);
         Complete();
-        summoned=0;
-        dog.gameObject.SetActive(false);
-        Hint("Batas atgautas · vėl gali bėgti visu greičiu.","Boot recovered · full speed restored.");
+        summoned=elapsed=0;
+        rest=32;
+        tracks.Clear();
+        course.Reset();
+        Hint("Batas atgautas. Šuo trumpam atsiliks.","Boot recovered. The hound will hang back for a while.");
     }
 
     public override void Tick(float dt)
     {
-        if(Player.BlocksMovement || dt<=0) return;
+        if(Player.BlocksMovement || dt<=0 || pacified) return;
         var pos=Player.transform.position;
-        if(!Missing)
+        var gap=Vector3.Distance(dog.position,pos);
+        if(!pursuing)
         {
-            bool forest=Near && !Story.HasEvent("challenge-18.completed");
-            if(!forest && (summoned<=0 || pos.z<199))
-            {
-                if(dog.gameObject.activeSelf) dog.gameObject.SetActive(false);
-                return;
-            }
-            summoned=Mathf.Max(0,summoned-dt);
-            if(!dog.gameObject.activeSelf || (last-pos).sqrMagnitude>64)
-            {
-                Enter();
-                tracks.Clear();
-                last=pos;
-                // Start on the approach, following recorded footsteps round the bends.
-                dog.position=forest?new Vector3(0,.06f,40):new Vector3(-8.8f,11.06f,204.8f);
-                if((dog.position-pos).sqrMagnitude<9)
-                    dog.position+=forest?Vector3.forward*5:Vector3.right*3.8f;
-                dog.gameObject.SetActive(true);
-                Hint("Šuo seka pėdsakais! Nesustok.","A hound is tracking you! Keep moving.");
-            }
-            bool moving=(pos-last).sqrMagnitude>.09f;
-            if(moving)
-            {
-                last=pos;
-                if(tracks.Count>=48) tracks.Dequeue();
-                tracks.Enqueue(last);
-            }
-            while(tracks.Count>0 && (tracks.Peek()-dog.position).sqrMagnitude<.04f) tracks.Dequeue();
-            var goal=tracks.Count>0?tracks.Peek():pos;
-            var gap=(dog.position-pos).sqrMagnitude;
-            if(gap<.91f && (!Physics.Linecast(dog.position+Vector3.up*.6f,pos+Vector3.up*.65f,
-                out var obstruction,~0,QueryTriggerInteraction.Ignore) || obstruction.transform.IsChildOf(Player.transform)))
-                Steal();
-            else Move(goal,dt,3.35f);
+            delay-=dt;
+            if(delay>0 && summoned<=0) { Pose(0); return; }
+            Enter();
+            pursuing=true;
+            Hint("Šuo seka tavo pėdomis ir greitėja!","The hound is on your trail and gaining speed!");
         }
-        else if(running)
+        rest=Mathf.Max(0,rest-dt);
+        if(Missing)
         {
-            Move(escape,dt,5.75f);
-            if((escape-dog.position).sqrMagnitude<.02f)
+            // If the player walks away, carry the boot after them instead of stranding it in another region.
+            if(running)
             {
-                running=false;
-                recover.enabled=true;
-                dog.LookAt(new Vector3(pos.x,dog.position.y,pos.z));
+                fleeLeft-=dt;
+                Move(escape,dt,5.75f);
+                if(fleeLeft<=0 || (escape-dog.position).sqrMagnitude<.05f)
+                {
+                    running=false;
+                    recover.enabled=true;
+                    course.Reset();
+                }
+            }
+            else if(gap>2.05f || !CanReach(pos)) Move(pos,dt,5.1f);
+            else Wait(pos,dt);
+        }
+        else
+        {
+            // Retain recent footfalls around bends. Discontinuous tracks (lift, mist) require a new path.
+            if((pos-last).sqrMagnitude>16) { tracks.Clear(); course.Reset(); }
+            if((pos-last).sqrMagnitude>.36f)
+            {
+                last=pos;
+                if(tracks.Count>=24) tracks.Dequeue();
+                tracks.Enqueue(pos);
+            }
+            while(tracks.Count>0 && (tracks.Peek()-dog.position).sqrMagnitude<.42f) tracks.Dequeue();
+            if(rest<=0) elapsed+=dt;
+            Speed=ChaseSpeed;
+            if(rest>0 && gap<5) Wait(pos,dt);
+            else if(rest<=0 && gap<1.04f && CanReach(pos)) Steal();
+            else
+            {
+                var goal=tracks.Count>0 && gap>1.75f && summoned<=0 ? tracks.Peek() : pos;
+                Move(goal,dt,Speed);
+                // Discard a footprint inside a closed door or above a jump if it cannot be reached.
+                if(stalled>.52f && tracks.Count>0) { tracks.Dequeue(); course.Reset(); stalled=0; }
             }
         }
+        summoned=Mathf.Max(0,summoned-dt);
         tail.localRotation=Quaternion.Euler(-31,0,Mathf.Sin(Time.time*11)*33);
+    }
+
+    bool CanReach(Vector3 pos) =>
+        !Physics.Linecast(dog.position+Vector3.up*.6f,pos+Vector3.up*.65f,out var obstruction,
+            ~0,QueryTriggerInteraction.Ignore) || obstruction.transform.IsChildOf(Player.transform);
+
+    void Wait(Vector3 pos,float dt)
+    {
+        var face=Vector3.ProjectOnPlane(pos-dog.position,Vector3.up);
+        if(face.sqrMagnitude>.01f)
+            dog.rotation=Quaternion.RotateTowards(dog.rotation,Quaternion.LookRotation(face),420*dt);
+        Pose(0);
     }
 
     void Steal()
@@ -138,44 +176,82 @@ public sealed class BootHound : TrailStop
         SetBoot(true);
         running=true;
         recover.enabled=false;
+        tracks.Clear();
+        course.Reset();
+        fleeLeft=1.35f;
         escape=dog.position;
-        // Pick the longest unobstructed dash with ground under its end.
         float best=0;
-        for(int i=0;i<8;i++)
+        for(int i=0;i<12;i++)
         {
-            var dir=Quaternion.Euler(0,45*i,0)*Vector3.forward;
-            var start=dog.position+Vector3.up*.64f;
+            var dir=Quaternion.Euler(0,30*i,0)*Vector3.forward;
+            var start=dog.position+Vector3.up*.62f;
             float length=Physics.SphereCast(start,.25f,dir,out var hit,5.5f,~0,QueryTriggerInteraction.Ignore)
-                ? Mathf.Max(0,hit.distance-.2f):5.5f;
-            if(length<=best || !Physics.Raycast(start+dir*length,Vector3.down,out var floor,1.29f,~0,QueryTriggerInteraction.Ignore)) continue;
-            best=length; escape=floor.point+Vector3.up*.06f;
+                ? Mathf.Max(0,hit.distance-.22f):5.5f;
+            if(length<2 || !HoundCourse.Project(dog.position+dir*length,out var end) ||
+                UnityEngine.AI.NavMesh.Raycast(dog.position,end,out _,UnityEngine.AI.NavMesh.AllAreas)) continue;
+            float score=Vector3.Distance(end,Player.transform.position);
+            if(score>best) { best=score; escape=end; }
         }
         Hint("Šuo pagriebė batą! Pasivyk ir atsiimk [E].","The hound stole your boot! Catch it and press E.");
     }
 
     void Move(Vector3 target,float dt,float speed)
     {
-        var dir=Vector3.ProjectOnPlane(target-dog.position,Vector3.up);
-        if(dir.sqrMagnitude>.001f) dog.rotation=Quaternion.LookRotation(dir);
-        dog.position=Vector3.MoveTowards(dog.position,target,speed*dt);
-        gait+=speed*dt*4;
-        for(int i=0;i<4;i++) legs[i].localRotation=Quaternion.Euler((i==0 || i==3?1:-1)*Mathf.Sin(gait)*34,0,0);
+        Vector3 before=dog.position;
+        dog.position=course.Advance(before,target,speed,dt,Player.transform);
+        var dir=Vector3.ProjectOnPlane(dog.position-before,Vector3.up);
+        var distance=dir.magnitude;
+        if(distance>.0001f)
+        {
+            dog.rotation=Quaternion.RotateTowards(dog.rotation,Quaternion.LookRotation(dir),630*dt);
+            stalled=0;
+        }
+        else stalled+=dt;
+        gait+=distance*4.8f;
+        Pose(Mathf.Clamp01(distance/(dt*2)));
     }
 
-    [System.Serializable] class Chase {public Vector3 dog,goal; public bool missing,fleeing; public float seconds; public Vector3[] trail;}
-    public override string Capture()=>dog.gameObject.activeSelf ? JsonUtility.ToJson(new Chase{
-        dog=dog.position,goal=escape,missing=Missing,fleeing=running,seconds=summoned,trail=tracks.ToArray()}) : "";
+    void Pose(float stride)
+    {
+        for(int i=0;i<4;i++) legs[i].localRotation=Quaternion.Euler(
+            (i==0 || i==3?1:-1)*Mathf.Sin(gait)*34*stride,0,0);
+    }
+
+    [System.Serializable] class Chase
+    {
+        public Vector3 dog,goal,last;
+        public bool missing,fleeing,pursuing,pacified;
+        public float seconds,elapsed,rest,delay,fleeLeft,yaw;
+        public Vector3[] trail;
+    }
+    public override string Capture()=>JsonUtility.ToJson(new Chase{
+        dog=dog.position,goal=escape,missing=Missing,fleeing=running,seconds=summoned,trail=tracks.ToArray(),
+        last=last,pursuing=pursuing,pacified=pacified,delay=delay,elapsed=elapsed,rest=rest,
+        yaw=dog.eulerAngles.y,fleeLeft=fleeLeft});
     public override void Restore(string json)
     {
-        if(string.IsNullOrEmpty(json)) return;
+        if(string.IsNullOrEmpty(json))
+        {
+            if(Story.HasEvent("challenge-21.completed")) StandDown();
+            return;
+        }
         var state=JsonUtility.FromJson<Chase>(json);
-        dog.position=state.dog; escape=state.goal; summoned=state.seconds;
-        running=state.fleeing;
+        if(state==null || !float.IsFinite(state.dog.sqrMagnitude)) return;
+        dog.SetPositionAndRotation(state.dog,Quaternion.Euler(0,state.yaw,0));
+        escape=state.goal; summoned=state.seconds;
+        running=state.fleeing; fleeLeft=state.fleeLeft;
+        delay=state.delay; pursuing=state.pursuing; pacified=state.pacified;
+        elapsed=state.elapsed; rest=state.rest;
+        Speed=pacified?0:ChaseSpeed;
         tracks.Clear();
-        last=dog.position;
-        foreach(var p in state.trail) { last=p; tracks.Enqueue(p); }
+        course.Reset();
+        last=state.last;
+        if(state.trail!=null)
+            foreach(var p in state.trail) if(float.IsFinite(p.sqrMagnitude)) tracks.Enqueue(p);
         SetBoot(state.missing);
         recover.enabled=Missing && !running;
-        dog.gameObject.SetActive(true);
+        if(Story.HasEvent("challenge-21.completed")) StandDown();
     }
+
+    public override void Dispose()=>course?.Dispose();
 }

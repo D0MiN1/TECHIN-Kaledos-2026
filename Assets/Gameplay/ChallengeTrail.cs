@@ -217,7 +217,7 @@ public abstract class TrailStop
     protected StoryCampaign Story => world.Story;
     protected Vector3 center;
     protected Vector3 Local => Player.transform.position-center;
-    public bool InArea => Near;
+    public virtual bool InArea => Near;
     protected bool Near => Mathf.Abs(Local.x)<5.5f && Mathf.Abs(Local.z)<7;
     public abstract int Number { get; }
     protected virtual int Anchor=>Number;

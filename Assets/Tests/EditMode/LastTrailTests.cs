@@ -54,17 +54,21 @@ public class LastTrailTests
     public void HoundTracksStealsAndReturnsBoot()
     {
         var h=Trail.Hound;
-        Place(new Vector3(0,0,45));
+        var den=h.Dog.position;
+        Assert.IsTrue(h.Dog.gameObject.activeSelf);
+        Place(new Vector3(-15.3f,0,26));
+        for(int i=0;i<101;i++) h.Tick(.05f);
+        Assert.Less(Vector3.Distance(den,h.Dog.position),.4f);
         h.Tick(.15f);
         var before=h.Dog.position.z;
-        Place(new Vector3(1,0,46));
+        Place(new Vector3(-15.3f,0,27));
         h.Tick(.25f);
         Assert.Greater(h.Dog.position.z,before);
         story.Pause(true);
         var held=h.Dog.position;
         h.Tick(3); Assert.AreEqual(held,h.Dog.position);
         story.Pause(false);
-        for(int i=0;i<60 && !h.Missing;i++) h.Tick(.05f);
+        for(int i=0;i<125 && !h.Missing;i++) h.Tick(.05f);
         Assert.IsTrue(h.Missing);
         Assert.Less(h.SpeedFactor,1);
         var saved=h.Capture();
@@ -75,6 +79,68 @@ public class LastTrailTests
         h.Dog.GetComponent<TrailAction>().Interact(player);
         Assert.AreEqual(1,h.SpeedFactor);
         Assert.IsTrue(story.HasEvent("challenge-18.completed"));
+    }
+
+    [UnityTest]
+    public IEnumerator HoundPursuesBeyondTheForestWithoutWarping()
+    {
+        var h=Trail.Hound;
+        var dog=h.Dog;
+        Place(new Vector3(-28,0,81));
+        for(int i=0;i<120;i++) h.Tick(.05f);
+        float start=h.Speed;
+        for(int i=0;i<105;i++) h.Tick(.05f);
+        Assert.Greater(h.Speed,start);
+        var save=h.Capture();
+        var saved=dog.position;
+        var speed=h.Speed;
+        h.Tick(.15f);
+        h.Restore(save);
+        Assert.AreEqual(saved,dog.position);
+        Assert.AreEqual(speed,h.Speed,.01f);
+        // A lift or the mist can displace the player. The dog still has to take a bridge.
+        story.Record("challenge-12.completed");
+        Stop<SnowKeeper>().Restore("");
+        story.Record("challenge-10.completed");
+        Stop<CaveBats>().Restore("0");
+        Physics.SyncTransforms();
+        // Carved gates update on the next navigation frame.
+        story.Pause(true);
+        yield return null;
+        yield return null;
+        story.Pause(false);
+        Place(new Vector3(-9,11,203));
+        bool bridge=false;
+        for(int i=0;i<1400 && !h.Missing;i++)
+        {
+            var before=dog.position;
+            h.Tick(.05f);
+            Assert.LessOrEqual(Vector3.Distance(before,dog.position),.33f);
+            Assert.IsTrue(dog.gameObject.activeSelf);
+            if(dog.position.z>116 && dog.position.z<124)
+            {
+                Assert.Less(Mathf.Abs(Mathf.Abs(dog.position.x)-8),2.1f);
+                bridge=true;
+            }
+        }
+        Assert.IsTrue(bridge,dog.position.ToString());
+        Assert.IsTrue(h.Missing,dog.position.ToString());
+        h.Tick(1.5f);
+        Place(dog.position+Vector3.back*.55f);
+        dog.GetComponent<TrailAction>().Interact(player);
+        Assert.IsFalse(h.Missing);
+        Assert.IsTrue(dog.gameObject.activeSelf);
+        h.Tick(1);
+        Assert.IsFalse(h.Missing);
+        var point=dog.position;
+        h.Summon(3.6f);
+        h.Tick(.02f);
+        Assert.Less(Vector3.Distance(point,dog.position),.18f);
+        h.StandDown();
+        h.Tick(20);
+        Assert.IsTrue(h.Pacified);
+        Assert.IsFalse(h.Missing);
+        Assert.IsTrue(dog.gameObject.activeSelf);
     }
 
     IEnumerator Reload()
@@ -199,7 +265,8 @@ public class LastTrailTests
         Assert.IsFalse(Trail.Clock.HasPhoto);
         watch.Tick(1);
         Assert.IsTrue(last.gameObject.activeSelf);
-        Assert.IsFalse(Trail.Hound.Dog.gameObject.activeSelf);
+        Assert.IsTrue(Trail.Hound.Pacified);
+        Assert.IsTrue(Trail.Hound.Dog.gameObject.activeSelf);
         Assert.IsTrue(watch.Letter.isActiveAndEnabled);
         Place(watch.Letter.transform.position+Vector3.back-Vector3.up*.71f);
         watch.Letter.Interact(player);
