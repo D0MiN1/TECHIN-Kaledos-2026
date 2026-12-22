@@ -118,4 +118,36 @@ public class LastTrailTests
         Assert.IsFalse(Trail.Clock.Window.enabled);
         Assert.AreEqual(1,player.Supplies.Winter.ClockScale);
     }
+
+    [UnityTest]
+    public IEnumerator ChasePreservesExactlyOneShard()
+    {
+        story.Record("echo.brass");
+        var pickup=Trail.Route.shards.Single(n=>n.storyNode==StolenShard.Id);
+        Place(pickup.transform.position+Vector3.back);
+        pickup.Interact(player);
+        Assert.IsTrue(Trail.Shadow.Chasing);
+        Assert.IsFalse(pickup.gameObject.activeSelf);
+        Assert.Zero(story.Count);
+        Trail.Shadow.Tick(1.6f);
+        var position=Trail.Shadow.Runner.position;
+        yield return Reload();
+        Assert.IsTrue(Trail.Shadow.Chasing);
+        Assert.Less(Vector3.Distance(position,Trail.Shadow.Runner.position),.1f);
+        Assert.IsFalse(Trail.Route.shards.Single(n=>n.storyNode==StolenShard.Id).gameObject.activeSelf);
+        Trail.Shadow.Tick(6);
+        var elf=Trail.Shadow.Runner;
+        var target=elf.GetComponent<TrailAction>();
+        target.Interact(player);
+        Assert.Zero(story.Count);
+        Place(elf.position+Vector3.back);
+        Assert.AreSame(target,ProximityTarget.Nearest(story.transform,WorldTarget.Active,2.8f));
+        target.Interact(player);
+        Assert.IsTrue(story.HasShard(StolenShard.Id));
+        Assert.IsTrue(elf.Find("Witness").gameObject.activeSelf);
+        Assert.AreEqual(JourneyState.Paused,story.State);
+        player.ReturnToWorld();
+        Assert.IsFalse(story.Collect(StolenShard.Id));
+        Assert.AreEqual(1,player.Supplies.Bag.Count("shard"));
+    }
 }

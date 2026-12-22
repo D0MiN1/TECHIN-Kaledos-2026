@@ -27,6 +27,7 @@ public sealed partial class WorldRoute : MonoBehaviour
         {
             var entry=story.book.Find(n.storyNode);
             bool shown=!story.HasShard(entry.id) && story.HasEvent(entry.requiredEvent);
+            if(entry.id==StolenShard.Id && story.Trail?.Shadow?.Chasing==true) shown=false;
             if(n.gameObject.activeSelf!=shown) n.gameObject.SetActive(shown);
         }
     }

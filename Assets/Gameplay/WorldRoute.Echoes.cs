@@ -92,6 +92,11 @@ public sealed partial class WorldRoute
             float d=(origin-n.transform.position).sqrMagnitude;
             if(d<best){best=d;Bearing=n.transform;}
         }
+        if(story.Trail.Shadow.Chasing && Region(origin)==3)
+        {
+            Bearing=story.Trail.Shadow.Runner;
+            player.Notify(player.T("Šešėlis bėga nuo dirbtuvių arkos į šiaurę.","Follow the shadow north from the workshop arch."));
+        }
         if(!Bearing && story.Trail.Gate.Locked)
         {
             for(int i=0;i<bells.Length;i++)

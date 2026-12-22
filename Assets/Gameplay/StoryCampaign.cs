@@ -63,6 +63,7 @@ public sealed class StoryCampaign : MonoBehaviour
             player.Notify(player.T("Žurnale patikrink šios šukės sąlygą.", "Check this shard's requirement in the journal."));
             return false;
         }
+        if(id==StolenShard.Id && Trail.Shadow!=null && Trail.Shadow.Intercept()) return false;
         var bag = player.Supplies.Bag;
         if (!bag.Add("shard",1)) { player.Notify(player.T("Krepšyje netelpa.", "Bag is full.")); return false; }
         Winter.Simulate(book.searchSeconds);
