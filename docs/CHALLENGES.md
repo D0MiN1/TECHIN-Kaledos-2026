@@ -227,7 +227,11 @@ Kalno šlaitu rieda trys žaisliukai. Atšokę nuo dviejų akmenų jie keičia k
 
 Gauta 2026-12-22. „18 Grinčo trukdis: Grinčo šuo. Šuo eina veikėjo pėdsakais. Užduotis: kuo ilgiau veikėjas stovi vietoje, tuo arčiau prieina šuo, todėl reikia nuolat judėti. Priėjęs šuo pagriebia veikėjo batą ir nubėga. Be bato veikėjas eina lėčiau, kol jo neatgauna“
 
-Miške prie kryžkelės šuo seka nueitą taką. Pavogęs kairįjį batą jis sprunka į laisvą vietą. Greitis krenta iki 63 %. Priėjęs prie šuns spausk **E**. Išsaugoma persekiojimo būsena, pėdsakai ir bato vieta. Commit `56d650d`. Praėjo `HoundTracksStealsAndReturnsBoot`.
+Šuo laukia medžiotojų stovykloje. Po 5 s jis ima sekti žaidėjo pėdsakais visame pasaulyje. Per 28 s greitis padidėja nuo 2,45 iki 6,35 m/s. Šuo juda aplink kliūtis, kerta tiltus ir lieka pasaulyje, net kai žaidėjas toli. Oloje sargas gali trumpam pagreitinti tą patį šunį iki 8,4 m/s. Įteikus nuotrauką persekiojimas baigiasi.
+
+Pavogęs kairįjį batą šuo sprunka. Žaidėjui lieka 63 % įprasto greičio. Virš sveikatos juostos rodoma kryptis ir atstumas. Atsisuk į šunį ir priėjęs spausk **E** arba savo pasirinktą sąveikos klavišą. Atgavus batą greitis atsistato iškart. Artimiausias 32 s šuo laikosi atokiau, nebent jį pašaukia olos sargas. Įrašas išsaugo šuns vietą, pėdsakus, persekiojimo laiką ir bato būseną.
+
+Pradinė versija `56d650d`. Persekiojimas `f910c84`, takų ir kliūčių derinimas `988de2d`, kryptis ir bato atsiėmimas `54e315d`.
 
 ## 19 · Užburtas laikrodis (challenge-19)
 
@@ -261,3 +265,12 @@ Olos vakarinėje nišoje kaukėtas sargas pradeda atakas, kai žaidėjas surenka
 | Integracija | 2 | `RestoreWorldThenLightCaveBeacon` ir `LightPreviewPreservesMissionAndRespondsToQuality` |
 
 Integracijos testas patikrina visus 21 žurnalo įrašus, žaidimo atkūrimą, 12 šukių ir pergalę. Jis perkelia veikėją tarp tikrinamų vietų. Atskirame [žygyje be teleportacijų](World/README.md#žygis-be-teleportacijų) įprastais žaidimo valdikliais įveiktas visas maršrutas nuo naujo žaidimo iki pergalės.
+
+## Persekiojimo ir matomumo patikra
+
+2026-12-22 po vaizdo įrašo peržiūros praėjo 17 skirtingų tikslinių „Unity“ testų. Visas žygis su nauju persekiojimu šį kartą nekartotas. Testuose žaidėjas perkeliamas tarp tikrinamų vietų.
+
+- 18 ir 21. Praėjo `HoundTracksStealsAndReturnsBoot`, `HoundPursuesBeyondTheForestWithoutWarping`, `RecoverVisibleBootAmongPenguins` ir `WardenRelentsOnlyForPhotograph`. Patikrintas judėjimas per tiltą iki olos, greitėjimas, pauzė, atkūrimas, bato atsiėmimas ir persekiojimo pabaiga.
+- 04, 06, 07, 08, 13 ir 15. Praėjo atitinkami šeši `Verify` testai. Pakeisti ženklai (`a777635`), pėdsakai (`eaacb4f`), netikra šukė ir raštelis (`47133e3`), pusnys (`4688825`), pingvinai ir priėjimas prie jų (`2c02682`, `b5d6d8e`), eglių šviesos ir sekos kartojimas (`8aab730`).
+- Dar septyni testai apėmė abi maršruto šakas, namų įėjimus, kamerą, judėjimą ir kritimą ant šlaito, sąveikos matomumą bei įrašo atkūrimą iki olos švyturio. Susiję pakeitimai `988de2d`, `1188dff` ir `063ae66`.
+- „MainWorld“ žaidimo lange patikrinta, kaip šuo [pagriebia batą prie stovyklos](World/CampHound.png) ir kaip [jį atsiimti tarp pingvinų](World/LakeCrowd.png). Atsiėmus batą vėl galima sąveikauti su pingvinais. Patikrintas pauzės langas ir eglių seka. Debesų kraštai sušvelninti pakeitimu `cf5b09c`.

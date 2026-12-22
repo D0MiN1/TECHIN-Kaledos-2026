@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Keep the same hound on the trail from camp to the final encounter. It accelerates, navigates around obstacles, waits after returning a boot and persists across saves. Show its direction and let a visible, reachable boot take priority in a crowd.
+- Align solid scenery, door approaches and the defeat pose with the ground. Keep the camera clear of fir branches and preserve its heading when returning from a menu.
+- Clarify the lake tracks, penguins, reversed sign, decoy, blizzard banks and memory lights. Move prompts clear of the traveller, show the current area in the pause menu and soften storm clouds.
 - Award challenge 09 on a safe crossing of either cave path. Contact with the moving mist still sends the player back to camp, even after completing the objective.
 - Separate the optional courier conversation from the required village letter and mark shard requirements as mandatory in the MainWorld journal.
 - Added challenges 17–21 to MainWorld and the bilingual journal. Dodge rolling ornaments, recover a boot, repair the fast clock, chase a stolen shard and bring the old photograph to the cave warden.

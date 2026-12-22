@@ -13,12 +13,15 @@ Iš [pagrindinio meniu](TitleBells.png) pateksi į [medžiotojų stovyklą](Hunt
 ## Kelias iki paskutinės šukės
 
 - Laikas iki vidurnakčio bėga dvigubai greičiau. Prie archyvo rytinės pusės rask auksinį laikrodį ir atverk langelį su **E**. Nuotrauką gali vėl apžiūrėti žurnale su **J**.
-- Miško kryžkelėje nestovėk vietoje. Jei šuo pavogė batą, pasivyk jį ir spausk **E**. Namų dvivėres duris tuo pačiu klavišu galima atverti ir užverti iš abiejų pusių.
+- Šuo laukia prie stovyklos. Po 5 sekundžių jis ims sekti tavo pėdomis ir greitės visame žemėlapyje. Kryptį ir atstumą matysi virš sveikatos juostos. Jei [šuo pavogė batą](CampHound.png), atsisuk į jį ir priėjęs spausk **E**. Atgavus batą 32 sekundes galima atsikvėpti.
+- Namų dvivėres duris su **E** galima atverti ir užverti iš abiejų pusių.
 - Prie dirbtuvių arkos šešėlis pagriebia šukę. Vykis jį į šiaurę. **Q** rodo jo kryptį, **E** pradeda pokalbį.
 - Į kalną kopk stebėdamas nuo akmenų atšokančius žaisliukus. Vienas pataikymas užbaigia bandymą.
 - Surink kitas 11 šukių ir žibintu nubaidyk šikšnosparnius. Vakariniame olos pakraštyje paduok nuotrauką sargui su **E**. Atidarytoje dėžutėje perskaityk laišką, paimk paskutinę šukę ir prie šiaurinio kelrodžio pristatyk dovaną.
 
 ## Žygis be teleportacijų
+
+Abu toliau aprašyti žygiai vyko prieš šuns persekiojimo visame žemėlapyje atnaujinimą. [Naujausios tikslinės patikros](../CHALLENGES.md#persekiojimo-ir-matomumo-patikra).
 
 2026-12-22 „Unity Editor“ žaidimo režimu vienu bandymu nuo naujo žaidimo iki pergalės įskaitytas **21 iš 21 trukdžio**, surinkta **12 iš 12 šukių** ir pristatyta dovana. „Story“ režimu kelionė prasidėjo 20:00 ir baigėsi 21:11. Liko 168,63 žaidimo minutės ir 100 % sveikatos.
 
