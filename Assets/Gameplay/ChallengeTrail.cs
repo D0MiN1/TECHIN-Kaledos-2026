@@ -13,6 +13,7 @@ public sealed class ChallengeTrail : MonoBehaviour
     public LastWatch Watch {get; private set;}
     public StolenShard Shadow {get; private set;}
     public RacingClock Clock {get; private set;}
+    public SingingGrove Grove {get; private set;}
     public BootHound Hound {get; private set;}
     public HeavyGift Gift { get; private set; }
     public bool Reversed { get; set; }
@@ -54,6 +55,7 @@ public sealed class ChallengeTrail : MonoBehaviour
             material.SetColor("_BaseColor",Color.white);
             vapor=new Material(Resources.Load<Shader>("TrailMist"));
             spruce=Route.spruce;
+            Grove=Route.stations[15].root.GetComponentInChildren<SingingGrove>();
             Install();
             return;
         }
@@ -148,11 +150,8 @@ public sealed class ChallengeTrail : MonoBehaviour
         Tint(go.transform,color);
         if(Route)
         {
-            if(name=="Enchanted hedge" || name=="Basalt" || name=="Cave arch" || name=="Frozen ford")
+            if(name=="Basalt" || name=="Cave arch" || name=="Frozen ford")
                 go.GetComponent<Renderer>().enabled=false;
-            if(name=="Enchanted hedge")
-                for(int i=-2;i<=2;i++)
-                    Spruce(position+new Vector3(i*2,-1.5f,0),.91f).SetParent(go.transform,true);
             if(name=="Basalt" || name=="Cave arch")
             {
                 var stone=Instantiate(Route.boulder,position-Vector3.up*size.y*.46f,Quaternion.identity,land);

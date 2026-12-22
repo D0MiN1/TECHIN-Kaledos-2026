@@ -47,6 +47,9 @@ public sealed partial class WorldRoute
         }
         Chain(Gold,3,Pin(0,-10),Pin(1,20),Pin(-2,36),Pin(0,53),Pin(-26,60),Pin(-28,80),Pin(-17,102),Pin(0,107));
         Chain(Gold,2,Pin(1,20),Pin(-15,23),Pin(-16,34),Pin(-2,36));
+        bool grove=story.HasEvent("challenge-15.completed");
+        Chain(grove?Mint:Muted,2,Pin(-16,34),Pin(-13,46),Pin(-19,48),Pin(-32,45),Pin(-34,57),Pin(-37,63));
+        Gem(Pin(-13,46),9,grove?Mint:Rose);
         Chain(Gold,3,Pin(0,53),Pin(26,60),Pin(29,78),Pin(17,102),Pin(0,107));
         Chain(Muted,1,Pin(-26,60),Pin(-44,73),Pin(-44,87),Pin(-17,102));
         Chain(Gold,3,Pin(0,107),Pin(-8,112),Pin(-8,128),Pin(0,139),Pin(0,166),Pin(0,217));
@@ -92,6 +95,9 @@ public sealed partial class WorldRoute
         Text(552,326,308,34,player.T("Varpų sutartinė","The winter chord")+"   "+Voices+"/3",Heading,Gold);
         Text(552,382,306,94,Voices==3?player.T("Skamba visi trys varpai. Q rodo kryptį į artimiausią šukę.","All three bells are ringing. Q points to the nearest shard."):
             player.T("Ieškok trijų varpų ties žvaigždėmis. Kiekvienas sutrumpina aido laukimą trimis sekundėmis.","Seek the three bells marked by stars. Each cuts three seconds off the echo cooldown."),Copy,Snow);
+        Gem(new Vector2(561,465),9,grove?Mint:Rose);
+        Text(582,452,305,26,grove?player.T("Lapių giraitė atvira","Hollow trail open"):
+            player.T("Giraitę saugo keturios eglės","Four firs guard the hollow"),Copy,Snow);
         Gem(new Vector2(561,495),9,Mint);
         Text(582,482,298,26,player.T("Tavo vieta","Your position"),Copy,Mint);
         Star(new Vector2(561,533),9,Gold);
@@ -101,7 +107,10 @@ public sealed partial class WorldRoute
         Text(552,587,320,64,player.T("J   Žurnalas      I   Krepšys\nAtleisk M, kad užvertum atlasą.","J   Journal      I   Inventory\nRelease M to close the atlas."),Copy,Muted);
         GUI.matrix=old;
     }
-    string Hint()=>story.Trail.Gate.Locked ?
+    string Hint()=>region==1 && story.HasEvent("echo.wood") && !story.HasShard("fox-track") ?
+        (story.HasEvent("challenge-15.completed") ? player.T("Sek lapės pėdomis iki senojo medžio. Pro šiaurinę arką pasieksi ežerą.","Follow paw prints to the old tree. Take the north arch to the lake.") :
+        player.T("Už pirmojo varpo mirksi keturios eglės. Paliesk jas ta pačia tvarka ir šakos prasiskirs.","Four firs blink beyond the first bell. Touch them in order to part the branches.")) :
+        story.Trail.Gate.Locked ?
         (story.Trail.Gate.Count==3 ? player.T("Grįžk į pietus. Atrakink miestelio vartus.","Return south and unlock the village gate.") :
          player.T("Rakto dalys prie varpų miške, ežero vakaruose ir dirbtuvių rytuose. Skambink varpais.","Ring the bells in the forest, west of the lake and east of the workshop to collect key pieces.")) :
         region switch

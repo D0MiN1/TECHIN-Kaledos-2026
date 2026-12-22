@@ -104,6 +104,8 @@ internal static partial class Atlas
             case 5: Bend(2,(1,30),(10,32),(17,39),(11,48),(3,53)); break;
             case 6: Bend(2.15f,(-15.3f,20.9f),(-15.5f,28),(-16,32.8f)); break;
             case 7: Bend(1.7f,(-15.3f,24),(-9,22.7f),(-4,25),(2,25)); break;
+            case 8: Bend(2.58f,(-13,43.6f),(-13,47.6f),(-15.9f,48.65f),(-19.1f,48.3f),
+                (-23.6f,45.55f),(-28.5f,44.5f),(-32,45),(-34,48.7f),(-34,54),(-34,58),(-36,62.8f)); break;
             default: throw new ArgumentOutOfRangeException(nameof(index));
         }
         return mesh;

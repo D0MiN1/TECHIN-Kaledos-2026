@@ -179,6 +179,12 @@ public sealed class StoryCampaign : MonoBehaviour
                     if (index >= 0) hazard.Restore(d.icicles[index]);
                 }
             Trail.Restore(d.trail);
+            // Old saves can predate the enclosed grove. Never strand a player behind both locks.
+            if(Trail.Grove)
+            {
+                if(HasEvent("challenge-15.completed")) Trail.Grove.Unlock(true);
+                else if(Trail.Grove.Contains(d.position)) d.position=Trail.Station(15)+Vector3.back*2;
+            }
             if(Trail.Route) Trail.Route.RevealRewards();
             GetComponent<ExplorerController>().RestorePosition(d.position,Quaternion.Euler(0,d.heading,0));
             State=JourneyState.Playing;

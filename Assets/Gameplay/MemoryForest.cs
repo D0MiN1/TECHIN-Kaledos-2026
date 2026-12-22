@@ -12,10 +12,11 @@ public sealed class MemoryForest : TrailStop
     int index,last=-1;
     float show;
     public int Length { get; private set; }=3;
-    public bool Open => !gate.gameObject.activeSelf;
+    public bool Open => world.Grove ? world.Grove.Open : !gate.gameObject.activeSelf;
+    public override bool InArea=>!Open && Near;
     protected override void Build()
     {
-        gate=Part("Enchanted hedge",0,1.5f,4,10,3,.6f,new Color(.05f,.25f,.19f),true);
+        if(!world.Grove) gate=Part("Enchanted hedge",0,1.5f,4,10,3,.6f,new Color(.05f,.25f,.19f),true);
         for(int i=0;i<4;i++)
         {
             float x=(i-1.5f)*2.3f;
@@ -46,7 +47,7 @@ public sealed class MemoryForest : TrailStop
     bool inside;
     public override void Tick(float dt)
     {
-        if(Open) return;
+        if(Open) { if(world.Grove) world.Grove.Advance(dt); return; }
         if(!Near) { if(inside) SetFlash(-1); inside=false; last=-1; return; }
         if(!inside) { inside=true; Enter(); Replay(); }
         show=Mathf.Max(0,show-dt);
@@ -66,7 +67,16 @@ public sealed class MemoryForest : TrailStop
             }
             else if(++index==Length)
             {
-                if(Length==sequence.Length) { gate.gameObject.SetActive(false); replay.enabled=false; SetFlash(-1); Complete(); }
+                if(Length==sequence.Length)
+                {
+                    if(world.Grove) world.Grove.Unlock(false);
+                    else gate.gameObject.SetActive(false);
+                    replay.enabled=false;
+                    SetFlash(-1);
+                    Complete();
+                    if(world.Grove) Hint("Atsivėrė Lapių giraitė. Sek taku po šakomis ežero link.",
+                        "Foxglove Hollow is open. Follow the path under the boughs to the lake.");
+                }
                 else { Length++; Replay(); }
             }
         }
@@ -101,7 +111,10 @@ public sealed class MemoryForest : TrailStop
     public override string Capture() => Length.ToString();
     public override void Restore(string json)
     {
-        Length=int.Parse(json); gate.gameObject.SetActive(!Story.HasEvent("challenge-15.completed"));
+        Length=Mathf.Clamp(int.Parse(json),3,sequence.Length);
+        bool unlocked=Story.HasEvent("challenge-15.completed");
+        if(!world.Grove) gate.gameObject.SetActive(!unlocked);
+        else if(unlocked) world.Grove.Unlock(true);
         replay.enabled=!Open;
     }
 }

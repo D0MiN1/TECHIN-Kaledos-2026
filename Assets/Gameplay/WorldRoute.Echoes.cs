@@ -69,7 +69,7 @@ public sealed partial class WorldRoute
         choir.PlayOneShot(tones[i],GameOptions.Current.effects);
         string text=i switch
         {
-            0=>player.T("Po žieve įrėžta sena data. Rytuose, tarp dviejų uolų, nušvito šukė. Saugokis ledinių eglių.","An old date is carved in the bark. A shard glows between two rocks to the east. Watch the frozen spruces."),
+            0=>player.T("Už varpo keturios eglės saugo taką prie ežero. Pakartok jų melodiją. Rytuose, tarp uolų, nušvito šukė.","Four firs beyond the bell guard a path to the lake. Echo their song. A shard glows in the split rock to the east."),
             1=>player.T("Žvejo žurnale trūksta tos pačios žiemos puslapio. Šukė pasirodė prie salos. Padovanok taškų pingvinams, jie parodys kelią.","The fishing log is missing that winter’s page. A shard glows by the island. Give the penguins points to show you the way."),
             _=>player.T("Ant varpo – pusmėnulio antspaudas. Šukė nušvito į vakarus nuo čia, prie dirbtuvių arkos.","A crescent is stamped into the bronze. A shard shines west of here, by the workshop arch.")
         };
@@ -91,6 +91,12 @@ public sealed partial class WorldRoute
             if(!n.isActiveAndEnabled || Region(n.transform.position)!=Region(origin)) continue;
             float d=(origin-n.transform.position).sqrMagnitude;
             if(d<best){best=d;Bearing=n.transform;}
+        }
+        if(Region(origin)==1 && story.HasEvent("echo.wood") && !story.HasEvent("challenge-15.completed") &&
+           (origin-stations[15].position).sqrMagnitude<Mathf.Min(best,16*16))
+        {
+            Bearing=stations[15];
+            player.Notify(player.T("Keturios eglės saugo taką prie ežero.","Four firs guard the path to the lake."));
         }
         if(story.Trail.Shadow.Chasing && Region(origin)==3)
         {

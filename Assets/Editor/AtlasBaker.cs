@@ -80,6 +80,7 @@ internal static partial class Atlas
     static void End()
     {
         SpaceScenery(root);
+        if(root.name=="02 Frostwood") CarveGrove(root);
         PrefabUtility.SaveAsPrefabAssetAndConnect(root.gameObject,Dir+root.name+".prefab",InteractionMode.AutomatedAction,out bool ok);
         if(!ok) throw new Exception(root.name);
     }
