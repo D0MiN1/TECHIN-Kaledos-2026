@@ -94,6 +94,8 @@ public sealed class ExplorerController : MonoBehaviour
         float terrainFactor = covered ? StickySnowdrift.MovementFactor : 1f;
         if(adventure.Story && adventure.Story.Trail.Gift is HeavyGift gift)
             terrainFactor *= gift.SpeedFactor;
+        if(adventure.Story && adventure.Story.Trail.Hound is BootHound hound)
+            terrainFactor *= hound.SpeedFactor;
         Vector3 groundTravel = travel * terrainFactor;
         var down=Vector3.down;
         if(motor.isGrounded && Physics.Raycast(transform.position+Vector3.up*.25f,Vector3.down,out var hit,.7f,~0,QueryTriggerInteraction.Ignore)

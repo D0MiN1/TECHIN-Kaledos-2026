@@ -49,4 +49,31 @@ public class LastTrailTests
         Assert.Zero(player.Supplies.Winter.Vitals.Health);
         Assert.AreEqual(JourneyState.GameOver,story.State);
     }
+
+    [Test]
+    public void HoundTracksStealsAndReturnsBoot()
+    {
+        var h=Trail.Hound;
+        Place(new Vector3(0,0,45));
+        h.Tick(.15f);
+        var before=h.Dog.position.z;
+        Place(new Vector3(1,0,46));
+        h.Tick(.25f);
+        Assert.Greater(h.Dog.position.z,before);
+        story.Pause(true);
+        var held=h.Dog.position;
+        h.Tick(3); Assert.AreEqual(held,h.Dog.position);
+        story.Pause(false);
+        for(int i=0;i<60 && !h.Missing;i++) h.Tick(.05f);
+        Assert.IsTrue(h.Missing);
+        Assert.Less(h.SpeedFactor,1);
+        var saved=h.Capture();
+        h.Tick(1.2f);
+        Assert.Greater(Vector3.Distance(h.Dog.position,story.transform.position),2);
+        h.Restore(saved); h.Tick(1.2f);
+        Place(h.Dog.position+Vector3.back*.45f);
+        h.Dog.GetComponent<TrailAction>().Interact(player);
+        Assert.AreEqual(1,h.SpeedFactor);
+        Assert.IsTrue(story.HasEvent("challenge-18.completed"));
+    }
 }

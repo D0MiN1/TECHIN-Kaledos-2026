@@ -10,6 +10,7 @@ public sealed class ChallengeTrail : MonoBehaviour
     public StoryCampaign Story => Player.Story;
     public Vector3 StartPoint { get; private set; }
     public KeyGate Gate { get; private set; }
+    public BootHound Hound {get; private set;}
     public HeavyGift Gift { get; private set; }
     public bool Reversed { get; set; }
     public const float East = 80;
@@ -102,6 +103,7 @@ public sealed class ChallengeTrail : MonoBehaviour
         {
             Add(Gift=new HeavyGift());
             Add(new OrnamentSlide());
+            Add(Hound=new BootHound());
         }
     }
     void Add(TrailStop stop)
