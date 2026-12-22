@@ -76,4 +76,46 @@ public class LastTrailTests
         Assert.AreEqual(1,h.SpeedFactor);
         Assert.IsTrue(story.HasEvent("challenge-18.completed"));
     }
+
+    IEnumerator Reload()
+    {
+        var key="TECHIN.test.last."+System.Guid.NewGuid().ToString("N");
+        try
+        {
+            story.saveKey=key;
+            Assert.IsTrue(story.SaveCheckpoint());
+            SceneManager.LoadScene("MainWorld");
+            yield return null; yield return null;
+            story=Object.FindAnyObjectByType<StoryCampaign>();
+            player=story.GetComponent<MarketAdventure>();
+            story.saveKey=key;
+            Assert.IsTrue(story.LoadCheckpoint());
+        }
+        finally { JourneyFiles.RemoveTestSlot(key); }
+    }
+
+    [UnityTest]
+    public IEnumerator RepairRunningClockAndKeepPhoto()
+    {
+        var winter=player.Supplies.Winter;
+        float rate=winter.Balance.gameMinutesPerSecond*winter.Rules.clock;
+        float start=winter.Vitals.MinutesLeft;
+        winter.Simulate(3);
+        Assert.AreEqual(start-6*rate,winter.Vitals.MinutesLeft,.001f);
+        Trail.Clock.Window.Interact(player);
+        Assert.IsFalse(Trail.Clock.HasPhoto);
+        Place(RacingClock.Site+Vector3.back*1.52f);
+        Assert.AreSame(Trail.Clock.Window,ProximityTarget.Nearest(story.transform,WorldTarget.Active,2.8f));
+        Trail.Clock.Window.Interact(player);
+        Assert.IsTrue(Trail.Clock.HasPhoto);
+        Assert.AreEqual(JourneyState.Paused,story.State);
+        player.ReturnToWorld();
+        start=winter.Vitals.MinutesLeft;
+        winter.Simulate(3);
+        Assert.AreEqual(start-3*rate,winter.Vitals.MinutesLeft,.001f);
+        yield return Reload();
+        Assert.IsTrue(Trail.Clock.HasPhoto);
+        Assert.IsFalse(Trail.Clock.Window.enabled);
+        Assert.AreEqual(1,player.Supplies.Winter.ClockScale);
+    }
 }

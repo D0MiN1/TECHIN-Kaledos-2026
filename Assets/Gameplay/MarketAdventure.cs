@@ -55,8 +55,8 @@ public sealed partial class MarketAdventure : MonoBehaviour
     public void Notify(string message) { notice = message; noticeUntil = Time.unscaledTime + 3; }
     public void Talk(MarketVendor vendor) { speaker = vendor; result = ""; Switch(Page.Talk); }
     public void OpenChest(SupplyTarget source) { chest = source; Switch(Page.Chest); }
-    private bool dialogue;
-    public void ReadLetter(string text, bool spoken = false) { dialogue = spoken; letter = text; Switch(Page.Letter); }
+    private bool dialogue, photograph;
+    public void ReadLetter(string text, bool spoken = false, bool photo = false) { photograph=photo; dialogue = spoken; letter = text; Switch(Page.Letter); }
     private Page page;
     private readonly MarketDie rollDie = new MarketDie();
     private void OnDestroy()
@@ -239,7 +239,7 @@ public sealed partial class MarketAdventure : MonoBehaviour
         GUILayout.Label(page == Page.Talk ? Shop(speaker.stallId) : "TECHIN  /  2026", WinterUI.Kicker);
         string title = page == Page.Journal ? T("Žygio žurnalas","Journey journal") : page == Page.Menu ? T("Kalėdų miestelis","Christmas Village") :
             page == Page.Bag ? T("Inventorius","Inventory") :
-            page == Page.Chest ? T("Skrynia", "Chest") : page == Page.Letter ? (dialogue ? T("Laiškanešys","Courier") : T("Laiškas", "Letter")) :
+            page == Page.Chest ? T("Skrynia", "Chest") : page == Page.Letter ? (photograph ? T("Sena nuotrauka","Old photograph") : dialogue ? T("Laiškanešys","Courier") : T("Laiškas", "Letter")) :
             page == Page.Skills ? T("Gebėjimai","Skills") : MarketVendor.Names[speaker.stallId];
         GUILayout.Label(title, WinterUI.Title);
         scroll = GUILayout.BeginScrollView(scroll);
@@ -296,7 +296,11 @@ public sealed partial class MarketAdventure : MonoBehaviour
                     Body((Story.HasShard(s.id) ? "✓ " : "○ ") + T(s.lt,s.en) + "  " + condition);
                 }
         }
-        else if (page == Page.Letter) Body(letter);
+        else if (page == Page.Letter)
+        {
+            if(photograph) RacingClock.PrintPhoto();
+            Body(letter);
+        }
         else if (page == Page.Skills)
         {
             Body(T("Laisvi taškai: ","Available points: ") + progress.points);

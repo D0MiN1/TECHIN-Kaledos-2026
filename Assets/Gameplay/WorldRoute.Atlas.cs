@@ -68,6 +68,13 @@ public sealed partial class WorldRoute
             Text(p.x-95,p.y-13,190,26,player.T(lt[i],en[i])+"   ·   "+remaining[i],Middle,i==region?Gold:Snow);
         }
         for(int i=0;i<bells.Length;i++) Star(Pin(bells[i].position),10,story.HasEvent(BellEvents[i])?Gold:Muted);
+        if(!story.HasEvent("challenge-19.completed"))
+        {
+            var clock=Pin(RacingClock.Site);
+            Gem(clock,15,Ink); Gem(clock,10,Gold);
+            Line(clock,clock+Vector2.up*5,2,Ink);
+            Line(clock,clock+Vector2.right*4,2,Ink);
+        }
         var gate=Pin(stations[5].position);
         Gem(gate,14,Ink);
         Gem(gate,10,story.Trail.Gate.Locked?Rose:Gold);
@@ -104,6 +111,7 @@ public sealed partial class WorldRoute
         0=>player.T("Užkurk laužą prie aikštės. Į mišką keliauk į šiaurę pro žibintus.","Light the square’s fire. Head north through the lanterns to the forest."),
         1=>player.T("Vakarų eglės gieda. Rytuose ieškok perskilusio akmens. Aplankyk abu slėnius.","The western trees sing. Look for split stone in the east. Visit both valleys."),
         2=>player.T("Pėdsakais eik iš pietų į šiaurę. Vakarinė pakrantė nuves už salos.","Follow tracks south to north. Take the west shore to explore behind the island."),
+        3 when !story.HasEvent("challenge-19.completed")=>player.T("Laikas skuba dvigubai. Atverk auksinio laikrodžio langelį į rytus nuo archyvo.","Time runs twice as fast. Open the gold clock east of the archive."),
         3 when !story.HasEvent("letter")=>player.T("Miestelio laiške rask archyvo ženklą.","Find the archive symbol in the village letter."),
         3 when !story.HasEvent("dial")=>player.T("Vakaruose rask du diskus. Pasuk tą, kurio ženklas pavaizduotas laiške.","Find the two dials to the west. Turn the one matching the letter."),
         3 when story.HasShard("old-dial")=>player.T("Arkos atvertos. Į šiaurę veda takas ledo perėjų link.","The way is open. Follow the north trail to the ice passes."),

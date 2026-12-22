@@ -37,6 +37,7 @@ public sealed class StoryCampaign : MonoBehaviour
         if(State != JourneyState.NewGame) return;
         Winter.Vitals.MinutesLeft = book.trialMinutes;
         State = JourneyState.Playing;
+        Trail.Clock?.StartCurse();
     }
     public void Pause(bool pause)
     {
@@ -179,6 +180,7 @@ public sealed class StoryCampaign : MonoBehaviour
             if(Trail.Route) Trail.Route.RevealRewards();
             GetComponent<ExplorerController>().RestorePosition(d.position,Quaternion.Euler(0,d.heading,0));
             State=JourneyState.Playing;
+            Trail.Clock?.StartCurse();
             Trail.Gift?.Handoff();
             return true;
         }

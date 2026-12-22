@@ -84,6 +84,7 @@ public sealed partial class WorldRoute
         string sky=winter.Inside?player.T("Pastogė","Shelter"):(player.English?weatherEN:weatherLT)[(int)winter.Sky];
         InkText(34,58,324,sky+"     ·     M  "+player.T("Atlasas","Map"),detail,paper);
 
+        if(winter.ClockScale>1) InkText(w-302,29,127,"×2",smallRight,Rose);
         InkText(w-205,25,170,$"{time/60:00}:{time%60:00}",right,v.MinutesLeft<30?Rose:Snow);
         Icon(Mark.Shard,w-121,64,23,Gold);
         InkText(w-100,58,64,$"{story.Count} / 12",smallRight,Gold);

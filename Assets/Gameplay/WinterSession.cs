@@ -4,6 +4,13 @@ public sealed class WinterSession
 {
     public readonly WinterBalance Balance;
     public readonly WinterVitals Vitals;
+    public float ClockScale {get; private set;}=1;
+    public void SetClockCurse(bool cursed)
+    {
+        if(elapsed>0) Simulate(elapsed);
+        elapsed=0;
+        ClockScale=cursed?2:1;
+    }
     public WinterMode Mode { get; set; }
     WinterSky outside;
     WinterSky? localSky;
@@ -67,7 +74,7 @@ public sealed class WinterSession
         while (seconds > .0001f && !Vitals.Ended)
         {
             float dt = Mathf.Min(seconds, weatherLeft);
-            Vitals.Advance(dt, Balance.gameMinutesPerSecond * Rules.clock);
+            Vitals.Advance(dt, Balance.gameMinutesPerSecond * Rules.clock * ClockScale);
             seconds -= dt;
             weatherLeft -= dt;
             if (weatherLeft <= .0001f)
