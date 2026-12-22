@@ -72,19 +72,7 @@ internal static partial class Atlas
 
     static void Models()
     {
-        Model("Hearth room",b=>{
-            for(int i=0;i<12;i++)
-                b.Box(i%3==0?bark:wood,P((i-5.5f)*.32f,.242f,0),P(.316f,.025f,3.04f));
-            b.Box(red,P(0,.27f,-.2f),P(1.6f,.03f,1.9f));
-            foreach(int s in new[]{-1,1})
-            {
-                b.Box(bark,P(1.93f*s,.65f,0),P(.16f,1.3f,3));
-                b.Box(gold,P(.72f*s,.29f,-.2f),P(.06f,.01f,1.8f));
-            }
-            b.Box(bark,P(0,.65f,1.45f),P(4,1.3f,.14f));
-            b.Box(wood,P(-1.38f,.46f,1.09f),P(.82f,.41f,.59f));
-            b.Box(snow,P(-1.38f,.7f,1.09f),P(.87f,.1f,.62f));
-        });
+        FurnishChalet();
         Model("Trail vane",CarveSign);
         foreach(bool cave in new[]{true,false})
         {

@@ -52,7 +52,7 @@ internal static partial class Atlas
         Prop("Rime quartz",-34,88,1.22f);
         Hut(-40,68,1.26f,17); Hut(-12,89,1.22f,-35);
         Lamp(-30,73); Lamp(-27,87);
-        Camp("Fisher's hearth",-37,65,true); Cache("medkit",-38,68); Cache("wood",-14,85,6);
+        Camp("Fisher's hearth",-37,65,true); Cache("medkit",-36.5f,68,1,"medkit.03 Mirror Lake.-380.680"); Cache("wood",-14,85,6);
         Shard("blue-ice",-28,87);
         Shard("hoarfrost",-39,83);
         Grove(-9,68,3,7); Grove(-38,99,4,10); Grove(-7,95,2,6);

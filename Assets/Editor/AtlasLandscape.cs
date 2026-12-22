@@ -31,6 +31,7 @@ internal static partial class Atlas
                 _=>false
             };
             if(omit) remove.Add(t.gameObject);
+            else ClearChalet(t);
         }
         foreach(var go in remove) Object.DestroyImmediate(go);
     }
@@ -155,10 +156,11 @@ internal static partial class Atlas
         }
         var room=Prop("Hearth room",x,z,scale,yaw);
         room.name="Hearth room";
+        DressRoom(room);
         var q=t.rotation;
         var p=t.position+q*P(-1,.35f,-2.25f)*scale;
         Lamp(p.x,p.z);
-        p=t.position+q*P(1.74f,0,-1.96f)*scale;
+        p=t.position+q*P(1.74f,0,-2.46f)*scale;
         Prop("Wind pillow",p.x,p.z,1.18f,yaw);
         return t;
     }

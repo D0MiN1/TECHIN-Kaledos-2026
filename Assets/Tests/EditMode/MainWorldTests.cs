@@ -31,6 +31,29 @@ public class MainWorldTests
         rig.smoothCamera=false;
         var huts=story.Trail.Route.huts;
         Assert.AreEqual(12,huts.Length);
+        var doors=Object.FindObjectsByType<ChaletDoor>(FindObjectsInactive.Exclude);
+        var player=story.GetComponent<MarketAdventure>();
+        Assert.AreEqual(huts.Length,doors.Length);
+        Assert.AreEqual(huts.Length,doors.Select(d=>d.GetComponent<SupplyTarget>().storyNode).Distinct().Count());
+        Assert.AreEqual(6,doors.Select(d=>d.transform.parent.Find("Furniture/Trade and textiles")
+            .GetComponent<MeshFilter>().sharedMesh).Distinct().Count());
+        foreach(var door in doors)
+        {
+            var room=door.transform.parent;
+            var target=door.GetComponent<SupplyTarget>();
+            Assert.IsFalse(target.Activated);
+            Assert.IsTrue(room.Find("Hearth glow").GetComponent<Light>().enabled);
+            Assert.IsNotEmpty(target.storyNode);
+            actor.RestorePosition(room.TransformPoint(0,.27f,-2.36f),room.rotation);
+            Physics.SyncTransforms();
+            for(int i=0;i<34;i++) motor.Move(room.forward*.06f+Vector3.down*.025f);
+            Assert.Less(room.InverseTransformPoint(actor.transform.position).z,-1.55f,target.storyNode);
+            Assert.AreSame(target,ProximityTarget.Nearest(actor.transform,WorldTarget.Active,2.8f));
+            target.Interact(player);
+            Assert.IsTrue(target.Activated,target.storyNode);
+        }
+        yield return WaitForDoors(doors);
+        Physics.SyncTransforms();
         foreach(var hut in huts)
         {
             var label=hut.name+" at "+hut.position;
@@ -58,6 +81,9 @@ public class MainWorldTests
             }
             Walk(1,-.25f);
             Assert.IsTrue(hut.GetComponentInChildren<WinterShelter>().Contains(actor.transform.position),label);
+            var door=doors.Single(d=>Vector3.Distance(d.transform.parent.position,hut.position)<.01f);
+            var target=door.GetComponent<SupplyTarget>();
+            Assert.IsTrue(ProximityTarget.Reachable(actor.transform,target,target.Range),label);
             Walk(-1,-3.1f);
 
             // Looking down and away from the door used to put the lens inside the carved beam.
@@ -71,6 +97,74 @@ public class MainWorldTests
             Assert.Less(eye.z,-1.945f,"Camera clipped through the lintel at "+label);
             Assert.Greater(eye.y,Local().y+1.45f/hut.lossyScale.y,"Camera below pivot at "+label);
         }
+        yield return new ExitPlayMode();
+    }
+
+    static IEnumerator WaitForDoors(params ChaletDoor[] doors)
+    {
+        float timeout=Time.realtimeSinceStartup+4;
+        while(doors.Any(d=>d.Moving) && Time.realtimeSinceStartup<timeout) yield return null;
+        Assert.IsFalse(doors.Any(d=>d.Moving),"Door did not finish its travel.");
+    }
+
+    [UnityTest]
+    public IEnumerator PocketDoorsReverseAndSaveIndependently()
+    {
+        EditorSceneManager.OpenScene(Scene);
+        yield return new EnterPlayMode();
+        yield return null;
+        var s=Object.FindAnyObjectByType<StoryCampaign>();
+        var key="TECHIN.test.chalets."+System.Guid.NewGuid().ToString("N");
+        try
+        {
+            s.Begin();
+            OpenGate(s);
+            var player=s.GetComponent<MarketAdventure>();
+            var actor=s.GetComponent<ExplorerController>();
+            var target=Object.FindObjectsByType<SupplyTarget>(FindObjectsInactive.Exclude)
+                .Single(t=>t.storyNode=="chalet.post");
+            var door=target.GetComponent<ChaletDoor>();
+            var room=door.transform.parent;
+            void Stand(float z)
+            {
+                actor.RestorePosition(room.TransformPoint(0,.27f,z),room.rotation);
+                Physics.SyncTransforms();
+            }
+            Stand(-.65f);
+            target.Interact(player);
+            Assert.IsTrue(target.Activated);
+            yield return WaitForDoors(door);
+            Stand(-1.51f);
+            target.Interact(player);
+            Assert.IsTrue(target.Activated,"Closed on a stationary player");
+            Stand(-.65f);
+            target.Interact(player);
+            Assert.IsFalse(target.Activated);
+            yield return WaitForDoors(door);
+            Assert.AreEqual(-ChaletDoor.HalfWidth*.5f,door.left.localPosition.x,.002f);
+            target.Interact(player);
+            yield return WaitForDoors(door);
+            target.Interact(player);
+            Assert.IsFalse(target.Activated);
+            Stand(-1.51f);
+            yield return WaitForDoors(door);
+            Assert.IsTrue(target.Activated,"Did not reverse when the player stepped in");
+            Stand(-.65f);
+            s.saveKey=key;
+            Assert.IsTrue(s.SaveCheckpoint());
+            SceneManager.LoadScene("MainWorld");
+            yield return null; yield return null;
+            s=Object.FindAnyObjectByType<StoryCampaign>();
+            s.saveKey=key;
+            Assert.IsTrue(s.LoadCheckpoint());
+            var entries=Object.FindObjectsByType<ChaletDoor>(FindObjectsInactive.Exclude);
+            Assert.AreEqual(12,entries.Length);
+            var open=entries.Single(d=>d.GetComponent<SupplyTarget>().Activated);
+            Assert.AreEqual("chalet.post",open.GetComponent<SupplyTarget>().storyNode);
+            Assert.Greater(open.right.localPosition.x,.78f);
+            Assert.IsFalse(open.Moving);
+        }
+        finally { JourneyFiles.RemoveTestSlot(key); }
         yield return new ExitPlayMode();
     }
 
@@ -122,6 +216,14 @@ public class MainWorldTests
         Path("summit",6,(0,142),(0,156),(0,161));
         Path("cave",11,(0,163),(0,183),(0,185));
         Path("vault",11,(0,188),(0,194),(-3,197),(0,199),(2,204),(0,210),(0,217));
+        var entry=Object.FindObjectsByType<SupplyTarget>(FindObjectsInactive.Exclude)
+            .Single(t=>t.storyNode=="chalet.post");
+        s.Trail.Move(new Vector3(8,0,1.43f));
+        Physics.SyncTransforms();
+        entry.Interact(s.GetComponent<MarketAdventure>());
+        Assert.IsTrue(entry.Activated);
+        yield return WaitForDoors(entry.GetComponent<ChaletDoor>());
+        Physics.SyncTransforms();
         Path("shelter",0,(8,1),(8,5));
         Path("island",0,(-28,87),(-34,85),(-39,83));
         Assert.IsFalse(Camera.main.orthographic);

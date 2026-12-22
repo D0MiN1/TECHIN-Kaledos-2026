@@ -17,7 +17,7 @@ internal static partial class Atlas
         Road(3.1f,snow,(26,60),(21,66),(28,72),(29,85),(25,96),(17,102));
         Road(2.2f,snow,(22,65),(11,74),(10,87),(18,97));
         Grove(10,65,4,10); Grove(41,63,4,10,(5,39.6f,63.3f)); Grove(42,95,4,8);
-        Hut(36,71,1.65f,-14); Hut(40,81,1.37f,15); Hut(14,86,1.33f,22);
+        Hut(36,71,1.65f,-14); Hut(40,81,1.37f,15); Hut(12.65f,85.75f,1.33f,22);
         Prop("Bell tower",33,89,1.2f,8);
         Prop("Bell tower",42.4f,70.5f,.83f,18);
         var forge=new StorybookMesh();
@@ -51,7 +51,7 @@ internal static partial class Atlas
         Prop("Rime quartz",22.6f,77.7f,.61f);
         foreach(int s in new[]{-1,1})
         {
-            Crag(16+s*3.65f,91,1.65f,4,4);
+            Crag(16+s*3.65f,91,1.65f,4,s<0?2.84f:4);
             Prop("Split rail",29+s*6,82,1,0);
         }
         Rim(95,12,22,3.8f);

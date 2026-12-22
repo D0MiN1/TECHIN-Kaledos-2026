@@ -113,11 +113,11 @@ internal sealed class StorybookMesh
         Face(mat,start-end,tint??White,a); Face(mat,end-start,tint??White,b);
     }
 
-    internal void Box(Material m,Vector3 center,Vector3 size)
+    internal void Box(Material m,Vector3 center,Vector3 size,Color? tint=null)
     {
         Vector3 u=Vector3.up*size.y/2, x=Vector3.right*size.x/2,z=Vector3.forward*size.z/2;
         Vector3[] Lower(Vector3 c)=>new[]{c-x-z,c+x-z,c+x+z,c-x+z};
-        Loft(m,new[]{Lower(center-u),Lower(center+u)},White);
+        Loft(m,new[]{Lower(center-u),Lower(center+u)},tint??White);
     }
 
     internal void Scale(float scale)
@@ -346,7 +346,7 @@ internal static partial class StorybookGrove
             box.isTrigger=true;
         }
         Guard(P(0,3.8f,0),P(5.1f,2.52f,4.32f)); // eaves and attic
-        Guard(P(0,2.28f,-1.75f),P(1.37f,.55f,.39f)); // carved lintel
+        Guard(P(0,2.24f,-1.8f),P(1.48f,.65f,.52f)); // carved lintel and hanging garland
         foreach(int side in new[]{-1,1})
             Guard(P(side*1.27f,1.37f,-1.73f),P(1.5f,2.31f,.37f));
     }

@@ -46,7 +46,7 @@ internal static partial class Atlas
         }
         Render(Group("Empty star cradle"),plaza,"Compass rose");
         Arch(0,0); Arch(0,-12);
-        Prop("Bell tower",-5,6,1.22f,12);
+        Prop("Bell tower",-4.22f,6,1.22f,12);
         Hut(-11,5,1.87f,8).name="Santa's workshop";
         Hut(8,5,1.54f,-11); Hut(15,-3,1.24f,-37); Hut(-13,-6,1.4f,29);
         Prop("Quill spruce",5,-3,1.62f);

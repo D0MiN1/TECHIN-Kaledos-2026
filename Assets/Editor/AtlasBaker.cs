@@ -47,6 +47,16 @@ internal static partial class Atlas
         Object.DestroyImmediate(obj);
         return old;
     }
+    static Mesh AtlasMesh(string name,StorybookMesh source)
+    {
+        string path=Dir+name+".asset";
+        var mesh=AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        if(!mesh) return Asset(source.Bake(name),path);
+        source.Bake(name,mesh);
+        EditorUtility.SetDirty(mesh);
+        return mesh;
+    }
+
     static void Render(Transform t,StorybookMesh b,string name)
     {
         var mesh=Asset(b.Bake(name),Dir+name+".asset");

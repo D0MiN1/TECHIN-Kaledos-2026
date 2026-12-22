@@ -252,16 +252,6 @@ internal static partial class Atlas
 
     // Update the loaded vertex buffers as well as the asset. CopySerialized alone
     // can leave an already visible clock drawing its previous geometry.
-    static Mesh DialAsset(string name,StorybookMesh source)
-    {
-        string path=Dir+name+".asset";
-        var mesh=AssetDatabase.LoadAssetAtPath<Mesh>(path);
-        if(!mesh) return Asset(source.Bake(name),path);
-        source.Bake(name,mesh);
-        EditorUtility.SetDirty(mesh);
-        return mesh;
-    }
-
     // The joint in the paving points north to the archive. Keep the centre walkable.
     static void PaveCourt(Transform court)
     {
@@ -354,7 +344,7 @@ internal static partial class Atlas
             }
         }
         ground.localPosition=P(16.5f,0,76);
-        ground.GetComponent<MeshFilter>().sharedMesh=DialAsset(label,b);
+        ground.GetComponent<MeshFilter>().sharedMesh=AtlasMesh(label,b);
         ground.GetComponent<MeshRenderer>().sharedMaterials=b.materials.ToArray();
     }
 
@@ -363,7 +353,7 @@ internal static partial class Atlas
         Palette();
         PaveCourt(court);
         var needle=Gnomon();
-        var handMesh=DialAsset("Brass gnomon",needle);
+        var handMesh=AtlasMesh("Brass gnomon",needle);
         foreach(bool sun in new[]{false,true})
         {
             var t=court.Find(sun?"sun-dial":"dial");
@@ -372,7 +362,7 @@ internal static partial class Atlas
             string label=sun?"Solstice sun":"Solstice moon";
             var filter=t.GetComponent<MeshFilter>();
             var renderer=t.GetComponent<MeshRenderer>();
-            filter.sharedMesh=DialAsset(label,housing);
+            filter.sharedMesh=AtlasMesh(label,housing);
             renderer.sharedMaterials=housing.materials.ToArray();
             if(PrefabUtility.IsPartOfPrefabInstance(t))
             {
@@ -414,7 +404,7 @@ internal static partial class Atlas
         var slots=AssetDatabase.LoadAssetAtPath<GameObject>(Dir+"Clockwork.prefab").GetComponent<Renderer>().sharedMaterials;
         if(!System.Linq.Enumerable.SequenceEqual(slots,shared.materials))
             throw new InvalidOperationException("Check the clockwork pigment order.");
-        DialAsset("Clockwork",shared);
+        AtlasMesh("Clockwork",shared);
         const string path=Dir+"04 Clockmakers Court.prefab";
         var court=PrefabUtility.LoadPrefabContents(path);
         try
