@@ -109,6 +109,13 @@ public sealed partial class WorldRoute
             player.Notify(story.Trail.Gate.Count==3 ? player.T("Atrakink vartus.","Unlock the gate.") :
                 player.T("Skambink varpu ir paimk rakto dalį.","Ring the bell to take a key piece."));
         }
+        if(!Bearing && story.Trail.Watch.Ready && !story.Trail.Watch.Peace)
+        {
+            bool photo=story.Trail.Clock.HasPhoto;
+            Bearing=photo?story.Trail.Watch.Guard.transform:story.Trail.Clock.Window.transform;
+            player.Notify(photo?player.T("Nunešk nuotrauką į vakarinę olos nišą.","Take the photo to the western cave alcove."):
+                player.T("Rask laikrodį rytinėje archyvo pusėje.","Find the clock east of the archive."));
+        }
         if(!Bearing && story.FinaleOpen && beacon) Bearing=beacon.transform;
         if(!Bearing)
         {

@@ -62,6 +62,14 @@ public sealed class BootHound : TrailStop
 
     public void Summon(float seconds) => summoned=seconds;
 
+    public void StandDown()
+    {
+        running=false;
+        if(Missing) Recover();
+        summoned=0;
+        dog.gameObject.SetActive(false);
+    }
+
     void Recover()
     {
         if(!Missing || running) return;
@@ -91,9 +99,9 @@ public sealed class BootHound : TrailStop
                 tracks.Clear();
                 last=pos;
                 // Start on the approach, following recorded footsteps round the bends.
-                dog.position=forest?new Vector3(0,.06f,40):new Vector3(-2,11.06f,205);
+                dog.position=forest?new Vector3(0,.06f,40):new Vector3(-8.8f,11.06f,204.8f);
                 if((dog.position-pos).sqrMagnitude<9)
-                    dog.position+=Vector3.forward*5;
+                    dog.position+=forest?Vector3.forward*5:Vector3.right*3.8f;
                 dog.gameObject.SetActive(true);
                 Hint("Šuo seka pėdsakais! Nesustok.","A hound is tracking you! Keep moving.");
             }

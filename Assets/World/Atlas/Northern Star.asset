@@ -194,5 +194,35 @@ MonoBehaviour:
     shards: 0
     events:
     - challenge-16.completed
+  - lt: "\u012Eveik \u017Eaisliuk\u0173 lavin\u0105 kalno \u0161laite"
+    en: Dodge the ornaments on the summit slope
+    optional: 1
+    shards: 0
+    events:
+    - challenge-17.completed
+  - lt: "Atsiimk bat\u0105 i\u0161 tave sekan\u010Dio \u0161uns"
+    en: Recover your boot from the tracking hound
+    optional: 1
+    shards: 0
+    events:
+    - challenge-18.completed
+  - lt: "Atverk laikrod\u017Eio langel\u012F \u012F rytus nuo archyvo"
+    en: Open the clock east of the archive
+    optional: 0
+    shards: 0
+    events:
+    - challenge-19.completed
+  - lt: "Pasivyk \u0161e\u0161\u0117l\u012F u\u017E dirbtuvi\u0173 arkos"
+    en: Catch the shadow beyond the workshop arch
+    optional: 0
+    shards: 0
+    events:
+    - challenge-20.completed
+  - lt: "Surink 11 \u0161uki\u0173 ir paduok nuotrauk\u0105 olos sargui"
+    en: Find 11 shards and offer the photo to the cave warden
+    optional: 0
+    shards: 0
+    events:
+    - challenge-21.completed
   trialMinutes: 240
   searchSeconds: 2

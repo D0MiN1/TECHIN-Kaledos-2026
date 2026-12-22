@@ -275,6 +275,8 @@ public sealed partial class MarketAdventure : MonoBehaviour
         else if(page==Page.Journal)
         {
                 GUILayout.Label(T("Šukės · ","Shards · ") + Story.Count + "/12",WinterUI.Kicker);
+                if(Story.Trail.Clock?.HasPhoto==true && Action(T("Apžiūrėti seną nuotrauką","View old photograph")))
+                    Story.Trail.Clock.ShowPhoto();
                 foreach(var q in Story.book.quests)
                     Body((Story.Complete(q) ? "✓ " : "○ ") + (q.optional ? T("Papildoma · ","Optional · ") : "") + T(q.lt,q.en));
                 foreach(var s in Story.book.shards)
@@ -289,7 +291,9 @@ public sealed partial class MarketAdventure : MonoBehaviour
                         "challenge-05.completed"=>T("atrakink miestelį","unlock the village"),
                         "challenge-06.completed"=>T("pereik žaliais pėdsakais","follow the green tracks"),
                         "challenge-08.completed"=>T("įveik pūgos pusnis","cross the blizzard banks"),
-                        "challenge-10.completed"=>T("nubaidyk šikšnosparnius","drive away the bats"),
+                        "challenge-10.completed"=>Story.Trail.Route?
+                            T("11 šukių, žibintas ir nuotrauka","11 shards, lantern and photograph"):
+                            T("nubaidyk šikšnosparnius","drive away the bats"),
                         "challenge-12.completed"=>T("įmink sargo mįslę","solve the keeper's riddle"),
                         "challenge-15.completed"=>T("pakartok eglių seką","repeat the tree pattern"), _=>"" };
                     if(Story.Trail.Route) condition+=" · "+Story.Trail.Route.Clue(s.id);

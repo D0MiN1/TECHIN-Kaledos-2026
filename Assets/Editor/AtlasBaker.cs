@@ -96,6 +96,32 @@ internal static partial class Atlas
         PrefabUtility.SaveAsPrefabAsset(t.gameObject,Dir+name+".prefab");
         Object.DestroyImmediate(t.gameObject);
     }
+    [MenuItem("TECHIN/World/Update final challenge journal")]
+    static void UpdateJournal()
+    {
+        var book=AssetDatabase.LoadAssetAtPath<StoryBook>(Dir+"Northern Star.asset");
+        AddFinalQuests(book);
+        EditorUtility.SetDirty(book);
+        AssetDatabase.SaveAssetIfDirty(book);
+    }
+
+    static void AddFinalQuests(StoryBook book)
+    {
+        var quests=new List<StoryBook.Quest>(book.quests);
+        void Register(int number,string lt,string en,bool optional=false)
+        {
+            string key=$"challenge-{number}.completed";
+            quests.RemoveAll(q=>q.events!=null && Array.IndexOf(q.events,key)>=0);
+            quests.Add(new StoryBook.Quest{lt=lt,en=en,events=new[]{key},optional=optional});
+        }
+        Register(17,"Įveik žaisliukų laviną kalno šlaite","Dodge the ornaments on the summit slope",true);
+        Register(18,"Atsiimk batą iš tave sekančio šuns","Recover your boot from the tracking hound",true);
+        Register(19,"Atverk laikrodžio langelį į rytus nuo archyvo","Open the clock east of the archive");
+        Register(20,"Pasivyk šešėlį už dirbtuvių arkos","Catch the shadow beyond the workshop arch");
+        Register(21,"Surink 11 šukių ir paduok nuotrauką olos sargui","Find 11 shards and offer the photo to the cave warden");
+        book.quests=quests.ToArray();
+    }
+
     [MenuItem("TECHIN/World/Rebuild MainWorld from atlas")]
     public static void Bake()
     {
@@ -117,6 +143,7 @@ internal static partial class Atlas
         book.quests[book.quests.Length-1]=new StoryBook.Quest {
             lt="Nunešk sargo dovaną iki kelrodžio oloje", en="Carry the keeper’s gift to the cave beacon",
             events=new[]{"challenge-16.completed"} };
+        AddFinalQuests(book);
         story.book=Asset(book,Dir+"Northern Star.asset");
         var route=player.gameObject.AddComponent<WorldRoute>();
         route.paint=snow;

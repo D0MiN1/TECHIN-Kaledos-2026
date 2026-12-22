@@ -14,7 +14,7 @@ public sealed class StoryCampaign : MonoBehaviour
     MarketAdventure player;
     WinterSession Winter => player.Supplies.Winter;
     public int Count => collected.Count;
-    public bool FinaleOpen => Count == 12;
+    public bool FinaleOpen => Count == 12 && (Trail?.Watch==null || Trail.Watch.Peace);
     public bool HasEvent(string id) => eventsSeen.Contains(id);
     public bool HasShard(string id) => collected.Contains(id);
     public bool CanResume => JourneyFiles.Exists(saveKey);
@@ -63,6 +63,7 @@ public sealed class StoryCampaign : MonoBehaviour
             player.Notify(player.T("Žurnale patikrink šios šukės sąlygą.", "Check this shard's requirement in the journal."));
             return false;
         }
+        if(id=="hearth" && Trail.Watch!=null && !Trail.Watch.Peace) return false;
         if(id==StolenShard.Id && Trail.Shadow!=null && Trail.Shadow.Intercept()) return false;
         var bag = player.Supplies.Bag;
         if (!bag.Add("shard",1)) { player.Notify(player.T("Krepšyje netelpa.", "Bag is full.")); return false; }

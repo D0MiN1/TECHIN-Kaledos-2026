@@ -10,6 +10,7 @@ public sealed class ChallengeTrail : MonoBehaviour
     public StoryCampaign Story => Player.Story;
     public Vector3 StartPoint { get; private set; }
     public KeyGate Gate { get; private set; }
+    public LastWatch Watch {get; private set;}
     public StolenShard Shadow {get; private set;}
     public RacingClock Clock {get; private set;}
     public BootHound Hound {get; private set;}
@@ -108,6 +109,7 @@ public sealed class ChallengeTrail : MonoBehaviour
             Add(Hound=new BootHound());
             Add(Clock=new RacingClock());
             Add(Shadow=new StolenShard());
+            Add(Watch=new LastWatch());
         }
     }
     void Add(TrailStop stop)

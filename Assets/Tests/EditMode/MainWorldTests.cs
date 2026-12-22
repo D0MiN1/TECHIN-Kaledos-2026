@@ -340,7 +340,11 @@ public class MainWorldTests
         try
         {
             s.Begin();
-            Assert.AreEqual(14,s.Trail.stops.Count);
+            CollectionAssert.AreEquivalent(Enumerable.Range(3,19),s.Trail.stops.Select(t=>t.Number));
+            Assert.IsNotEmpty(Object.FindObjectsByType<StickySnowdrift>(FindObjectsInactive.Exclude));
+            Assert.IsNotEmpty(Object.FindObjectsByType<FallingIcicle>(FindObjectsInactive.Exclude));
+            for(int i=1;i<=21;i++)
+                Assert.AreEqual(1,s.book.quests.Count(q=>q.events.Contains($"challenge-{i:00}.completed")));
             Assert.AreEqual(7,s.Trail.Route.shards.Select(t=>WorldRoute.Region(t.transform.position)).Distinct().Count());
             var route=s.Trail.Route;
             Assert.IsTrue(route.shards.All(n=>!n.isActiveAndEnabled));
@@ -390,7 +394,19 @@ public class MainWorldTests
             Use("archive"); Use("dial");
             Assert.IsFalse(((KeyGate)Stop(5)).Locked);
             yield return null;
-            Use("old-dial"); Use("postmark");
+            Use("old-dial");
+            Place(23.85f,71.8f); UseTarget(s.Trail.Clock.Window);
+            Assert.IsTrue(s.Trail.Clock.HasPhoto);
+            p.ReturnToWorld();
+            Place(29,85.26f); UseTarget(route.shards.Single(t=>t.storyNode=="postmark"));
+            Assert.IsFalse(s.HasShard("postmark"));
+            var shadow=s.Trail.Shadow;
+            shadow.Tick(4);
+            var witness=shadow.Runner.position;
+            Place(witness.x,witness.z-.9f);
+            UseTarget(shadow.Runner.GetComponent<TrailAction>());
+            Assert.IsTrue(s.HasShard("postmark"));
+            p.ReturnToWorld();
             Assert.AreEqual(8,s.Count);
             s.saveKey=slot; Assert.IsTrue(s.SaveCheckpoint());
             SceneManager.LoadScene("MainWorld");
@@ -426,6 +442,13 @@ public class MainWorldTests
             Place(0,182.5f,11);
             UseTarget(ProximityTarget.Nearest(s.transform,WorldTarget.Active,2));
             Place(0,185,11); Stop(10).Tick(.4f);
+            Assert.AreEqual(11,s.Count);
+            Assert.IsFalse(s.Collect("hearth"));
+            Assert.IsTrue(s.Trail.Clock.HasPhoto);
+            Place(-10,204,11);
+            UseTarget(s.Trail.Watch.Guard);
+            s.Trail.Watch.Tick(1);
+            Assert.IsTrue(s.Trail.Watch.Letter.isActiveAndEnabled);
             Use("hearth");
             Place(0,205,11);
             Stop(14).Tick(1.65f);

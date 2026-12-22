@@ -89,7 +89,7 @@ public class ToonVillageTests
             yield return new WaitUntil(()=>Time.frameCount>=blizzardFrame+2);
             Assert.AreEqual(WinterSky.Blizzard,winter.Sky);
             Assert.AreEqual(1,Shader.GetGlobalVector("_ToonWeather").w);
-            Assert.AreEqual(16,story.Trail.stops.Count+2,"Drifts and icicles are independent of trail stops");
+            Assert.AreEqual(21,story.Trail.stops.Count+2,"Drifts and icicles are independent of trail stops");
             foreach(string name in new[]{"WinterCel","Ink","NorthSky"})
             {
                 var shader=AssetDatabase.LoadAssetAtPath<Shader>("Assets/Toon/"+name+".shader");

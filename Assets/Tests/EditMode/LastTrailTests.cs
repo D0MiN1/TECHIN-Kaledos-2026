@@ -150,4 +150,66 @@ public class LastTrailTests
         Assert.IsFalse(story.Collect(StolenShard.Id));
         Assert.AreEqual(1,player.Supplies.Bag.Count("shard"));
     }
+
+    [UnityTest]
+    public IEnumerator WardenRelentsOnlyForPhotograph()
+    {
+        var watch=Trail.Watch;
+        var last=Trail.Route.shards.Single(n=>n.storyNode=="hearth");
+        story.Record("challenge-10.completed");
+        Assert.IsFalse(last.gameObject.activeSelf);
+        Assert.IsFalse(story.Collect("hearth"));
+        story.Record("challenge-20.completed");
+        foreach(var entry in story.book.shards)
+        {
+            if(entry.id=="hearth") continue;
+            story.Record(entry.requiredEvent);
+            Assert.IsTrue(story.Collect(entry.id),entry.id);
+        }
+        Assert.IsTrue(watch.Ready);
+        var approach=new Vector3(-10,11,204);
+        Place(approach);
+        watch.Guard.Interact(player);
+        Assert.IsFalse(watch.Peace);
+        var hp=player.Supplies.Winter.Vitals.Health;
+        watch.Tick(1.42f);
+        Assert.Less(player.Supplies.Winter.Vitals.Health,hp);
+        watch.Tick(2.28f); watch.Tick(1.42f);
+        Assert.Greater(watch.Soot,0);
+        watch.Tick(2.28f); watch.Tick(1.42f);
+        Assert.Less(Vector3.Distance(story.transform.position,Trail.StartPoint),.2f);
+        Place(RacingClock.Site+Vector3.back*1.52f);
+        Trail.Clock.Window.Interact(player);
+        player.ReturnToWorld();
+        Place(approach);
+        watch.Tick(.05f);
+        Place(approach+Vector3.right*1.5f);
+        watch.Tick(3.7f);
+        Place(approach);
+        watch.Tick(3.7f);
+        Place(approach+Vector3.right*1.5f);
+        watch.Tick(3.7f);
+        Assert.AreEqual(3,watch.Attack);
+        Trail.Hound.Tick(.05f);
+        Assert.IsTrue(Trail.Hound.Dog.gameObject.activeSelf);
+        Place(approach);
+        Assert.AreSame(watch.Guard,ProximityTarget.Nearest(story.transform,WorldTarget.Active,2.8f));
+        watch.Guard.Interact(player);
+        Assert.IsTrue(watch.Peace);
+        Assert.IsFalse(Trail.Clock.HasPhoto);
+        watch.Tick(1);
+        Assert.IsTrue(last.gameObject.activeSelf);
+        Assert.IsFalse(Trail.Hound.Dog.gameObject.activeSelf);
+        Assert.IsTrue(watch.Letter.isActiveAndEnabled);
+        Place(watch.Letter.transform.position+Vector3.back-Vector3.up*.71f);
+        watch.Letter.Interact(player);
+        Assert.IsTrue(story.HasEvent("warden.letter"));
+        player.ReturnToWorld();
+        yield return Reload();
+        Assert.IsTrue(Trail.Watch.Peace);
+        Assert.IsTrue(Trail.Watch.Letter.isActiveAndEnabled);
+        Assert.IsFalse(Trail.Clock.HasPhoto);
+        Assert.IsTrue(story.Collect("hearth"));
+        Assert.IsTrue(story.FinaleOpen);
+    }
 }

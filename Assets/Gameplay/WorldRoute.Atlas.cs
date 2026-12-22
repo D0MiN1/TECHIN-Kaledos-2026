@@ -118,6 +118,9 @@ public sealed partial class WorldRoute
         3=>player.T("Už šiaurinės arkos ieškok Senojo disko šukės.","Find the Old Dial shard beyond the northern arch."),
         4=>player.T("Keltuvą atrakinsi viršuje. Pusnis peršok tarpo klavišu.","Unlock the lift at the upper station. Press Space to jump the snowbanks."),
         5=>player.T("Atsakyk sargui. Pastogė rytiniuose griuvėsiuose.","Answer the keeper. The eastern ruins offer shelter."),
+        6 when story.Trail.Watch.Peace=>player.T("Pasiimk šukę vakarinėje nišoje ir įžiebk kelrodį šiaurėje.","Take the shard in the west alcove and light the northern beacon."),
+        6 when !story.Trail.Clock.HasPhoto=>player.T("Rask seną nuotrauką dirbtuvių laikrodyje.","Find the old photograph inside the workshop clock."),
+        6 when story.Trail.Watch.Ready=>player.T("Vakarinėje nišoje paduok nuotrauką sargui. Smūgiai jo nesustabdys.","Give the photograph to the guardian in the western alcove. Blows cannot stop him."),
         _=>player.T("Pasiimk žibintą. Šukės ieškok vakarinėje nišoje. Kelrodis laukia šiaurėje.","Take the lantern. Search the western alcove for a shard. The beacon lies to the north.")
     };
     public bool AtlasOpen { get; private set; }
