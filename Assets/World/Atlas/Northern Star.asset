@@ -73,12 +73,17 @@ MonoBehaviour:
     shards: 12
     events:
     - beacon
-  - lt: "Perskaityk lai\u0161k\u0105 ir i\u0161klausyk liudytoj\u0105"
-    en: Read the letter and hear the witness
+  - lt: "Perskaityk lai\u0161k\u0105 miestelio pietuose"
+    en: Read the letter in the south of the village
     optional: 0
     shards: 0
     events:
     - letter
+  - lt: "I\u0161klausyk lai\u0161kane\u0161\u012F prie varpin\u0117s"
+    en: Speak to the courier by the bell tower
+    optional: 1
+    shards: 0
+    events:
     - courier
   - lt: "Atverk sen\u0105j\u012F disk\u0105"
     en: Unlock the old dial
@@ -94,7 +99,7 @@ MonoBehaviour:
     - stove
   - lt: "Surask sen\u0105 dirbtuvi\u0173 \u017Eurnal\u0105 \u012F rytus nuo vart\u0173"
     en: Find the old workshop ledger east of the gate
-    optional: 1
+    optional: 0
     shards: 0
     events:
     - archive
@@ -130,7 +135,7 @@ MonoBehaviour:
     - challenge-05.completed
   - lt: "Pereik led\u0105 \u017Ealiais p\u0117dsakais"
     en: Cross on green footprints
-    optional: 1
+    optional: 0
     shards: 0
     events:
     - challenge-06.completed
@@ -142,19 +147,19 @@ MonoBehaviour:
     - challenge-07.completed
   - lt: "Per\u0161ok p\u016Bgos supustyt\u0105 keli\u0105"
     en: Jump over the blizzard banks
-    optional: 1
+    optional: 0
     shards: 0
     events:
     - challenge-08.completed
-  - lt: "\u017Dalias r\u016Bkas gr\u0105\u017Eina \u012F prad\u017Ei\u0105 \xB7 gali j\u012F apeiti"
-    en: "Green mist sends you back \xB7 skirt its edge"
+  - lt: "Praeik pro \u017Eali\u0105 r\u016Bk\u0105 jo nepaliet\u0119s"
+    en: Get past the green mist without touching it
     optional: 1
     shards: 0
     events:
     - challenge-09.completed
   - lt: "Nubaidyk \u0161ik\u0161nosparnius \u017Eibintu"
     en: Drive the bats away with the lantern
-    optional: 1
+    optional: 0
     shards: 0
     events:
     - challenge-10.completed
@@ -166,7 +171,7 @@ MonoBehaviour:
     - challenge-11.completed
   - lt: Atsakyk sniego seniui
     en: Answer the snow keeper
-    optional: 1
+    optional: 0
     shards: 0
     events:
     - challenge-12.completed
@@ -184,7 +189,7 @@ MonoBehaviour:
     - challenge-14.completed
   - lt: "Atkartok tris ilg\u0117jan\u010Dias egli\u0173 sekas"
     en: Repeat three growing spruce sequences
-    optional: 1
+    optional: 0
     shards: 0
     events:
     - challenge-15.completed

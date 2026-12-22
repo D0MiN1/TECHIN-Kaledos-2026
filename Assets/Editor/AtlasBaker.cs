@@ -108,6 +108,23 @@ internal static partial class Atlas
     static void AddFinalQuests(StoryBook book)
     {
         var quests=new List<StoryBook.Quest>(book.quests);
+        int letter=quests.FindIndex(q=>q.events!=null && Array.IndexOf(q.events,"letter")>=0);
+        if(letter>=0 && Array.IndexOf(quests[letter].events,"courier")>=0)
+        {
+            quests[letter]=new StoryBook.Quest {
+                lt="Perskaityk laišką miestelio pietuose", en="Read the letter in the south of the village",
+                events=new[]{"letter"} };
+            quests.Insert(letter+1,new StoryBook.Quest {
+                lt="Išklausyk laiškanešį prie varpinės", en="Speak to the courier by the bell tower",
+                events=new[]{"courier"}, optional=true });
+        }
+        var mist=quests.Find(q=>q.events!=null && Array.IndexOf(q.events,"challenge-09.completed")>=0);
+        if(mist!=null)
+        {
+            mist.lt="Praeik pro žalią rūką jo nepalietęs";
+            mist.en="Get past the green mist without touching it";
+        }
+
         void Register(int number,string lt,string en,bool optional=false)
         {
             string key=$"challenge-{number}.completed";
@@ -120,6 +137,15 @@ internal static partial class Atlas
         Register(20,"Pasivyk šešėlį už dirbtuvių arkos","Catch the shadow beyond the workshop arch");
         Register(21,"Surink 11 šukių ir paduok nuotrauką olos sargui","Find 11 shards and offer the photo to the cave warden");
         book.quests=quests.ToArray();
+        MarkShardRequirements(book);
+    }
+
+    static void MarkShardRequirements(StoryBook book)
+    {
+        foreach(var quest in book.quests)
+            if(quest.events!=null && Array.Exists(book.shards,shard=>
+                !string.IsNullOrEmpty(shard.requiredEvent) && Array.IndexOf(quest.events,shard.requiredEvent)>=0))
+                quest.optional=false;
     }
 
     [MenuItem("TECHIN/World/Rebuild MainWorld from atlas")]

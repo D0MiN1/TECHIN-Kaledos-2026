@@ -16,6 +16,22 @@ public class MainWorldTests
         s.Trail.Gate.Unlock();
     }
 
+    [Test]
+    public void JournalSeparatesTheOptionalCourierFromShardRequirements()
+    {
+        var book=UnityEditor.AssetDatabase.LoadAssetAtPath<StoryBook>("Assets/World/Atlas/Northern Star.asset");
+        var mandatory=book.quests.Where(q=>!q.optional).SelectMany(q=>q.events).ToArray();
+        CollectionAssert.Contains(mandatory,"letter");
+        CollectionAssert.DoesNotContain(mandatory,"courier");
+        Assert.AreEqual(1,book.quests.Count(q=>q.optional && q.events.Contains("courier")));
+        foreach(var shard in book.shards)
+        {
+            // The three bell keys are covered by the village gate objective.
+            string key=shard.requiredEvent.StartsWith("echo.") ? "challenge-05.completed" : shard.requiredEvent;
+            CollectionAssert.Contains(mandatory,key,shard.id);
+        }
+    }
+
     [UnityTest]
     public IEnumerator WalkEveryChaletInBothDirections()
     {

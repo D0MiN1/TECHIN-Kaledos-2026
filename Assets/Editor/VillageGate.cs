@@ -110,6 +110,7 @@ internal static partial class Atlas
                 "moon"=>"archive", "old-dial"=>"dial", _=>throw new System.ArgumentException(shard.id)
             };
         }
+        MarkShardRequirements(book);
         var quest=book.quests.Single(q=>q.events.Contains("challenge-05.completed"));
         quest.lt="Surink tris rakto dalis prie varpų ir atrakink miestelį";
         quest.en="Collect three bell keys and unlock the village";
