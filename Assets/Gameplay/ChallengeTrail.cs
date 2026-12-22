@@ -98,13 +98,34 @@ public sealed class ChallengeTrail : MonoBehaviour
         Add(new LostPenguins());
         Add(new FallingLaughter());
         Add(new MemoryForest());
-        if(Route) Add(Gift=new HeavyGift());
+        if(Route)
+        {
+            Add(Gift=new HeavyGift());
+            Add(new OrnamentSlide());
+        }
     }
     void Add(TrailStop stop)
     {
         stops.Add(stop);
         stop.Setup(this);
     }
+    public Transform Group(string name,Vector3 position,Transform parent=null)
+    {
+        var t=new GameObject(name).transform;
+        t.SetParent(parent?parent:land,false);
+        t.localPosition=position;
+        return t;
+    }
+
+    public Transform Detail(Transform parent,string name,Vector3 offset,Vector3 size,Color color,
+        PrimitiveType shape=PrimitiveType.Sphere)
+    {
+        var piece=Box(name,Vector3.zero,size,color,false,shape);
+        piece.SetParent(parent,false);
+        piece.localPosition=offset;
+        return piece;
+    }
+
     public void Move(Vector3 p) => GetComponent<ExplorerController>().RestorePosition(p+Vector3.up*.08f,Quaternion.identity);
     public Transform Box(string name,Vector3 position,Vector3 size,Color color,bool solid=false,PrimitiveType shape=PrimitiveType.Cube)
     {
@@ -192,6 +213,7 @@ public abstract class TrailStop
     protected bool Near => Mathf.Abs(Local.x)<5.5f && Mathf.Abs(Local.z)<7;
     public abstract int Number { get; }
     protected virtual int Anchor=>Number;
+    protected virtual Vector3 Location=>world.Station(Anchor);
     string entered,completed,objectiveLt,objectiveEn;
     public void DrawObjective()
     {
@@ -202,7 +224,7 @@ public abstract class TrailStop
     public void Setup(ChallengeTrail trail)
     {
         world=trail;
-        center=trail.Station(Anchor);
+        center=Location;
         entered=$"challenge-{Number:00}.encountered";
         completed=$"challenge-{Number:00}.completed";
         foreach(var quest in Story.book.quests)
