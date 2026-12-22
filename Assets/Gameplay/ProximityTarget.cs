@@ -38,18 +38,22 @@ public static class ProximityTarget
     public static T Nearest<T>(Transform player, IReadOnlyList<T> candidates, float range, Camera view = null) where T : WorldTarget
     {
         T best = null;
+        float nearest=range;
         Vector3 origin = Eye(player);
         for (int i = 0; i < candidates.Count; i++)
         {
             var target = candidates[i];
-            if (!Reachable(player, target, range, origin)) continue;
+            // A boot carried by the hound must stay recoverable even inside a flock.
+            bool urgent=view && target && target.PrioritizeWhenVisible;
+            if (!Reachable(player, target, urgent ? range : nearest, origin)) continue;
             if (view)
             {
                 var point=view.WorldToViewportPoint(target.Point);
                 if(point.z<=0 || point.x<0 || point.x>1 || point.y<0 || point.y>1) continue;
             }
+            if (urgent) return target;
             best = target;
-            range = Vector3.Distance(origin, target.Point);
+            nearest = Vector3.Distance(origin, target.Point);
         }
         return best;
     }

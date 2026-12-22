@@ -16,6 +16,7 @@ public sealed class BootHound : TrailStop
     float delay=5,elapsed,rest,fleeLeft,stalled;
     HoundCourse course;
     public bool Pacified=>pacified;
+    public bool Closing=>pursuing && !pacified && rest<=0 && !Missing;
     public override bool InArea=>Missing;
     public float Speed {get; private set;}
     float ChaseSpeed=>summoned>0 ? 8.4f : Mathf.Lerp(2.45f,6.35f,Mathf.Clamp01(elapsed/28));
@@ -55,6 +56,7 @@ public sealed class BootHound : TrailStop
         stolen.localRotation=Quaternion.Euler(0,90,35);
         recover=TrailAction.Attach(dog,"Atsiimti batą","Recover your boot",Recover);
         recover.focusOffset=Vector3.up*.83f;
+        recover.PrioritizeWhenVisible=true;
         SetBoot(false);
         Wait(last,1);
     }
@@ -192,7 +194,8 @@ public sealed class BootHound : TrailStop
             float score=Vector3.Distance(end,Player.transform.position);
             if(score>best) { best=score; escape=end; }
         }
-        Hint("Šuo pagriebė batą! Pasivyk ir atsiimk [E].","The hound stole your boot! Catch it and press E.");
+        var key=GameOptions.Current.interact;
+        Hint($"Šuo pagriebė batą! Pasivyk ir atsiimk [{key}].",$"The hound stole your boot! Catch it and press {key}.");
     }
 
     void Move(Vector3 target,float dt,float speed)

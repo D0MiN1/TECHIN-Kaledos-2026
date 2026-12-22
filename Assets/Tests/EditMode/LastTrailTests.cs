@@ -81,6 +81,29 @@ public class LastTrailTests
         Assert.IsTrue(story.HasEvent("challenge-18.completed"));
     }
 
+    [Test]
+    public void RecoverVisibleBootAmongPenguins()
+    {
+        var h=Trail.Hound;
+        Place(Trail.Station(13)+new Vector3(-.2f,0,-4.2f));
+        var flock=Stop<LostPenguins>();
+        for(int i=0;i<40;i++) flock.Tick(.05f);
+        for(int i=0;i<800 && !h.Missing;i++) h.Tick(.05f);
+        Assert.IsTrue(h.Missing,h.Dog.position.ToString());
+        for(int i=0;i<75;i++) h.Tick(.05f);
+        var lens=Camera.main;
+        var origin=player.transform.position+Vector3.up;
+        lens.transform.SetPositionAndRotation(origin+new Vector3(0,3,-7),Quaternion.Euler(22,0,0));
+        Assert.AreEqual("Penguin",ProximityTarget.Nearest(player.transform,WorldTarget.Active,2.8f).name);
+        var selected=ProximityTarget.Nearest(player.transform,WorldTarget.Active,2.8f,lens);
+        Assert.AreSame(h.Dog.GetComponent<TrailAction>(),selected);
+        Assert.AreNotSame(selected,ProximityTarget.Nearest(player.transform,WorldTarget.Active,1.5f,lens));
+        lens.transform.Rotate(0,180,0);
+        Assert.IsNull(ProximityTarget.Nearest(player.transform,WorldTarget.Active,2.8f,lens));
+        selected.Interact(player);
+        Assert.IsFalse(h.Missing);
+    }
+
     [UnityTest]
     public IEnumerator HoundPursuesBeyondTheForestWithoutWarping()
     {

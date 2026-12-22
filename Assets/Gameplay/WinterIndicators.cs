@@ -107,6 +107,21 @@ public sealed partial class WorldRoute
         WinterUI.Fill(new Rect(70,h-49,154*Clamp01(v.Health),6),health);
         InkText(226,h-63,53,$"{v.HealthPercent}%",smallRight,Snow);
 
+        var hound=story.Trail.Hound;
+        if(hound!=null && (hound.Missing || hound.Closing))
+        {
+            var offset=hound.Dog.position-transform.position;
+            int metres=Max(1,RoundToInt(offset.magnitude));
+            if(hound.Missing || offset.sqrMagnitude<=144)
+            {
+                var cameraSpace=Camera.main.transform.InverseTransformDirection(offset);
+                string direction=Abs(cameraSpace.x)>Abs(cameraSpace.z) ?
+                    (cameraSpace.x<0?player.T("kairėje","left"):player.T("dešinėje","right")) :
+                    (cameraSpace.z>0?player.T("priekyje","ahead"):player.T("už tavęs","behind"));
+                string label=hound.Missing?player.T("Batas","Boot"):player.T("Šuo","Hound");
+                InkText(32,h-96,310,$"{label} {direction}  ·  {metres} m",detail,hound.Missing?Gold:Snow);
+            }
+        }
         bool locked=story.Trail.Gate.Locked;
         InkText(w-246,h-94,178,locked?player.T("Raktas","Key")+$"   {story.Trail.Gate.Count}/3" :
             player.T("Varpai","Bells")+$"   {Voices}/3",smallRight,Gold);
