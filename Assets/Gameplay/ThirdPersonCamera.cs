@@ -62,16 +62,21 @@ public sealed class ThirdPersonCamera : ExplorerCamera
             var mesh=route.spruce.GetComponent<MeshFilter>().sharedMesh;
             foreach(var trunk in Object.FindObjectsByType<CapsuleCollider>(FindObjectsInactive.Exclude))
             {
-                if(!trunk.TryGetComponent<MeshFilter>(out var filter) || filter.sharedMesh!=mesh ||
-                   trunk.TryGetComponent<CameraObstacle>(out _)) continue;
-                trunk.gameObject.AddComponent<CameraObstacle>();
-                var canopy=trunk.gameObject.AddComponent<CapsuleCollider>();
-                canopy.isTrigger=true;
-                canopy.radius=1.02f;
-                canopy.height=3.45f;
-                canopy.center=Vector3.up*2.15f;
+                if(trunk.TryGetComponent<MeshFilter>(out var filter) && filter.sharedMesh==mesh)
+                    ProtectCanopy(trunk.gameObject);
             }
         }
+    }
+
+    internal static void ProtectCanopy(GameObject tree)
+    {
+        if(tree.TryGetComponent<CameraObstacle>(out _)) return;
+        tree.AddComponent<CameraObstacle>();
+        var canopy=tree.AddComponent<CapsuleCollider>();
+        canopy.isTrigger=true;
+        canopy.radius=1.08f;
+        canopy.height=3.45f;
+        canopy.center=Vector3.up*2.15f;
     }
 
     void ShowBody(bool hide)

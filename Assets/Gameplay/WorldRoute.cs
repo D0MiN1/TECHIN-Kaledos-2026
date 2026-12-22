@@ -43,6 +43,7 @@ public sealed partial class WorldRoute : MonoBehaviour
     StoryCampaign story;
     MarketAdventure player;
     int region=-1;
+    public string AreaName=>player.T(lt[Region(transform.position)],en[Region(transform.position)]);
     readonly string[] lt={"Senelio miestelis","Užburtas miškas","Užšalęs ežeras","Senos dirbtuvės","Ledo perėjos","Ledinis kalnas","Grinčo ola"};
     readonly string[] en={"Santa’s Village","Frostwood","Frozen Lake","Old Workshop","Shattered Pass","Frozen Summit","Grinch’s Lair"};
     public static int Region(Vector3 p) => p.z<18?0:p.z<60?1:p.z<102?(p.x<0?2:3):p.z<144?4:p.z<178?5:6;
@@ -90,9 +91,9 @@ public sealed partial class WorldRoute : MonoBehaviour
             {
                 2=>WinterSky.Wind, 5=>WinterSky.Blizzard, 6=>WinterSky.Fog, _=>(WinterSky?)null
             });
-            if(next==1 && story.Trail.Gate.Count==0)
+            if(next==1 && story.Trail.Gate.Count==0 && (pos-story.Trail.StartPoint).sqrMagnitude<36)
                 player.Notify(player.T("Medžiotojų stovykla · Skambink varpu priekyje. Q rodo kryptį.","Hunters’ camp · Ring the bell ahead. Q shows the way."));
-            else if(next!=0) player.Notify(player.T(lt[next],en[next]));
+            // The HUD already names the area. Keep active challenge warnings visible.
         }
         for(int i=0;i<seals.Length;i++)
             if(seals[i].activeSelf && story.HasEvent(keys[i])) seals[i].SetActive(false);

@@ -215,7 +215,7 @@ public sealed partial class MarketAdventure : MonoBehaviour
                     T("Šukės ", "Shards ") + Story.Count + "/12 · " + left + T(" min iki vidurnakčio"," min to midnight"));
             }
             if(!route) winterHud.Draw(winter, English);
-            if (nearby != null)
+            if (nearby && nearby.isActiveAndEnabled)
                 DrawTargetBadge(nearby, GameOptions.Current.interact + "   " + nearby.Prompt(this));
             if (!route && Time.unscaledTime < noticeUntil) WinterUI.Badge(new Rect(16,16,320,28),notice);
             return;
@@ -230,14 +230,14 @@ public sealed partial class MarketAdventure : MonoBehaviour
             if (grid.Draw(this, storage, Time.unscaledTime < noticeUntil ? notice : "", DrawGifts)) Switch(Page.World);
             return;
         }
-        var card = new Rect(0,0,Mathf.Min(504,screen.width - 12),Mathf.Min(395,screen.height - 12));
+        var card = new Rect(0,0,Mathf.Min(536,screen.width - 24),Mathf.Min(page==Page.Letter?395:644,screen.height - 24));
         card.center = screen.center;
         WinterUI.Fill(card, WinterUI.Pine);
         WinterUI.Fill(new Rect(card.x,card.y,card.width,3), WinterUI.Gold);
         var inset = new Rect(card.x+18,card.y+10,card.width-36,card.height-20);
         GUILayout.BeginArea(inset);
         GUILayout.Label(page == Page.Talk ? Shop(speaker.stallId) : "TECHIN  /  2026", WinterUI.Kicker);
-        string title = page == Page.Journal ? T("Žygio žurnalas","Journey journal") : page == Page.Menu ? T("Kalėdų miestelis","Christmas Village") :
+        string title = page == Page.Journal ? T("Žygio žurnalas","Journey journal") : page == Page.Menu ? (Story && Story.Trail && Story.Trail.Route ? Story.Trail.Route.AreaName : T("Pauzė","Paused")) :
             page == Page.Bag ? T("Inventorius","Inventory") :
             page == Page.Chest ? T("Skrynia", "Chest") : page == Page.Letter ? (photograph ? T("Sena nuotrauka","Old photograph") : dialogue ? T("Laiškanešys","Courier") : T("Laiškas", "Letter")) :
             page == Page.Skills ? T("Gebėjimai","Skills") : MarketVendor.Names[speaker.stallId];
@@ -354,11 +354,20 @@ public sealed partial class MarketAdventure : MonoBehaviour
                 area.y += 21;
             }
     }
-    private static void DrawTargetBadge(WorldTarget vendor, string text)
+    private void DrawTargetBadge(WorldTarget vendor, string text)
     {
-        Vector3 p = Camera.main.WorldToScreenPoint(vendor.Point + Vector3.up * vendor.promptHeight);
+        var lens=Camera.main;
+        Vector3 p=lens.WorldToScreenPoint(vendor.Point + Vector3.up * vendor.promptHeight);
         if (p.z <= 0) return;
-        var badge = new Rect(Mathf.Clamp(p.x-112,0,Mathf.Max(0,Screen.width-224)), Mathf.Clamp(Screen.height-p.y-30,8,Mathf.Max(8,Screen.height-40)),224,28);
+        float width=Mathf.Min(Screen.width-24,Mathf.Clamp(54+text.Length*8,214,412));
+        float bottom=Screen.height-116;
+        float y=Mathf.Clamp(Screen.height-p.y-38,96,Mathf.Max(96,bottom));
+        var badge=new Rect(Mathf.Clamp(p.x-width/2,12,Screen.width-width-12),y,width,34);
+        // Keep prompts for nearby targets above the traveller's hat, including on narrow screens.
+        var hat=lens.WorldToScreenPoint(transform.position+Vector3.up*2.12f);
+        float margin=Mathf.Clamp(Screen.height*.09f,36,128);
+        if(hat.z>0 && badge.xMin<hat.x+margin && badge.xMax>hat.x-margin)
+            badge.y=Mathf.Max(82,Mathf.Min(badge.y,Screen.height-hat.y-badge.height-12));
         WinterUI.Badge(badge,text);
         WinterUI.Fill(new Rect(badge.center.x-10,badge.yMax,20,3),WinterUI.Gold);
     }

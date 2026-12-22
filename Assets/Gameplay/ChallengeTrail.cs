@@ -31,6 +31,7 @@ public sealed class ChallengeTrail : MonoBehaviour
     {
         var tree=Instantiate(spruce,position,Quaternion.Euler(0,position.z*71,0),land);
         tree.localScale=Vector3.one*scale;
+        if(Route) ThirdPersonCamera.ProtectCanopy(tree.gameObject);
         return tree;
     }
     public void Mist(Transform part, Color color)
@@ -193,7 +194,7 @@ public sealed class ChallengeTrail : MonoBehaviour
         foreach(var stop in stops) stop.Draw();
         if(Route)
         {
-            foreach(var stop in stops) if(stop.InArea) { stop.DrawObjective(); break; }
+            foreach(var stop in stops) if(stop.InArea && stop.DrawObjective()) break;
             return;
         }
         var position=Player.transform.position;
@@ -223,11 +224,12 @@ public abstract class TrailStop
     protected virtual int Anchor=>Number;
     protected virtual Vector3 Location=>world.Station(Anchor);
     string entered,completed,objectiveLt,objectiveEn;
-    public void DrawObjective()
+    public bool DrawObjective()
     {
-        if(objectiveLt==null || Story.HasEvent(completed)) return;
+        if(objectiveLt==null || Story.HasEvent(completed)) return false;
         float width=Mathf.Min(440,Screen.width-32);
-        WinterUI.Badge(new Rect((Screen.width-width)/2,Screen.height-46,width,30),Player.T(objectiveLt,objectiveEn));
+        WinterUI.Badge(new Rect((Screen.width-width)/2,Screen.height-56,width,38),Player.T(objectiveLt,objectiveEn));
+        return true;
     }
     public void Setup(ChallengeTrail trail)
     {
