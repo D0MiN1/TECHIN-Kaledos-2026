@@ -40,7 +40,7 @@ internal sealed class HoundCourse : System.IDisposable
         }
         var cfg=NavMesh.GetSettingsByIndex(0);
         cfg.agentHeight=1.05f;
-        cfg.agentRadius=.23f;
+        cfg.agentRadius=.29f;
         cfg.agentClimb=.32f;
         cfg.agentSlope=45;
         cfg.minRegionArea=1;
@@ -87,7 +87,7 @@ internal sealed class HoundCourse : System.IDisposable
             float length=delta.magnitude;
             if(length>.0001f && Physics.SphereCast(point+Vector3.up*.62f,.155f,delta/length,
                 out var hit,length,~0,QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(player)
-                && hit.collider.name!="Blizzard bank")
+                && hit.collider.TryGetComponent<NavMeshObstacle>(out _))
             {
                 Reset();
                 break;

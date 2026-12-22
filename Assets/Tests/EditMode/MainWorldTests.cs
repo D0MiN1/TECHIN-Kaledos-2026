@@ -231,7 +231,11 @@ public class MainWorldTests
         Path("ice",0,(8,112),(8,131));
         Path("summit",6,(0,142),(0,156),(0,161));
         Path("cave",11,(0,163),(0,183),(0,185));
-        Path("vault",11,(0,188),(0,194),(-3,197),(0,199),(2,204),(0,210),(0,217));
+        Path("vault",11,(0,188),(0,194),(-3,197),(0,199),(2,204),(0,210),(0,216));
+        var beacon=GameObject.Find("beacon").GetComponent<SupplyTarget>();
+        Assert.IsTrue(ProximityTarget.Reachable(s.transform,beacon,beacon.Range));
+        for(int i=0;i<16;i++) controller.Move(Vector3.forward*.1f+Vector3.down*.03f);
+        Assert.Less(s.transform.position.z,beacon.transform.position.z-.4f,"Walked into the beacon");
         var entry=Object.FindObjectsByType<SupplyTarget>(FindObjectsInactive.Exclude)
             .Single(t=>t.storyNode=="chalet.post");
         s.Trail.Move(new Vector3(8,0,1.43f));

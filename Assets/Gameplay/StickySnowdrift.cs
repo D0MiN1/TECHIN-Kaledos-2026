@@ -13,6 +13,8 @@ public sealed class StickySnowdrift : MonoBehaviour
     private void OnEnable()
     {
         if (!Definition) Definition = Resources.Load<SnowdriftChallenge>("StickySnowChallenge");
+        // Only challenge snow is soft enough to wade through. The ordinary banks are solid.
+        if(TryGetComponent<MeshCollider>(out var crust)) crust.enabled=false;
         active.Add(this);
     }
     private void OnDisable() => active.Remove(this);

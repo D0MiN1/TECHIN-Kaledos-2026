@@ -213,7 +213,7 @@ internal static partial class StorybookGrove
         return b;
     }
     static GameObject Stone(bool bank) =>
-        Asset(bank?"Wind pillow":"Snowcap boulder",StoneMesh(bank),g=>{if(!bank)ColliderBox(g,P(0,.27f,0),P(1.7f,.65f,1));});
+        Asset(bank?"Wind pillow":"Snowcap boulder",StoneMesh(bank),g=>{if(bank) Atlas.FitPropCollision(g.transform); else ColliderBox(g,P(0,.27f,0),P(1.7f,.65f,1));});
 
     static GameObject Fence()
     {
