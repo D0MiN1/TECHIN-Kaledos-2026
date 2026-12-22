@@ -14,6 +14,7 @@ public sealed class ExplorerController : MonoBehaviour
     public Animator animator;
     public bool IsCrouched { get; private set; }
     private Vector3 standingCenter, avatarScale;
+    private Quaternion avatarRest;
     private float standingHeight;
     private readonly Collider[] clearance = new Collider[16];
     public float Speed { get; private set; }
@@ -36,6 +37,7 @@ public sealed class ExplorerController : MonoBehaviour
         if (animator)
         {
             avatarScale = animator.transform.localScale;
+            avatarRest = animator.transform.localRotation;
             // Keep the rig on the packed trail without lowering the physics capsule.
             if (animator.transform.parent == transform && animator.runtimeAnimatorController)
                 animator.transform.localPosition -= Vector3.up * Mathf.Max(0, motor.skinWidth - .019f);
@@ -123,6 +125,19 @@ public sealed class ExplorerController : MonoBehaviour
         animator.SetFloat("Vertical",fall);
         animator.SetBool("Grounded",motor.isGrounded);
         animator.SetBool("Crouched",IsCrouched);
+    }
+
+    // The fall clip is authored on level ground. Align only the visible rig with the
+    // landing plane, leaving the collision capsule upright for the final gravity step.
+    void LateUpdate()
+    {
+        if(!animator || animator.transform.parent!=transform || !adventure || adventure.DefeatAge<0) return;
+        if(!Physics.Raycast(transform.position+Vector3.up*.25f,Vector3.down,out var ground,1,~0,
+            QueryTriggerInteraction.Ignore) || ground.normal.y<.62f) return;
+        float fallBlend=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.25f,1.4f,adventure.DefeatAge));
+        var up=transform.InverseTransformDirection(ground.normal);
+        animator.transform.localRotation=Quaternion.Slerp(Quaternion.identity,
+            Quaternion.FromToRotation(Vector3.up,up),fallBlend)*avatarRest;
     }
 
     public void Reach(bool gather)

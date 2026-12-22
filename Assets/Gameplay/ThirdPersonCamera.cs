@@ -16,7 +16,7 @@ public sealed class ThirdPersonCamera : ExplorerCamera
     SnowKeeper keeper;
     Renderer[] body;
     bool hidden, tracking, resetting;
-    bool framingTitle;
+    bool framingTitle,looking;
 
     void FrameBell(Transform bell)
     {
@@ -105,13 +105,14 @@ public sealed class ThirdPersonCamera : ExplorerCamera
         }
         LeaveTitle();
         bool ending=menu && menu.DefeatAge>=0;
-        if(paused && !ending) return;
+        if(paused && !ending) { looking=false; return; }
         float dt=ending ? Time.unscaledDeltaTime : Time.deltaTime;
         if(!ending && !dialog && Application.isFocused)
         {
             var pad=Gamepad.current;
             var mouse=Mouse.current;
-            var look=(mouse?.delta.ReadValue()??Vector2.zero)*.115f+
+            // Discard the cursor warp generated when leaving a menu or refocusing the Game view.
+            var look=(looking && mouse!=null?mouse.delta.ReadValue():Vector2.zero)*.115f+
                      (pad?.rightStick.ReadValue()??Vector2.zero)*(155*dt);
             if(look.sqrMagnitude>.0001f) resetting=false;
             if(Keyboard.current?.cKey.wasPressedThisFrame==true || pad?.rightStickButton.wasPressedThisFrame==true)
@@ -133,6 +134,7 @@ public sealed class ThirdPersonCamera : ExplorerCamera
             distance=Mathf.Clamp(distance-(wheel==0?0:Mathf.Sign(wheel)*.55f)
                 -(pad?.dpad.y.ReadValue()??0)*dt*4,minDistance,maxDistance);
         }
+        looking=!ending && !dialog && Application.isFocused;
         var anchor=target.position+Vector3.up*(actor && actor.IsCrouched ? .82f:1.45f);
         if(ending)
         {
@@ -169,7 +171,7 @@ public sealed class ThirdPersonCamera : ExplorerCamera
                 position=anchor+ray.normalized*Clearance(anchor,ray.normalized,ray.magnitude,radius);
         }
         transform.SetPositionAndRotation(position,rotation);
-        ShowBody(arm<(hidden ? .82f:.7f));
+        ShowBody(!ending && arm<(hidden ? .82f:.7f));
     }
 
     float Clearance(Vector3 from,Vector3 direction,float length,float radius)

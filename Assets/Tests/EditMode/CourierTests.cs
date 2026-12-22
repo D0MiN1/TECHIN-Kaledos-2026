@@ -30,6 +30,33 @@ public sealed class CourierTests
     }
 
     [UnityTest]
+    public IEnumerator DefeatFollowsSummitSlopeWithoutTurningTheRigAround()
+    {
+        EditorSceneManager.OpenScene(Scene);
+        yield return new EnterPlayMode();
+        yield return null;
+        var actor=Object.FindAnyObjectByType<ExplorerController>();
+        var story=actor.GetComponent<StoryCampaign>();
+        story.Begin();
+        story.Trail.Move(new Vector3(0,8.5f,150));
+        var rig=actor.animator.transform;
+        var facing=rig.forward;
+        yield return new WaitForSeconds(.16f);
+        actor.GetComponent<MarketAdventure>().Supplies.Winter.Vitals.Health=0;
+        yield return new WaitForSecondsRealtime(1.95f);
+        Assert.IsTrue(Physics.Raycast(actor.transform.position+Vector3.up*.2f,Vector3.down,out var hit,1));
+        Assert.Greater(Vector3.Angle(hit.normal,Vector3.up),15);
+        Assert.Less(Vector3.Angle(hit.normal,rig.up),1);
+        Assert.Greater(Vector3.Dot(facing,rig.forward),.85f);
+        foreach(var side in new[]{" L"," R"})
+        {
+            var foot=rig.Find($"Waist/Hip{side}/Knee{side}/Foot{side}");
+            Assert.Greater(Vector3.Dot(foot.position-hit.point,hit.normal),.075f);
+        }
+        yield return new ExitPlayMode();
+    }
+
+    [UnityTest]
     public IEnumerator CrouchJumpThenCollapseAndHoldFinalPose()
     {
         EditorSceneManager.OpenScene(Scene);
