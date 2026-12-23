@@ -6,6 +6,9 @@ public sealed class EmeraldMist : TrailStop
     public override int Number => 9;
     readonly Transform[] clouds=new Transform[11];
     const float Edge=2.4f;
+    readonly Transform[] motes=new Transform[9];
+    float lane;
+    bool shining;
     float clock;
     bool crossing;
     Vector3 previous;
@@ -38,6 +41,12 @@ public sealed class EmeraldMist : TrailStop
         for(int i=0;i<clouds.Length;i++)
             clouds[i]=Part("Emerald mist",0,0,0,1.8f,1.25f,1.9f,Color.Lerp(Green,Slate,i*.065f),false,PrimitiveType.Sphere);
         foreach(var cloud in clouds) world.Mist(cloud,Green);
+        if(world.Route)
+            for(int i=0;i<motes.Length;i++)
+            {
+                motes[i]=Part("Lamplight on ice",0,.1f,0,.112f,.185f,.112f,Gold);
+                motes[i].gameObject.SetActive(false);
+            }
         Pose();
     }
     void Pose()
@@ -46,14 +55,37 @@ public sealed class EmeraldMist : TrailStop
             clouds[i].position=center+Drift+new Vector3(Mathf.Cos(i*2.4f+clock*.4f)*1.3f,
                 .45f+Mathf.Sin(clock+i)*.37f,Mathf.Sin(i*2.4f+clock*.4f)*1.3f);
     }
+    void LanternPath(Vector3 p)
+    {
+        if(!world.Route) return;
+        bool lit=world.Bats.Charge>0 && Mathf.Abs(p.z)<=7 && Mathf.Abs(p.x)<=9 && Mathf.Abs(p.y)<3;
+        if(lit!=shining)
+        {
+            shining=lit;
+            foreach(var m in motes) m.gameObject.SetActive(lit);
+        }
+        if(!lit) return;
+        // Hold one bank throughout the crossing. Even at full drift the cloud
+        // cannot reach the outside of the bend.
+        if(lane==0) lane=Mathf.Sin((clock+1.3f)*1.12f)>0?-1:1;
+        for(int i=0;i<motes.Length;i++)
+        {
+            float t=i/8f;
+            float x=lane*Mathf.Lerp(1,6.65f,Mathf.Clamp01(t*2.35f));
+            motes[i].position=center+new Vector3(x,.26f+.087f*Mathf.Sin(6*clock-i),-5+t*7.55f);
+            motes[i].rotation=Quaternion.Euler(0,clock*91+i*32,45);
+        }
+    }
     public override void Tick(float dt)
     {
         if(Player.BlocksMovement) return;
         var p=Local;
+        LanternPath(p);
         // Both marked cave paths bend outside the original 5.5 m interaction area.
         if(Mathf.Abs(p.z)>7 || Mathf.Abs(p.x)>(world.Route?9:5.5f) || Mathf.Abs(p.y)>3)
         {
             crossing=false;
+            lane=0;
             return;
         }
         clock+=dt; Pose();
