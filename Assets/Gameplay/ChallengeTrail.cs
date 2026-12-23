@@ -10,6 +10,7 @@ public sealed class ChallengeTrail : MonoBehaviour
     public StoryCampaign Story => Player.Story;
     public Vector3 StartPoint { get; private set; }
     public KeyGate Gate { get; private set; }
+    public CaveBats Bats { get; private set; }
     public LastWatch Watch {get; private set;}
     public StolenShard Shadow {get; private set;}
     public RacingClock Clock {get; private set;}
@@ -99,7 +100,7 @@ public sealed class ChallengeTrail : MonoBehaviour
         Add(new FalseStar());
         Add(new BlizzardBanks());
         Add(new EmeraldMist());
-        Add(new CaveBats());
+        Add(Bats=new CaveBats());
         Add(new FrozenSpruces());
         Add(new SnowKeeper());
         Add(new LostPenguins());
