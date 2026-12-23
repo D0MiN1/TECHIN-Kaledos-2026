@@ -15,13 +15,14 @@ public sealed class PolarEvening : MonoBehaviour
     WorldRoute route;
     MarketAdventure player;
     CharacterController body;
-    AudioSource boots;
-    AudioClip crunch;
+    WinterSound sound;
+    ExplorerController actor;
+    static readonly int run=Animator.StringToHash("Locomotion"), crouch=Animator.StringToHash("Crouched");
+    int lastContact=-1;
     int count,footprintIndex;
     readonly Matrix4x4[] prints=new Matrix4x4[36];
     readonly float[] ages=new float[36];
     Vector3 previous;
-    float stride;
     static readonly int Foot=Shader.PropertyToID("_TravellerFoot");
     static readonly int Ink=Shader.PropertyToID("_NightInk"), Wave=Shader.PropertyToID("_ChimeWave");
     public void Initialize(WorldRoute owner)
@@ -52,18 +53,8 @@ public sealed class PolarEvening : MonoBehaviour
         sole.vertices=points; sole.triangles=triangles; sole.RecalculateNormals();
         track=new Material(owner.paint); track.SetColor("_BaseColor",new Color(.59f,.69f,.86f));
         previous=transform.position;
-        boots=gameObject.AddComponent<AudioSource>();
-        var random=new System.Random(87);
-        float[] samples=new float[5072];
-        float f=0;
-        for(int i=0;i<samples.Length;i++)
-        {
-            float t=i/22050f;
-            f=Mathf.Lerp(f,(float)random.NextDouble()-.5f,.34f);
-            samples[i]=(f+.12f*Mathf.Sin(530*t))*Mathf.Exp(-19*t)*Mathf.Min(1,t*150);
-        }
-        crunch=AudioClip.Create("Packed snow",samples.Length,1,22050,false);
-        crunch.SetData(samples,0);
+        actor=GetComponent<ExplorerController>();
+        sound=GetComponent<WinterSound>();
     }
     void Spark(Vector3 p,float radius,Color tint,float star=0)
     {
@@ -80,24 +71,29 @@ public sealed class PolarEvening : MonoBehaviour
     {
         var step=pos-previous;
         previous=pos;
-        if(moving && body.isGrounded && step.sqrMagnitude<2)
+        if(moving && body.isGrounded && step.sqrMagnitude<2 && step.sqrMagnitude>.000001f)
         {
-            stride+=step.magnitude;
-            if(stride>.73f)
+            // The authored locomotion loop plants one foot every half-cycle.
+            var pose=actor.animator.GetCurrentAnimatorStateInfo(0);
+            if(pose.shortNameHash==run || pose.shortNameHash==crouch)
             {
-                stride=0;
-                var point=pos+transform.right*(footprintIndex%2==0?.113f:-.113f);
-                if(Physics.Raycast(point+Vector3.up*.27f,Vector3.down,out var hit,.8f,~0,QueryTriggerInteraction.Ignore))
+                int contact=Mathf.FloorToInt(pose.normalizedTime*2);
+                bool left=(contact&1)!=0;
+                bool plant=lastContact!=contact;
+                lastContact=contact;
+                var point=pos+transform.right*(left?-.113f:.113f);
+                if(plant && Physics.Raycast(point+Vector3.up*.27f,Vector3.down,out var hit,.8f,~0,QueryTriggerInteraction.Ignore))
                 {
-                    if(hit.transform.name=="Shelf" && WorldRoute.Region(pos)!=6)
+                    var ground=WinterFoley.Underfoot(pos,player.Supplies.Winter.Inside);
+                    bool sock=left && player.Story.Trail.Hound.Missing;
+                    if(hit.transform.name=="Shelf" && ground==Tread.Snow)
                     {
                         prints[footprintIndex]=Matrix4x4.TRS(hit.point+hit.normal*.042f,
                             Quaternion.FromToRotation(Vector3.up,hit.normal)*transform.rotation*
-                                Quaternion.Euler(0,footprintIndex%2==0?6:-6,0),Vector3.one);
+                                Quaternion.Euler(0,left?-6:6,0),sock?Vector3.one*.81f:Vector3.one);
                         ages[footprintIndex]=9; footprintIndex=(footprintIndex+1)%prints.Length;
                     }
-                    boots.pitch=1+.12f*Mathf.Sin(pos.x*21+pos.z*13);
-                    boots.PlayOneShot(crunch,GameOptions.Current.effects*.35f);
+                    sound.Step(ground,left,actor.Speed,actor.IsCrouched,sock);
                 }
             }
         }
@@ -183,6 +179,6 @@ public sealed class PolarEvening : MonoBehaviour
     }
     void OnDestroy()
     {
-        Destroy(mesh); Destroy(sole); Destroy(additive); Destroy(track); Destroy(crunch);
+        Destroy(mesh); Destroy(sole); Destroy(additive); Destroy(track);
     }
 }
