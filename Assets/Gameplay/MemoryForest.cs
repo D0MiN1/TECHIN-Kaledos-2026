@@ -11,12 +11,15 @@ public sealed class MemoryForest : TrailStop
     WinterSound music;
     int flash=-1;
     int index,last=-1;
-    float show;
+    float show, response;
+    int answer=-1;
+    Transform viewpoint;
     public int Length { get; private set; }=3;
     public bool Open => world.Grove ? world.Grove.Open : !gate.gameObject.activeSelf;
     public override bool InArea=>!Open && Near;
     protected override void Build()
     {
+        viewpoint=Camera.main?Camera.main.transform:null;
         music=Player.GetComponent<WinterSound>();
         if(!world.Grove) gate=Part("Enchanted hedge",0,1.5f,4,10,3,.6f,new Color(.05f,.25f,.19f),true);
         for(int i=0;i<4;i++)
@@ -50,7 +53,7 @@ public sealed class MemoryForest : TrailStop
     public override void Tick(float dt)
     {
         if(Open) { if(world.Grove) world.Grove.Advance(dt); return; }
-        if(!Near) { if(inside) SetFlash(-1); inside=false; last=-1; return; }
+        if(!Near) { response=0; if(inside) SetFlash(-1); inside=false; last=-1; return; }
         if(!inside) { inside=true; Enter(); Replay(); }
         show=Mathf.Max(0,show-dt);
         float beat=(Length*.85f-show)/.85f;
@@ -63,6 +66,8 @@ public sealed class MemoryForest : TrailStop
         }
         if(show<=0 && touch>=0 && last!=touch)
         {
+            answer=touch;
+            response=.28f;
             if(music) music.TreeNote(touch);
             if(touch!=sequence[index])
             {
@@ -84,6 +89,7 @@ public sealed class MemoryForest : TrailStop
             }
         }
         last=touch;
+        response=Mathf.Max(0,response-dt);
     }
     void SetFlash(int current)
     {
@@ -111,9 +117,11 @@ public sealed class MemoryForest : TrailStop
         Folio.Line(new Vector2(47,y+44),new Vector2(197,y+44),1,Folio.Muted);
         for(int i=0;i<4;i++)
         {
-            var p=new Vector2(47+i*50,y+44);
+            int slot=viewpoint && viewpoint.right.x<0 ? 3-i : i;
+            var p=new Vector2(47+slot*50,y+44);
             Folio.Gem(p,18,Folio.Ink);
             if(flash==i) Folio.Star(p,17,Folio.Gold);
+            else if(response>0 && answer==i) Folio.Star(p,15,Folio.Mint);
             else Folio.Gem(p,8,Folio.Muted);
         }
     }
