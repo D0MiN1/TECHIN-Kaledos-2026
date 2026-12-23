@@ -32,7 +32,10 @@ public sealed class TwistedSign : TrailStop
         if(contact && !touching)
         {
             Enter(); Remaining=4;
-            Hint("Kairė ↔ dešinė · 4 s","Left ↔ right · 4 s");
+            if(world.Hound?.LoseScent(6)==true)
+                Hint("Kairė ↔ dešinė · 4 s. Ženklas suklaidino ir šunį!",
+                    "Left ↔ right · 4 s. The sign fooled the hound too!");
+            else Hint("Kairė ↔ dešinė · 4 s","Left ↔ right · 4 s");
         }
         else if(Remaining>0)
         {
