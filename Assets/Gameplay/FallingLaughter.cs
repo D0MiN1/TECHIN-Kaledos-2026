@@ -56,7 +56,8 @@ public sealed class FallingLaughter : TrailStop
         {
             if(!Near) return;
             Enter(); Age=0;
-            Hint("Žiūrėk po kojomis! Venk auksinių dėmių.","Watch your step! Dodge the gold marks.");
+            Hint(world.Watch?.Peace==true?"Oloje dar aidi juokas. Stebėk sniegą!":"Žiūrėk po kojomis! Venk auksinių dėmių.",
+                world.Watch?.Peace==true?"Laughter still echoes in the cave. Watch the snow!":"Watch your step! Dodge the gold marks.");
         }
         float old=Age;
         Age=Mathf.Min(8,Age+dt);
@@ -64,9 +65,19 @@ public sealed class FallingLaughter : TrailStop
         {
             float delay=i/3*1.02f;
             float t=Age-delay;
-            if(i%3==0 && old<=delay && Age>delay) laugh.PlayOneShot(laugh.clip,GameOptions.Current.effects);
+            if(i%3==0 && old<=delay && Age>delay)
+            {
+                laugh.pitch=1.09f-.09f*(i/3);
+                laugh.PlayOneShot(laugh.clip,GameOptions.Current.effects);
+            }
             var part=letters[i];
             warnings[i].gameObject.SetActive(t>=0 && t<1.6f);
+            if(t>=0 && t<1.6f)
+            {
+                float u=Mathf.Clamp01(t/1.55f);
+                warnings[i].localScale=new Vector3(2.3f,.065f,1.4f)*(1.28f-.28f*u);
+                Tint(warnings[i],Color.Lerp(Gold,Red,u*u));
+            }
             part.gameObject.SetActive(t>=0 && t<5);
             var pos=part.position;
             pos.y=center.y+Mathf.Max(1.05f,8-11*Mathf.Pow(Mathf.Max(0,t-.8f),2));
@@ -79,10 +90,14 @@ public sealed class FallingLaughter : TrailStop
                 v.TakeDamage(.07f);
             }
         }
-        if(Age>=8)
+        // The last impact decides the dodge. Leave the obstacles standing as cover
+        // without asking a successful runner to wait for them to disappear.
+        const float lastImpact=2*1.02f+1.55f;
+        if(hits==0 && Age>=lastImpact && !Story.HasEvent("challenge-14.completed")) Complete();
+        if(Age>=8 && hits!=0)
         {
-            if(hits==0) Complete();
-            else { hits=0; Age=-1; }
+            hits=0; Age=-1;
+            if(Near) Hint("Aidas grįžta. Pasitrauk iš raudonų žymių.","Another echo. Step off the red marks.");
         }
     }
     public override string Capture() => JsonUtility.ToJson(new State{elapsed=Age,collisions=hits});
