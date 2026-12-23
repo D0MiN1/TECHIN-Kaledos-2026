@@ -9,6 +9,24 @@ public sealed class FallingIcicle : MonoBehaviour
     public IcicleChallenge challenge;
     // The root marks the impact point. The authored spike is one metre long.
     public Transform spike;
+    Transform warning;
+    void ShowStrike()
+    {
+        if(!player || !player.Story || !player.Story.Trail || !player.Story.Trail.Route) return;
+        if(!warning)
+        {
+            var trail=player.Story.Trail;
+            warning=trail.Group("Fracture",transform.position+Vector3.up*.067f);
+            for(int i=0;i<6;i++)
+            {
+                var turn=Quaternion.Euler(0,60*i,0);
+                var crack=trail.Detail(warning,"Fissure",turn*Vector3.forward*.36f,
+                    new Vector3(.052f,.025f,.24f),new Color(.14f,.31f,.57f),PrimitiveType.Cube);
+                crack.localRotation=turn*Quaternion.Euler(0,18,0);
+            }
+        }
+        warning.localScale=Vector3.one*(State==Phase.Shaking?Mathf.Lerp(1.85f,1,elapsed):1);
+    }
     public string rockId;
     public Phase State { get; private set; }
     float elapsed;
@@ -35,6 +53,7 @@ public sealed class FallingIcicle : MonoBehaviour
             if (Mathf.Abs(feet.y) > 1.8f || feet.x*feet.x + feet.z*feet.z > challenge.triggerRadius*challenge.triggerRadius ||
                 !challenge.Available(hasEvent)) return;
             State = Phase.Shaking;
+            ShowStrike();
             player.Notify(player.T("Traška ledas virš tako!", "Ice is cracking overhead!"));
             if (player.Story) challenge.Encounter(hasEvent,player.Story.Record);
             return; // Give a full second from the frame of detection.
@@ -68,6 +87,8 @@ public sealed class FallingIcicle : MonoBehaviour
 
     void Pose()
     {
+        if(State is Phase.Shaking or Phase.Falling) ShowStrike();
+        else if(warning) warning.gameObject.SetActive(false);
         spike.gameObject.SetActive(State != Phase.Spent);
         float tilt = State == Phase.Shaking ? Mathf.Sin(elapsed*53f)*9f : 0;
         spike.localRotation = Quaternion.Euler(0,0,tilt);
