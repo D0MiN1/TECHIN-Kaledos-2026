@@ -10,6 +10,7 @@ public sealed class LostPenguins : TrailStop
     Transform parcel;
     int leg;
     public int Points { get; private set; }
+    int Cost=>Mathf.Max(1,Points/3);
     public bool Paid => Story.HasEvent("challenge-13.completed");
     protected override void Build()
     {
@@ -46,7 +47,7 @@ public sealed class LostPenguins : TrailStop
             Hint("Pirma suskambink varpu arba surink šukių.","Ring a bell or collect shards to earn points.");
             return;
         }
-        int cost=Mathf.Max(1,Points/3);
+        int cost=Cost;
         Points-=cost; Complete();
         Hint($"Pingvinai gavo dovaną · −{cost}",$"Penguins received a gift · −{cost}");
         Retire();
@@ -72,6 +73,14 @@ public sealed class LostPenguins : TrailStop
         if(guiding && (found || (leg==0 && (Player.transform.position-turn).sqrMagnitude<4.7f*4.7f)))
             leg=1;
         var goal=!guiding?bell+new Vector3(-2,0,-1.25f):leg==0?turn:center+new Vector3(-4.15f,0,-7.6f);
+        // The return gift is a one-off escort reward, even if the player saves at the island.
+        if(found && !Story.HasEvent("flock.thanks") &&
+           (birds[1].position-goal).sqrMagnitude<2.25f && (Player.transform.position-goal).sqrMagnitude<16)
+        {
+            Story.Record("flock.thanks");
+            Player.Supplies.Winter.Vitals.Heal(.18f);
+            Hint("Pingvinai pasidalijo vaistais · +18 % sveikatos","The flock shared a remedy · +18% health");
+        }
         clock+=dt;
         for(int i=0;i<birds.Length;i++)
         {
@@ -122,7 +131,7 @@ public sealed class LostPenguins : TrailStop
     }
     public override void Draw()
     {
-        if(Near && !Paid) WinterUI.Badge(new Rect(16,world.Route?150:54,270,30),Player.T("Kelionės taškai · ","Journey points · ")+Points);
+        if(Near && !Paid) WinterUI.Badge(new Rect(16,world.Route?150:54,270,30),Player.T($"Taškai {Points}  ·  Dovana {Cost}",$"Points {Points}  ·  Gift {Cost}"));
     }
     public override string Capture() => Points.ToString();
     public override void Restore(string json) { Points=int.Parse(json); if(Paid) Retire(); }
