@@ -15,6 +15,15 @@ public sealed partial class WorldRoute
     {
         for(int i=1;i<path.Length;i++) Line(path[i-1],path[i],width,color);
     }
+    static void GroveMark(Vector2 p,bool open)
+    {
+        var c=open?Mint:Rose;
+        Gem(p,15,Ink);
+        Chain(c,2,p+new Vector2(-6,6),p+new Vector2(-6,-1),p+Vector2.down*7,
+            p+new Vector2(6,-1),p+new Vector2(6,6));
+        if(!open) Line(p+new Vector2(-5,3),p+new Vector2(5,3),2,c);
+    }
+
     void DrawMap()
     {
         var old=GUI.matrix;
@@ -49,10 +58,12 @@ public sealed partial class WorldRoute
         Chain(Gold,2,Pin(1,20),Pin(-15,23),Pin(-16,34),Pin(-2,36));
         bool grove=story.HasEvent("challenge-15.completed");
         Chain(grove?Mint:Muted,2,Pin(-16,34),Pin(-13,46),Pin(-19,48),Pin(-32,45),Pin(-34,57),Pin(-37,63));
-        Gem(Pin(-13,46),9,grove?Mint:Rose);
+        GroveMark(Pin(-13,46),grove);
         Chain(Gold,3,Pin(0,53),Pin(26,60),Pin(29,78),Pin(17,102),Pin(0,107));
         Chain(Gold,2,Pin(-28,72),Pin(1,72),Pin(21,72),Pin(28,78));
-        Chain(Muted,1,Pin(-26,60),Pin(-44,73),Pin(-44,87),Pin(-17,102));
+        Chain(Muted,1,Pin(-26,60),Pin(-37,63),Pin(-44,73),Pin(-44,87),Pin(-33,94),Pin(-17,102));
+        Chain(Muted,1,Pin(29,78),Pin(38,86),Pin(25,96));
+        Chain(Muted,1,Pin(1,30),Pin(17,39),Pin(17,41),Pin(10,55));
         Chain(Gold,3,Pin(0,107),Pin(-8,112),Pin(-8,128),Pin(0,139),Pin(0,166),Pin(0,217));
         Chain(story.HasEvent("challenge-05.completed")?Gold:Muted,2,Pin(0,107),Pin(8,112),Pin(8,128),Pin(0,139));
         if(story.HasEvent("lift"))
@@ -96,7 +107,7 @@ public sealed partial class WorldRoute
         Text(552,326,308,34,player.T("Varpų sutartinė","The winter chord")+"   "+Voices+"/3",Heading,Gold);
         Text(552,373,306,76,Voices==3?player.T("Skamba visi trys varpai. Q rodo kryptį į artimiausią šukę.","All three bells are ringing. Q points to the nearest shard."):
             player.T("Ieškok trijų varpų ties žvaigždėmis. Kiekvienas sutrumpina aido laukimą trimis sekundėmis.","Seek the three bells marked by stars. Each cuts three seconds off the echo cooldown."),Copy,Snow);
-        Gem(new Vector2(561,465),9,grove?Mint:Rose);
+        GroveMark(new Vector2(561,465),grove);
         Text(582,452,305,26,grove?player.T("Lapių giraitė atvira","Hollow trail open"):
             player.T("Giraitę saugo keturios eglės","Four firs guard the hollow"),Copy,Snow);
         Gem(new Vector2(561,495),9,Mint);

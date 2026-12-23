@@ -8,6 +8,39 @@ using UnityEngine.TestTools;
 public class EchoTests
 {
     [UnityTest]
+    public IEnumerator EchoFollowsTheCutInsteadOfTheCliff()
+    {
+        EditorSceneManager.OpenScene("Assets/Scenes/MainWorld.unity");
+        yield return new EnterPlayMode();
+        yield return null;
+        var s=Object.FindAnyObjectByType<StoryCampaign>();
+        s.Begin();
+        yield return null;
+        var route=s.Trail.Route;
+        var player=s.GetComponent<MarketAdventure>();
+        for(int i=0;i<2;i++)
+        {
+            var bell=route.bells[i];
+            s.Trail.Move(bell.position-bell.forward*1.6f);
+            Physics.SyncTransforms();
+            bell.GetComponent<TrailAction>().Interact(player);
+            player.ReturnToWorld();
+        }
+        Assert.AreEqual(2,route.Voices);
+        var star=System.Array.Find(route.shards,n=>n.storyNode=="hoarfrost");
+        s.Trail.Move(star.transform.position+Vector3.forward*.94f);
+        Physics.SyncTransforms();
+        star.Interact(player);
+        Assert.IsTrue(s.HasShard("hoarfrost"));
+        s.Trail.Move(new Vector3(-8,0,81));
+        Assert.IsTrue(route.SoundCompass());
+        Assert.AreSame(route.bells[2],route.Bearing);
+        Assert.Less(route.EchoPoint(5).z,79,"Follow the bend south to the tunnel");
+        Assert.That(route.EchoPoint(13).z,Is.InRange(70f,74f));
+        yield return new ExitPlayMode();
+    }
+
+    [UnityTest]
     public IEnumerator RingEachBellOnceAndRestoreTheChord()
     {
         EditorSceneManager.OpenScene("Assets/Scenes/MainWorld.unity");

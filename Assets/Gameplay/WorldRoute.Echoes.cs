@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.AI;
 
 public sealed partial class WorldRoute
 {
@@ -9,7 +10,10 @@ public sealed partial class WorldRoute
     public Transform Bearing { get; private set; }
     public Vector4 Pulse { get; private set; }
     public float Cooldown { get; private set; }
-    float waveAge=9;
+    float waveAge=9, nextTrace;
+    readonly Vector3[] bends=new Vector3[64];
+    NavMeshPath trailPath;
+    int bendCount;
     Vector3 origin;
     AudioSource choir;
     AudioClip[] tones;
@@ -20,6 +24,7 @@ public sealed partial class WorldRoute
         if(bells==null || bells.Length!=3) return;
         foreach(var n in FindObjectsByType<SupplyTarget>(FindObjectsInactive.Exclude))
             if(n.kind==SupplyKind.Beacon) beacon=n;
+        trailPath=new NavMeshPath();
         gameObject.AddComponent<PolarEvening>().Initialize(this);
         choir=gameObject.AddComponent<AudioSource>();
         tones=new AudioClip[3];
@@ -129,6 +134,7 @@ public sealed partial class WorldRoute
             return false;
         }
         Cooldown=18-Voices*3; waveAge=0;
+        TraceEcho();
         var target=Bearing.GetComponent<SupplyTarget>();
         if(target && target.itemId=="shard")
         {
@@ -139,6 +145,32 @@ public sealed partial class WorldRoute
             if(i==0 || story.HasEvent(BellEvents[i])) choir.PlayOneShot(tones[i],GameOptions.Current.effects*.62f);
         return true;
     }
+    // Share the hound's walkable surface. The pulse follows turns without pointing through the ridge.
+    void TraceEcho()
+    {
+        nextTrace=.16f;
+        bendCount=0;
+        if(!HoundCourse.Project(transform.position,out var start) ||
+           !HoundCourse.Project(Bearing.position,out var end) ||
+           !NavMesh.CalculatePath(start,end,NavMesh.AllAreas,trailPath) ||
+           trailPath.status!=NavMeshPathStatus.PathComplete) return;
+        bendCount=trailPath.GetCornersNonAlloc(bends);
+    }
+
+    public Vector3 EchoPoint(float metres)
+    {
+        var p=transform.position;
+        if(bendCount<2) return Vector3.MoveTowards(p,Bearing.position,metres);
+        for(int i=1;i<bendCount;i++)
+        {
+            float length=Vector3.Distance(p,bends[i]);
+            if(metres<=length) return Vector3.MoveTowards(p,bends[i],metres);
+            metres-=length;
+            p=bends[i];
+        }
+        return p;
+    }
+
     void UpdateEchoes()
     {
         if(!choir) return;
@@ -147,6 +179,7 @@ public sealed partial class WorldRoute
         Cooldown=Mathf.Max(0,Cooldown-dt);
         if(Keyboard.current?.qKey.wasPressedThisFrame==true) SoundCompass();
         waveAge+=dt;
+        if(waveAge<4 && Bearing && (nextTrace-=dt)<=0) TraceEcho();
         Pulse=new Vector4(origin.x,origin.z,waveAge*6,Mathf.Clamp01(4-waveAge));
     }
 }

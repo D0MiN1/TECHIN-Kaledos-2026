@@ -157,11 +157,10 @@ public sealed class PolarEvening : MonoBehaviour
         Shader.SetGlobalVector(Wave,pulse);
         if(pulse.w>0 && route.Bearing)
         {
-            var dir=(route.Bearing.position-pos).normalized;
             for(int j=0;j<17;j++)
             {
                 float u=Mathf.Repeat(t*.55f+j/17f,1);
-                var p=pos+dir*(u*5)+Vector3.up*(.56f+.42f*Mathf.Sin(u*Mathf.PI));
+                var p=route.EchoPoint(u*5)+Vector3.up*(.56f+.42f*Mathf.Sin(u*Mathf.PI));
                 Spark(p,.27f,new Color(.32f,.82f,1)*((1-u)*pulse.w),.9f);
             }
         }
