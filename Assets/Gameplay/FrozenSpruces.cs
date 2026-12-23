@@ -8,7 +8,8 @@ public sealed class FrozenSpruces : TrailStop
     readonly Transform[] branches=new Transform[6];
     public float Age { get; private set; }=-1;
     bool struck;
-    static float Offset(int i)=>i/2*.18f;
+    bool reverse;
+    float Offset(int i)=>(reverse?2-i/2:i/2)*.18f;
     static float Side(int i)=>i%2==0?-1:1;
     static float Width(int i)=>3.42f+.38f*Mathf.Cos(i*4.3f);
     static float Lane(int i)=>i/2*2-2+.21f*Mathf.Sin(i*2);
@@ -30,6 +31,7 @@ public sealed class FrozenSpruces : TrailStop
         if(Age<0)
         {
             if(!Near || Mathf.Abs(Local.z)>5.5f || Mathf.Abs(Local.x)>4.1f) return;
+            reverse=Local.z>0;
             Enter(); Age=0;
             Hint("Šerkšnas bėga nuo šakos ant šakos…","Frost is racing along the boughs…");
         }
@@ -67,12 +69,12 @@ public sealed class FrozenSpruces : TrailStop
             }
         }
     }
-    public override string Capture() => JsonUtility.ToJson(new State{elapsed=Age,hit=struck});
-    [System.Serializable] class State { public float elapsed; public bool hit; }
+    public override string Capture() => JsonUtility.ToJson(new State{elapsed=Age,hit=struck,reverse=reverse});
+    [System.Serializable] class State { public float elapsed; public bool hit,reverse; }
     public override void Restore(string json)
     {
         var state=JsonUtility.FromJson<State>(json);
-        Age=state.elapsed; struck=state.hit;
+        Age=state.elapsed; struck=state.hit; reverse=state.reverse;
         if(Age>=0) Pose(Age,false);
     }
 }
