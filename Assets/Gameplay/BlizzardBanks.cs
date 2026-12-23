@@ -36,6 +36,11 @@ public sealed class BlizzardBanks : TrailStop
     }
     public override void Tick(float dt)
     {
+        if(Story.HasEvent("challenge-08.completed"))
+        {
+            if(Blocked) foreach(var bank in banks) bank.gameObject.SetActive(false);
+            return;
+        }
         var winter=Player.Supplies.Winter;
         if(Near && !occupied)
         {
@@ -63,7 +68,13 @@ public sealed class BlizzardBanks : TrailStop
                 if(cleared==1) Hint("Pusnys 1/2 · Dar vienas šuolis!","Banks 1/2 · One more jump!");
             }
         }
-        if(cleared==2 && p.z>3.7f) Complete();
+        if(cleared==2 && p.z>3.7f)
+        {
+            Complete();
+            foreach(var bank in banks) bank.gameObject.SetActive(false);
+            Hint("Vėjas atidengė taką. Šukė sužibo vakaruose prie keltuvo.",
+                "The wind has cleared the path. A shard glows west by the lift.");
+        }
         previous=p;
     }
 }
