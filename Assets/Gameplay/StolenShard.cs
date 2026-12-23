@@ -12,6 +12,7 @@ public sealed class StolenShard : TrailStop
     TrailAction catchUp;
     SupplyTarget shard;
     float elapsed;
+    readonly Transform[] sparks=new Transform[10];
     static readonly Vector3[] Route={new(29,0,86),new(28.6f,0,89.5f),new(25.1f,0,91.7f),new(24.4f,0,96.2f)};
 
     protected override void Build()
@@ -46,6 +47,14 @@ public sealed class StolenShard : TrailStop
         mesh.sharedMesh=shard.GetComponent<MeshFilter>().sharedMesh;
         prize.gameObject.AddComponent<MeshRenderer>().sharedMaterials=shard.GetComponent<MeshRenderer>().sharedMaterials;
         prize.localScale=Vector3.one*.64f;
+        for(int i=0;i<sparks.Length;i++)
+        {
+            float phase=(i+.5f)*3/sparks.Length;
+            int k=(int)phase;
+            var at=Vector3.Lerp(Route[k],Route[k+1],phase-k);
+            sparks[i]=world.Box("Stardust",at,Vector3.one*.092f,Gold);
+            sparks[i].gameObject.SetActive(false);
+        }
         Runner.gameObject.SetActive(false);
     }
 
@@ -56,7 +65,7 @@ public sealed class StolenShard : TrailStop
         {
             Enter();
             Pose();
-            Hint("Šešėlis pagriebė šukę! Vykis į šiaurę. Q padės rasti.","A shadow took the shard! Chase it north. Press Q to track.");
+            Hint("Šešėlis pagriebė šukę! Sek kibirkštimis į šiaurę.","A shadow took the shard! Follow the sparks north.");
         }
         return true;
     }
@@ -70,6 +79,17 @@ public sealed class StolenShard : TrailStop
         prize.gameObject.SetActive(!revealed);
         catchUp.enabled=!revealed && elapsed>=.55f;
         float phase=Mathf.Min(elapsed/1.26f,3);
+        for(int j=0;j<sparks.Length;j++)
+        {
+            var spark=sparks[j];
+            bool visible=Chasing && phase>(j+.5f)*3/sparks.Length;
+            if(spark.gameObject.activeSelf!=visible) spark.gameObject.SetActive(visible);
+            if(!visible) continue;
+            var p=spark.position;
+            p.y=.29f+.12f*Mathf.Sin(Time.time*3-j*.9f);
+            spark.position=p;
+            spark.rotation=Quaternion.Euler(45,Time.time*87+j*21,45);
+        }
         int i=Mathf.Min(2,(int)phase);
         Runner.position=Vector3.Lerp(Route[i],Route[i+1],phase-i)+Vector3.up*(.08f+.075f*Mathf.Sin(13*elapsed));
         Runner.forward=revealed?Vector3.back:Route[i+1]-Route[i];
