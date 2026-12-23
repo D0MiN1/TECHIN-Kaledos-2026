@@ -9,7 +9,10 @@ public sealed class RacingClock : TrailStop
     public bool HasPhoto=>Story.HasEvent("challenge-19.completed") && !Story.HasEvent("challenge-21.completed");
     public TrailAction Window {get;private set;}
     Transform door,hand,print;
-    float angle;
+    float angle, beat;
+    AudioSource escapement;
+    AudioClip tick;
+    bool alternate;
     protected override void Build()
     {
         var lacquer=new Color(.14f,.22f,.33f);
@@ -41,6 +44,20 @@ public sealed class RacingClock : TrailStop
         print=Part("Photograph",0,.846f,-.294f,.631f,.437f,.023f,Snow);
         Window=TrailAction.Attach(body,"Atverti laikrodžio langelį","Open clock window",Open);
         Window.focusOffset=new Vector3(0,-.15f,-.45f);
+        escapement=hand.gameObject.AddComponent<AudioSource>();
+        escapement.playOnAwake=false;
+        escapement.spatialBlend=1;
+        escapement.rolloffMode=AudioRolloffMode.Linear;
+        escapement.minDistance=2;
+        escapement.maxDistance=16;
+        var data=new float[1764];
+        for(int i=0;i<data.Length;i++)
+        {
+            float t=i/22050f;
+            data[i]=Mathf.Exp(-72*t)*(.44f*Mathf.Sin(7100*t)+.18f*Mathf.Sin(18500*t));
+        }
+        tick=AudioClip.Create("Escapement",data.Length,1,22050,false);
+        tick.SetData(data,0);
     }
 
     public void StartCurse()
@@ -73,12 +90,21 @@ public sealed class RacingClock : TrailStop
 
     public override void Tick(float dt)
     {
-        if(!Near || Player.BlocksMovement) return;
+        if(Local.sqrMagnitude>16*16 || Player.BlocksMovement) return;
+        if((beat-=dt)<=0)
+        {
+            beat=Window.enabled?.5f:1f;
+            alternate=!alternate;
+            escapement.pitch=alternate?1:.78f;
+            escapement.PlayOneShot(tick,GameOptions.Current.effects*.55f);
+        }
         angle=Mathf.Repeat(angle+dt*(Window.enabled?284:6),360);
         hand.localRotation=Quaternion.Euler(0,0,-angle);
     }
 
     // An original sepia print, drawn at UI resolution. The witness wears the cave mask.
+    public override void Dispose() { if(tick) Object.Destroy(tick); }
+
     public static void PrintPhoto()
     {
         Rect r=GUILayoutUtility.GetRect(260,143);
