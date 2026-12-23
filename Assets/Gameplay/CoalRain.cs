@@ -67,10 +67,20 @@ public sealed class CoalRain : TrailStop
             smoke[i].localScale=Vector3.one*Mathf.Min(t*3,3-t);
         }
     }
+    public float Soot
+    {
+        get
+        {
+            if(Age<=1 || Age>=4) return 0;
+            float distance=new Vector2(Local.x,Local.z).magnitude;
+            float density=Mathf.Lerp(.82f,.24f,Mathf.InverseLerp(1.7f,6,distance));
+            return density*Mathf.Clamp01(Mathf.Min((4-Age)*1.25f,(Age-1)*6));
+        }
+    }
     public override void Draw()
     {
         if(Age>1 && Age<4) WinterUI.Fill(new Rect(0,0,Screen.width,Screen.height),
-            new Color(.015f,.012f,.02f,Mathf.Min(.82f,Mathf.Min((4-Age)*.85f,(Age-1)*5))));
+            new Color(.015f,.012f,.02f,Soot));
     }
     public override string Capture() => Age.ToString("R",System.Globalization.CultureInfo.InvariantCulture);
     public override void Restore(string json) { Age=float.Parse(json,System.Globalization.CultureInfo.InvariantCulture); Pose(); }
