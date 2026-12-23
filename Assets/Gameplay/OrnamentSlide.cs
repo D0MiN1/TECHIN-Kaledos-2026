@@ -12,6 +12,7 @@ public sealed class OrnamentSlide : TrailStop
     readonly Transform[] balls=new Transform[3],flurry=new Transform[12],chips=new Transform[9];
     readonly Vector2[] velocity=new Vector2[3];
     readonly float[] wait=new float[3];
+    readonly Transform[] glints=new Transform[3];
     bool running;
     float burst=-1;
     Vector3 impact;
@@ -28,6 +29,8 @@ public sealed class OrnamentSlide : TrailStop
         }
         for(int i=0;i<balls.Length;i++)
         {
+            glints[i]=Part("Sliding glint",0,0,0,.32f,.048f,1.3f,Gold,false,PrimitiveType.Sphere);
+            glints[i].gameObject.SetActive(false);
             var ball=balls[i]=world.Group("Solstice bauble",center);
             world.Detail(ball,"Lacquer",Vector3.zero,Vector3.one*Radius*2,i==1?new Color(.02f,.56f,.59f):Red);
             world.Detail(ball,"Gilt equator",Vector3.zero,new Vector3(1.56f,.18f,1.56f),Gold);
@@ -58,6 +61,7 @@ public sealed class OrnamentSlide : TrailStop
         running=false;
         foreach(var b in balls) b.gameObject.SetActive(false);
         foreach(var puff in flurry) puff.gameObject.SetActive(false);
+        foreach(var light in glints) light.gameObject.SetActive(false);
     }
 
     System.Collections.IEnumerator Shatter()
@@ -112,7 +116,8 @@ public sealed class OrnamentSlide : TrailStop
         if(!b.gameObject.activeSelf)
         {
             wait[i]-=dt;
-            if(wait[i]>0) return;
+            // Give a climber who has already passed the last outcrop room to crest the ridge.
+            if(wait[i]>0 || Player.transform.position.z>153.6f) return;
             b.position=new Vector3(i==0?-.63f:i==1?.69f:0,11+Radius,156);
             b.gameObject.SetActive(true);
             velocity[i]=new Vector2(0,-5.7f);
@@ -138,7 +143,11 @@ public sealed class OrnamentSlide : TrailStop
             puff.gameObject.SetActive(p.y>141);
             puff.position=b.position+new Vector3((j-1.5f)*.38f,-.57f+.13f*Mathf.Sin(5*p.y+j),.27f+j*.14f);
         }
-        if(p.y<141) { b.gameObject.SetActive(false); wait[i]=.6f; return; }
+        if(p.y<141) { b.gameObject.SetActive(false); glints[i].gameObject.SetActive(false); wait[i]=.6f; return; }
+        var ahead=p+v*.29f;
+        glints[i].gameObject.SetActive(ahead.y>144 && Mathf.Abs(ahead.x)<4.2f);
+        glints[i].position=new Vector3(ahead.x,Height(ahead.y)+.08f,ahead.y);
+        glints[i].rotation=Quaternion.Euler(-22.62f,0,0)*Quaternion.Euler(0,Mathf.Atan2(v.x,v.y)*Mathf.Rad2Deg,0);
         var delta=Player.transform.position-b.position;
         delta.y=Mathf.Clamp(-delta.y,.33f,1.45f)+delta.y;
         if(delta.sqrMagnitude>1.08f*1.08f) return;
