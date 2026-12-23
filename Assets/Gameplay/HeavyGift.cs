@@ -14,7 +14,8 @@ public sealed class HeavyGift : TrailStop
     public int Stage=>rules.Stage(elapsed);
     public bool Carrying {get; private set;}
     public bool Delivered {get; private set;}
-    public float SpeedFactor=>Carrying?rules.Factor(Stage):1;
+    bool lit;
+    public float SpeedFactor=>Carrying ? Mathf.Lerp(rules.Factor(Stage),1,lit?.45f:0) : 1;
     public int Kg=>rules.initialKg+rules.addedKg*Stage;
 
     protected override void Build()
@@ -39,6 +40,7 @@ public sealed class HeavyGift : TrailStop
     }
     void UpdateWeight()
     {
+        lit=world.Bats.Charge>0;
         float load=Stage/(float)rules.steps;
         // The traveller mesh faces local -Z; use the controller's back in model space.
         parcel.localPosition=parcel.parent.name=="Waist"
@@ -47,12 +49,13 @@ public sealed class HeavyGift : TrailStop
         parcel.localScale=Vector3.one*(.77f+.37f*load);
         pulse=.45f;
         int speed=Mathf.RoundToInt(SpeedFactor*100);
-        statusLt=$"Dovana   {Kg} kg    ·    Greitis   {speed}%";
-        statusEn=$"Gift   {Kg} kg    ·    Speed   {speed}%";
+        statusLt=lit?$"Žibintas  ·  {Kg} kg  ·  {speed}%":$"Dovana   {Kg} kg    ·    Greitis   {speed}%";
+        statusEn=lit?$"Lamplight  ·  {Kg} kg  ·  {speed}%":$"Gift   {Kg} kg    ·    Speed   {speed}%";
     }
     public override void Tick(float dt)
     {
         if(!Carrying || Player.BlocksMovement || dt<=0) return;
+        if(lit!=(world.Bats.Charge>0)) UpdateWeight();
         if(Stage<rules.steps)
         {
             int before=Stage;
