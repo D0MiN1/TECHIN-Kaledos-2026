@@ -274,3 +274,15 @@ Integracijos testas patikrina visus 21 žurnalo įrašus, žaidimo atkūrimą, 1
 - 04, 06, 07, 08, 13 ir 15. Praėjo atitinkami šeši `Verify` testai. Pakeisti ženklai (`a777635`), pėdsakai (`eaacb4f`), netikra šukė ir raštelis (`47133e3`), pusnys (`4688825`), pingvinai ir priėjimas prie jų (`2c02682`, `b5d6d8e`), eglių šviesos ir sekos kartojimas (`8aab730`).
 - Dar septyni testai apėmė abi maršruto šakas, namų įėjimus, kamerą, judėjimą ir kritimą ant šlaito, sąveikos matomumą bei įrašo atkūrimą iki olos švyturio. Susiję pakeitimai `988de2d`, `1188dff` ir `063ae66`.
 - „MainWorld“ žaidimo lange patikrinta, kaip šuo [pagriebia batą prie stovyklos](World/CampHound.png) ir kaip [jį atsiimti tarp pingvinų](World/LakeCrowd.png). Atsiėmus batą vėl galima sąveikauti su pingvinais. Patikrintas pauzės langas ir eglių seka. Debesų kraštai sušvelninti pakeitimu `cf5b09c`.
+
+## 2026-12-22–23 · Miško takai ir trukdžių užuominos
+
+| Nr. | Pakeitimas | Patikra ir versija |
+|---|---|---|
+| 03 | Prie dirbtuvių anglys išlekia iš trijų kaminų. Po smūgio jos skyla, o dūmai trumpam aptemdo ekraną. | `VerifyCoalRain`, `CindersLeaveTheFurnacesAndLandOnTheTradeRoad` · `31144aa` |
+| 07 | Priėjus prie netikros šukės užuomina apie anglį neatsiranda. Užtrukus pagalba pasirodo tik po sąveikos. | `VerifyFalseStar` · `c273dbe` |
+| 11 | Rytiniame take šerkšnas ir šakų judėjimas iš anksto parodo, iš kurios pusės atskries adatos. Trys eglių poros šaudo paeiliui. | `VerifyFrozenSpruces` tikrina įspėjimą, šuolį, atkūrimą ir vienkartinę žalą · `d8ac5b1` |
+| 13 | Pasidalijus taškais vienas pingvinas nešasi dovaną. Būrys eina prie varpo, o jam suskambus veda iki Šerkšno šukės. Atsilikus palaukia. | `VerifyLostPenguins`, `GiftTurnsTheFlockIntoGuides`, `RecoverVisibleBootAmongPenguins` · `2e856fe` |
+| 15 | Keturios eglės turi skirtingas natas. Po trijų vis ilgėjančių sekų atsiveria abu Lapių giraitės vartai. Pėdsakai veda prie seno medžio ir šukės, šiaurinis išėjimas veda prie ežero. | `VerifyMemoryForest`, `MelodyOpensBothEndsOfTheForestTrail`, `RestoreWorldThenLightCaveBeacon` · `8ea2f9c`, `5c9f23c` |
+
+Per kelis šio atnaujinimo etapus praėjo 19 skirtingų tikslinių testų. Tarp jų buvo praėjimas tuneliu abiem kryptimis (`a7ad319`), aido kryptis prie uolos (`26bc396`) ir žingsnių bei vėjo garsų patikros (`849bc78`). Visas „Hardcore“ žygis po pakeitimų nekartotas. [Naujų takų vaizdai ir valdymas](World/README.md#du-nauji-takai).

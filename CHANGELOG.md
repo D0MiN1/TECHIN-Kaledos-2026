@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- Open a forest route from the four singing firs to Mirror Lake. Follow fox prints to the old tree. The eastern ridge now has a timber-lined passage between the lake and workshop.
+- Thin repeated set dressing across all seven areas, delay optional hints until after discovery and make the bell compass trace walkable turns.
+- Give the firs individual notes, stagger the eastern frost attack, fire coals from the forge and let the penguins lead players who share a gift.
+- Generate evolving stereo wind with shelter and weather response. Time 24 snow, ice, timber and stone footfalls to the animation and leave quiet intervals between bell phrases.
 - Keep the same hound on the trail from camp to the final encounter. It accelerates, navigates around obstacles, waits after returning a boot and persists across saves. Show its direction and let a visible, reachable boot take priority in a crowd.
 - Align solid scenery, door approaches and the defeat pose with the ground. Keep the camera clear of fir branches and preserve its heading when returning from a menu.
 - Clarify the lake tracks, penguins, reversed sign, decoy, blizzard banks and memory lights. Move prompts clear of the traveller, show the current area in the pause menu and soften storm clouds.

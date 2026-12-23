@@ -10,6 +10,12 @@ Iš [pagrindinio meniu](TitleBells.png) pateksi į [medžiotojų stovyklą](Hunt
 
 [Smūgis](Impact.png) trumpai nudažo ekraną raudonai. Likus [30 % sveikatos ar mažiau](LowHealth.png), kraštai lieka raudoni. Atverk krepšį su **I** ir panaudok vaistinėlę.
 
+## Du nauji takai
+
+- Nuo pirmojo varpo pasuk į vakarus prie keturių eglių. Stebėk šviesas ir klausykis natų. Kai melodija baigsis, paliesk egles ta pačia tvarka. Pakartok trijų, keturių ir penkių natų sekas. Prie varpelio paspaudęs **E** gali išklausyti seką dar kartą.
+- Atsivėrus [Lapių giraitei](HollowPath.png), sek pėdsakais iki seno medžio ir paimk šukę. Pro šiaurinius vartus išeisi link ežero. Laikydamas **M** [žemėlapyje](TrailAtlas.png) rasi giraitės arką ir matysi, ar kelias atviras.
+- Nuo pietinės ežero pakrantės sek rogių vėžėmis į [apšviestą tunelį](SledRoad.png). Juo pasieksi dirbtuves trumpesniu keliu. Kai pavyksta rasti praeinamą maršrutą, **Q** rodo artimiausią posūkį.
+
 ## Kelias iki paskutinės šukės
 
 - Laikas iki vidurnakčio bėga dvigubai greičiau. Prie archyvo rytinės pusės rask auksinį laikrodį ir atverk langelį su **E**. Nuotrauką gali vėl apžiūrėti žurnale su **J**.
@@ -20,6 +26,8 @@ Iš [pagrindinio meniu](TitleBells.png) pateksi į [medžiotojų stovyklą](Hunt
 - Surink kitas 11 šukių ir žibintu nubaidyk šikšnosparnius. Vakariniame olos pakraštyje paduok nuotrauką sargui su **E**. Atidarytoje dėžutėje perskaityk laišką, paimk paskutinę šukę ir prie šiaurinio kelrodžio pristatyk dovaną.
 
 ## Žygis be teleportacijų
+
+Toliau pateikti žygiai vyko iki Lapių giraitės ir tunelio atnaujinimo. Abu nauji takai patikrinti atskirai.
 
 Abu toliau aprašyti žygiai vyko prieš šuns persekiojimo visame žemėlapyje atnaujinimą. [Naujausios tikslinės patikros](../CHALLENGES.md#persekiojimo-ir-matomumo-patikra).
 

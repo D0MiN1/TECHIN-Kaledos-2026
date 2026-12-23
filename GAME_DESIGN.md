@@ -27,4 +27,6 @@ Bandomojoje `StoryTrial` scenoje visos 12 šukių laikinai sutelktos miestelio p
 
 „MainWorld“ žygis prasideda 20 val. prie medžiotojų laužo. Į šiaurę veda takas prie pirmo varpo. Pietryčiuose yra užrakinti miestelio vartai. Miške, prie ežero ir dirbtuvėse skambinant varpais paimamos trys rakto dalys. Su jomis žaidėjas atrakina vartus. Šukės pasirodo tik įvykdžius jų užduotis. Siūlomas pradinis balansas yra 240 žaidimo minučių. Iki Kūčių vidurnakčio reikia aplankyti abi miško atšakas, surinkti 12 tikrų šukių, nunešti sargo perduotą sunkėjančią dovaną iki olos kelrodžio ir įžiebti kelrodį olos gilumoje. Vakaruose galima apeiti ežerą, bet vienai šukei reikia pereiti brastą. Rytuose mėnulio diskas atrakina archyvą, atrakinus miestelį atsiveria ir trumpesnė ledo perėja. Viršutinė stotis atrakina grįžimą į miestelį. Prieš 50 metų įvykusio nutikimo paaiškinimas lieka atviras.
 
+Vakaruose keturios skambančios eglės saugo įėjimą į Lapių giraitę. Atkartojus melodiją atsiveria kelias pro seną medį į ežero pakrantę. Ežerą su dirbtuvėmis jungia tunelis. Maršrutą padeda atrasti pėdsakai, rogių vėžės ir varpų aidas. Užtrukus prie trukdžio pasirodo papildoma užuomina.
+
 [Žemėlapis ir vietų sąrašas](docs/World/README.md)
