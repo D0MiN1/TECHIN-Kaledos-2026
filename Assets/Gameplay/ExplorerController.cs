@@ -90,7 +90,13 @@ public sealed class ExplorerController : MonoBehaviour
                 adventure.Notify(adventure.T("Klampi pusnis · judėjimas ½", "Deep drift · half speed"));
                 if (adventure.Story) drift.Encounter(hasStoryEvent, adventure.Story.Record);
             }
-            else if (adventure.Story) drift.Complete(hasStoryEvent, adventure.Story.Record);
+            else if (adventure.Story)
+            {
+                drift.Complete(hasStoryEvent, adventure.Story.Record);
+                if (adventure.Story.Trail.Hound?.LoseScent(7)==true)
+                    adventure.Notify(adventure.T("Pusnis paslėpė pėdsakus. Šuo sulėtėjo.",
+                        "Powder buried your tracks. The hound has slowed."));
+            }
             inDeepSnow = covered;
         }
         float terrainFactor = covered ? StickySnowdrift.MovementFactor : 1f;
