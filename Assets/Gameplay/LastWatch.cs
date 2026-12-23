@@ -90,6 +90,12 @@ public sealed class LastWatch : TrailStop
             Hint("Reikia nuotraukos iš senojo dirbtuvių laikrodžio.","Find the photograph in the workshop clock.");
             return;
         }
+        if(!Story.HasEvent("warden.opening"))
+        {
+            Hint("Jis nesiklauso. Kai pašauks šunį, parodyk nuotrauką.",
+                "He cannot hear you. Show him the photo when he calls the hound.");
+            return;
+        }
         Enter();
         Complete();
         ResetAttack();
@@ -124,20 +130,40 @@ public sealed class LastWatch : TrailStop
         foreach(var c in clouds) c.gameObject.SetActive(false);
     }
 
-    void StartVolley(int index)
+    void StartVolley(int index,bool resume=false)
     {
         var p=Player.transform.position;
         volley=new Volley{ index=index, mark=new Vector3(p.x,11,p.z) };
         spike.gameObject.SetActive(index==0);
         coal.gameObject.SetActive(index==1);
         ring.gameObject.SetActive(index!=3);
-        ring.position=volley.mark+Vector3.up*.075f;
+        MarkStrike();
         foreach(var c in clouds)
         {
             c.gameObject.SetActive(false);
             world.Mist(c,index==2?Green:Color.black);
         }
-        if(index==3) world.Hound.Summon(3.6f);
+        if(index==3)
+        {
+            if(!resume) world.Hound.Summon(3.6f);
+            Story.Record("warden.opening");
+            if(!resume && world.Clock.HasPhoto)
+                Hint("Jis šaukia šunį. Dabar parodyk nuotrauką!","He is calling the hound. Show him the photo now!");
+        }
+        else if(!resume)
+        {
+            if(index==0) Hint("Varveklis virš galvos! Judėk aplink dėžutę.","Icicle overhead! Keep circling the box.");
+            if(index==1) Hint("Žarijos! Traukis iš oranžinio rato.","Hot coals! Leave the orange circle.");
+            if(index==2) Hint("Rūkas! Laikykis atokiau nuo žalio rato.","Mist! Stay clear of the green circle.");
+        }
+    }
+
+    void MarkStrike()
+    {
+        ring.position=volley.mark+Vector3.up*.075f;
+        float radius=volley.index switch {1=>2,2=>Mathf.Sqrt(1.78f),_=>1};
+        ring.localScale=new Vector3(radius*2,.048f,radius*2);
+        Tint(ring,volley.index switch {1=>new Color(1,.34f,.06f),2=>Green,_=>new Color(.44f,.9f,1)});
     }
 
     public override void Tick(float dt)
@@ -157,7 +183,6 @@ public sealed class LastWatch : TrailStop
         {
             Enter();
             StartVolley(0);
-            Hint("Smūgiai nepadės. Parodyk seną nuotrauką.","You cannot win by force. Offer the old photograph.");
         }
         blind=Mathf.Max(0,blind-dt);
         volley.age+=dt;
@@ -218,8 +243,9 @@ public sealed class LastWatch : TrailStop
         if(Peace || string.IsNullOrEmpty(json)) return;
         var v=JsonUtility.FromJson<Volley>(json);
         if(v==null || v.index<0 || v.index>3 || !float.IsFinite(v.age)) return;
-        StartVolley(v.index);
+        StartVolley(v.index,true);
         volley=v;
+        MarkStrike();
         blind=Mathf.Clamp(v.soot,0,2.6f);
         if(v.index==3) world.Hound.Summon(Mathf.Max(0,3.6f-v.age));
         if(v.attacked)

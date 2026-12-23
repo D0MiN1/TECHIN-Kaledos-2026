@@ -470,6 +470,19 @@ public class MainWorldTests
             Assert.IsTrue(s.Trail.Clock.HasPhoto);
             Place(-10,204,11);
             UseTarget(s.Trail.Watch.Guard);
+            Assert.IsFalse(s.Trail.Watch.Peace,"The opening attack cannot be skipped.");
+            s.Trail.Watch.Tick(.01f);
+            for(int wave=0;wave<3;wave++)
+            {
+                Assert.AreEqual(wave,s.Trail.Watch.Attack);
+                Place(wave%2==0?-12:-9,203,11);
+                s.Trail.Watch.Tick(1.45f);
+                Assert.Greater(s.transform.position.z,200,"Mist caught the traveller outside the marked radius.");
+                s.Trail.Watch.Tick(2.21f);
+            }
+            Assert.AreEqual(3,s.Trail.Watch.Attack);
+            Place(-10,204,11);
+            UseTarget(s.Trail.Watch.Guard);
             s.Trail.Watch.Tick(1);
             Assert.IsTrue(s.Trail.Watch.Letter.isActiveAndEnabled);
             Use("hearth");
