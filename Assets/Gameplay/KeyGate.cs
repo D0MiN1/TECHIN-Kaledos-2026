@@ -6,7 +6,8 @@ public sealed class KeyGate : TrailStop
     public override int Number => 5;
     readonly Transform[] pieces=new Transform[3];
     Transform gate;
-    public bool Locked => gate.gameObject.activeSelf;
+    float opening;
+    public bool Locked => gate.gameObject.activeSelf && opening<=0;
     public bool HasPiece(int i) => Story.HasEvent(ids[i]) ||
         (world.Route && Story.HasEvent(WorldRoute.BellEvents[i]));
     public int Count => (HasPiece(0)?1:0)+(HasPiece(1)?1:0)+(HasPiece(2)?1:0);
@@ -48,8 +49,15 @@ public sealed class KeyGate : TrailStop
             return;
         }
         Complete();
-        Sync();
-        Hint("Vartai atviri. Prie pietinių vartų paimk laišką.","Gate open. Read the letter at the south gate.");
+        if(world.Route)
+        {
+            opening=.001f;
+            gate.GetComponent<TrailAction>().enabled=false;
+            world.Player.GetComponent<WinterSound>()?.TreeNote(0);
+        }
+        else Sync();
+        Hint("Miestelis atsivėrė. Laiško ieškok raudonoje dėžutėje pietuose.",
+            "The village is open. Find the red postbox to the south.");
     }
 
     public void BellRang()
@@ -76,5 +84,16 @@ public sealed class KeyGate : TrailStop
         gate.gameObject.SetActive(world.Route ? !Story.HasEvent("challenge-05.completed") : Count<3);
     }
     public override void Restore(string json) => Sync();
-    public override void Tick(float dt) { }
+    public override void Tick(float dt)
+    {
+        if(opening<=0) return;
+        float before=opening;
+        opening+=dt;
+        for(int i=1;i<3;i++)
+            if(before<i*.17f && opening>=i*.17f) world.Player.GetComponent<WinterSound>()?.TreeNote(i);
+        gate.localPosition=Vector3.up*(4.1f*Mathf.SmoothStep(0,1,opening/1.12f));
+        if(opening<1.12f) return;
+        gate.gameObject.SetActive(false);
+        opening=0;
+    }
 }
