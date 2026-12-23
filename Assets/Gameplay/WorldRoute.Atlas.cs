@@ -105,7 +105,7 @@ public sealed partial class WorldRoute
         Text(552,178,306,110,Hint(),Copy,Snow);
         Line(new Vector2(552,305),new Vector2(862,305),1,Gold);
         Text(552,326,308,34,player.T("Varpų sutartinė","The winter chord")+"   "+Voices+"/3",Heading,Gold);
-        Text(552,373,306,76,Voices==3?player.T("Q veda prie šukės arba kitos užuominos.","Q leads to a shard or the next clue."):
+        Text(552,373,306,76,Voices==3?player.T("Q veda prie užuominų. Dėžutės valtinėje, pašte ir viršukalnėje trumpina laukimą.","Q follows clues. Music boxes in the boathouse, post office and summit shorten its wait."):
             player.T("Ieškok trijų varpų ties žvaigždėmis. Kiekvienas sutrumpina aido laukimą trimis sekundėmis.","Seek the three bells marked by stars. Each cuts three seconds off the echo cooldown."),Copy,Snow);
         GroveMark(new Vector2(561,465),grove);
         Text(582,452,305,26,grove?player.T("Lapių giraitė atvira","Hollow trail open"):

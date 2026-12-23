@@ -72,6 +72,7 @@ public sealed partial class WorldRoute : MonoBehaviour
     }
     void LateUpdate()
     {
+        UpdateSong();
         if(!player || player.BlocksMovement) return;
         // Also cover falls beyond the map rim and teleports into the locked zone.
         if(story.Trail.Gate.Locked && transform.position.z<17.8f)

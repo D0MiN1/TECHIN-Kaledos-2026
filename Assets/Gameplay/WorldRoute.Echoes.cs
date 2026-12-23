@@ -147,7 +147,7 @@ public sealed partial class WorldRoute
             player.Notify(player.T("Šukės dar nepasirodė. Tikrink J ir M.","No revealed shards here. Check J and M."));
             return false;
         }
-        Cooldown=18-Voices*3; waveAge=0;
+        Cooldown=18-Voices*3-Keepsakes; waveAge=0;
         TraceEcho();
         var target=Bearing.GetComponent<SupplyTarget>();
         if(target && target.itemId=="shard")
@@ -264,7 +264,7 @@ public sealed partial class WorldRoute
     void UpdateEchoes()
     {
         if(!choir) return;
-        if(!restored){SyncVoices();restored=true;}
+        if(!restored){SyncVoices();PlaceKeepsakes();restored=true;}
         float dt=Time.deltaTime;
         Cooldown=Mathf.Max(0,Cooldown-dt);
         if(Keyboard.current?.qKey.wasPressedThisFrame==true) SoundCompass();
