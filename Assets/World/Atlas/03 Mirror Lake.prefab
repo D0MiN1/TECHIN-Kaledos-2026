@@ -2282,6 +2282,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Wind pillow
       objectReference: {fileID: 0}
+    - target: {fileID: 7090952976026931117, guid: d8ea6252a464e9e42bba0fb89e5dbf90, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

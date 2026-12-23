@@ -48,7 +48,8 @@ internal static partial class Atlas
                 "Quill spruce"=>Crowded(trees,p,index==1 ? 2.92f:2.55f) ||
                     (index==1 && Abs(p.x-17.75f)<5 && p.z>31 && p.z<40),
                 "Candle reed" or "Rose hip spray"=>Crowded(sparse,p,3.8f),
-                "Wind pillow"=>cut || index is 2 or 3 && Abs(p.x)<6 && Abs(p.z-72)<3.15f || Crowded(sparse,p,3.14f),
+                "Wind pillow"=>cut || (index is 2 or 3 && Abs(p.x)<6 && Abs(p.z-72)<3.15f) ||
+                    (index==2 && (p-At(-33,94)).sqrMagnitude<9) || Crowded(sparse,p,3.14f),
                 "Snowcap boulder"=>cut || Crowded(sparse,p,3.62f),
                 "Basalt crown"=>cut,
                 "Clockwork"=>index==3 && p.z==76 && p.x>=35 && p.x!=39,
