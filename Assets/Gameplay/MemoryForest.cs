@@ -8,6 +8,7 @@ public sealed class MemoryForest : TrailStop
     readonly int[] sequence={2,0,3,1,2};
     Transform gate;
     TrailAction replay;
+    WinterSound music;
     int flash=-1;
     int index,last=-1;
     float show;
@@ -16,6 +17,7 @@ public sealed class MemoryForest : TrailStop
     public override bool InArea=>!Open && Near;
     protected override void Build()
     {
+        music=Player.GetComponent<WinterSound>();
         if(!world.Grove) gate=Part("Enchanted hedge",0,1.5f,4,10,3,.6f,new Color(.05f,.25f,.19f),true);
         for(int i=0;i<4;i++)
         {
@@ -40,7 +42,7 @@ public sealed class MemoryForest : TrailStop
         world.Detail(stand,"Bell",Vector3.up*1.214f,new Vector3(.37f,.29f,.37f),Gold);
         Ring(1.384f,.081f,.087f,Gold);
         Ring(1.451f,.127f,.048f,Red);
-        replay=TrailAction.Attach(stand,"Pakartoti seką","Replay sequence",Replay);
+        replay=TrailAction.Attach(stand,"Pakartoti melodiją","Replay melody",Replay);
         replay.focusOffset=Vector3.up*1.14f;
     }
     void Replay() { index=0; show=Length*.85f+.35f; }
@@ -61,9 +63,10 @@ public sealed class MemoryForest : TrailStop
         }
         if(show<=0 && touch>=0 && last!=touch)
         {
+            if(music) music.TreeNote(touch);
             if(touch!=sequence[index])
             {
-                Length=3; Replay(); Hint("Klaida · pradėk iš naujo","Mistake · start again");
+                Length=3; Replay(); Hint("Pasiklausyk pirmųjų trijų natų.","Listen for the first three notes again.");
             }
             else if(++index==Length)
             {
@@ -86,6 +89,7 @@ public sealed class MemoryForest : TrailStop
     {
         if(flash==current) return;
         flash=current;
+        if(current>=0 && music) music.TreeNote(current);
         for(int i=0;i<4;i++)
         {
             bool lit=flash==i;
@@ -97,15 +101,20 @@ public sealed class MemoryForest : TrailStop
     public override void Draw()
     {
         if(!Near || Open) return;
-        float y=world.Route?150:54;
-        WinterUI.Badge(new Rect(16,y,232,34),
-            (show>0?Player.T("Įsimink","Watch"):Player.T("Paliesk egles","Touch the trees"))+$" · {index}/{Length}");
-        // Echo the current light even when the treetop is above the third-person camera.
+        Folio.Prepare();
+        float y=world.Route?110:54;
+        WinterUI.Fill(new Rect(22,y,202,65),Folio.Ink);
+        string label=show>0?Player.T("Klausykis","Listen"):Player.T("Paliesk egles","Touch the firs");
+        Folio.Text(36,y+5,146,23,label,Folio.Copy,Folio.Snow);
+        Folio.Text(172,y+5,40,23,$"{index}/{Length}",Folio.Middle,Folio.Gold);
+        // Keep the four positions readable if the camera cannot see a treetop.
+        Folio.Line(new Vector2(47,y+44),new Vector2(197,y+44),1,Folio.Muted);
         for(int i=0;i<4;i++)
         {
-            var box=new Rect(16+i*59,y+35,55,29);
-            WinterUI.Fill(box,flash==i?WinterUI.Gold:WinterUI.Pine);
-            GUI.Label(box,(i+1).ToString(),flash==i?WinterUI.Selected:WinterUI.Button);
+            var p=new Vector2(47+i*50,y+44);
+            Folio.Gem(p,18,Folio.Ink);
+            if(flash==i) Folio.Star(p,17,Folio.Gold);
+            else Folio.Gem(p,8,Folio.Muted);
         }
     }
     public override string Capture() => Length.ToString();
