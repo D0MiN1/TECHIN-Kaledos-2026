@@ -62,7 +62,7 @@ public sealed partial class WorldRoute : MonoBehaviour
                     }
                     if(index==0 && !story.HasEvent("lift"))
                     {
-                        player.Notify(player.T("Atlaisvink stabdį viršuje.","Release the brake at the upper station."));
+                        player.Notify(player.T("Pirmiausia pereik tiltą į viršutinę stotį.","Cross the bridge to the upper landing first."));
                         return;
                     }
                     story.Record("lift");
@@ -83,6 +83,14 @@ public sealed partial class WorldRoute : MonoBehaviour
         }
         UpdateEchoes();
         var pos=transform.position;
+        // Reaching the upper landing unlocks the existing return trip. A failed
+        // riddle or mist crossing need not cost another full walk from camp.
+        if(!story.Trail.Gate.Locked && !story.HasEvent("lift") && pos.z>=130 && pos.y>=5.8f)
+        {
+            story.Record("lift");
+            player.Notify(player.T("Keltuvas veikia. Iš miestelio galėsi grįžti į perėją.",
+                "Lift online. You can now ride back from the village."));
+        }
         int next=Region(pos);
         if(next!=region)
         {

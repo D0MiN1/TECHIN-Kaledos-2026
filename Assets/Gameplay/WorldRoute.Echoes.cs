@@ -18,11 +18,13 @@ public sealed partial class WorldRoute
     AudioSource choir;
     AudioClip[] tones;
     SupplyTarget beacon;
+    SupplyTarget[] landmarks;
     bool restored;
     void StartEchoes()
     {
         if(bells==null || bells.Length!=3) return;
-        foreach(var n in FindObjectsByType<SupplyTarget>(FindObjectsInactive.Exclude))
+        landmarks=FindObjectsByType<SupplyTarget>(FindObjectsInactive.Include);
+        foreach(var n in landmarks)
             if(n.kind==SupplyKind.Beacon) beacon=n;
         trailPath=new NavMeshPath();
         gameObject.AddComponent<PolarEvening>().Initialize(this);
@@ -108,6 +110,11 @@ public sealed partial class WorldRoute
             Bearing=story.Trail.Shadow.Runner;
             player.Notify(player.T("Šešėlis bėga nuo dirbtuvių arkos į šiaurę.","Follow the shadow north from the workshop arch."));
         }
+        if(!Bearing && Region(origin)==3 && story.Trail.Clock.Window.enabled)
+        {
+            Bearing=story.Trail.Clock.Window.transform;
+            player.Notify(player.T("Klausykis tiksėjimo į rytus nuo archyvo.","Listen for ticking east of the archive."));
+        }
         if(!Bearing && story.Trail.Gate.Locked)
         {
             for(int i=0;i<bells.Length;i++)
@@ -120,6 +127,7 @@ public sealed partial class WorldRoute
             player.Notify(story.Trail.Gate.Count==3 ? player.T("Atrakink vartus.","Unlock the gate.") :
                 player.T("Skambink varpu ir paimk rakto dalį.","Ring the bell to take a key piece."));
         }
+        if(!Bearing && !story.Trail.Gate.Locked) FindNextLead();
         if(!Bearing && story.Trail.Watch.Ready && !story.Trail.Watch.Peace)
         {
             bool photo=story.Trail.Clock.HasPhoto;
@@ -128,6 +136,12 @@ public sealed partial class WorldRoute
                 player.T("Rask laikrodį rytinėje archyvo pusėje.","Find the clock east of the archive."));
         }
         if(!Bearing && story.FinaleOpen && beacon) Bearing=beacon.transform;
+        if(Bearing && story.HasEvent("lift") && !story.Trail.Gate.Locked && origin.z<31 && Bearing.position.z>=128)
+        {
+            Bearing=crossings[0];
+            player.Notify(player.T("Keltuvas miestelio šiaurės rytuose grąžins į perėją.",
+                "Ride the lift in the northeast of the village back to the pass."));
+        }
         if(!Bearing)
         {
             player.Notify(player.T("Šukės dar nepasirodė. Tikrink J ir M.","No revealed shards here. Check J and M."));
@@ -145,6 +159,73 @@ public sealed partial class WorldRoute
             if(i==0 || story.HasEvent(BellEvents[i])) choir.PlayOneShot(tones[i],GameOptions.Current.effects*.62f);
         return true;
     }
+    // After the gate opens, point at the closest unfinished lead in the valley
+    // before inviting the player to climb with a missing shard or photograph.
+    void FindNextLead()
+    {
+        float nearest=float.MaxValue;
+        string tip=null;
+        void Consider(Transform t,string lt,string en)
+        {
+            if(!t || !t.gameObject.activeInHierarchy) return;
+            float d=(origin-t.position).sqrMagnitude;
+            if(d>=nearest) return;
+            nearest=d;
+            Bearing=t;
+            tip=player.T(lt,en);
+        }
+        void Find(string node,string lt,string en)
+        {
+            foreach(var n in landmarks)
+                if(n && n.storyNode==node) Consider(n.transform,lt,en);
+        }
+        foreach(var n in shards)
+            if(n && n.isActiveAndEnabled && Region(n.transform.position)<4)
+                Consider(n.transform,"","");
+        if(story.Trail.Shadow.Chasing)
+            Consider(story.Trail.Shadow.Runner,"Sek šešėlio kibirkštimis.","Follow the shadow’s sparks.");
+        if(story.Trail.Clock.Window.enabled)
+            Consider(story.Trail.Clock.Window.transform,"Sustabdyk skubantį laikrodį.","Repair the racing clock.");
+        if(!story.HasEvent("challenge-15.completed"))
+            Consider(stations[15],"Klausykis eglių melodijos.","Listen for the singing firs.");
+        if(!story.HasEvent("challenge-06.completed"))
+            Consider(stations[6],"Brasta tarp krantų. Lipk tik ant žalių pėdsakų.","At the ford step only on the green tracks.");
+        if(!story.HasEvent("letter"))
+            Find("letter","Pietuose ieškok raudonos laiškų dėžutės.","Find the red postbox to the south.");
+        else if(!story.HasEvent("dial"))
+            Find("dial","Antspaudas ir diskas turi sutapti.","Match the dial to the seal.");
+        if(!story.HasEvent("stove"))
+        {
+            var bag=player.Supplies.Bag;
+            var rules=player.Supplies.Winter.Balance;
+            string item=bag.Count("wood")<rules.ignitionWood?"wood":
+                bag.Count("matches")<rules.ignitionMatches?"matches":null;
+            if(item==null) Find("stove","Įkurk krosnelę.","Light the stove.");
+            else foreach(var n in WorldTarget.Active)
+                if(n is SupplyTarget supply && supply.itemId==item && supply.quantity>0)
+                    Consider(supply.transform,item=="wood"?"Surink malkų krosnelei.":"Rask degtukų krosnelei.",
+                        item=="wood"?"Gather wood for the stove.":"Find matches for the stove.");
+        }
+        if(!story.HasEvent("archive")) Find("archive","Perskaityk archyvo įrašą.","Read the workshop ledger.");
+        if(!Bearing)
+        {
+            foreach(var n in shards)
+                if(n && n.isActiveAndEnabled) Consider(n.transform,"","");
+            if(!story.HasEvent("challenge-08.completed"))
+                Consider(stations[8],"Nuo tiltų peršok abi pusnis.","Jump both banks from the bridge side.");
+            if(!Bearing && !story.HasEvent("challenge-12.completed"))
+                Consider(stations[12],"Sargas laukia viršukalnėje.","Meet the keeper on the summit.");
+            if(!Bearing && !story.HasEvent("challenge-10.completed"))
+            {
+                bool lit=story.Trail.Bats.Charge>0;
+                Consider(lit?stations[10]:story.Trail.Bats.Lantern,
+                    lit?"Nešk šviesą prie šikšnosparnių.":"Pasiimk olos žibintą.",
+                    lit?"Carry the light to the bats.":"Take the cave lantern.");
+            }
+        }
+        if(!string.IsNullOrEmpty(tip)) player.Notify(tip);
+    }
+
     // Share the hound's walkable surface. The pulse follows turns without pointing through the ridge.
     void TraceEcho()
     {
@@ -160,6 +241,15 @@ public sealed partial class WorldRoute
     public Vector3 EchoPoint(float metres)
     {
         var p=transform.position;
+        // An echo through the middle of the ford or an active fog bank is unsafe.
+        // Leave the actual crossing to the visible tracks and the lantern.
+        if(Bearing==stations[6] && Mathf.Abs(p.x-Bearing.position.x)<5.5f && Mathf.Abs(p.z-Bearing.position.z)<6)
+            return p;
+        if(p.z>191 && p.z<200.5f && Bearing.position.z>=201)
+        {
+            float side=p.x<0?-1:p.x>0?1:Mathf.Sign(Bearing.position.x);
+            return Vector3.MoveTowards(p,new Vector3(6.6f*side,p.y,p.z<195.5f?195.5f:200.5f),metres);
+        }
         if(bendCount<2) return Vector3.MoveTowards(p,Bearing.position,metres);
         for(int i=1;i<bendCount;i++)
         {

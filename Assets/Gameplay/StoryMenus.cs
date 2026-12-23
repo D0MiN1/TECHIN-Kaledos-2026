@@ -122,8 +122,8 @@ public sealed partial class MarketAdventure
         }
         else
         {
-            Body(T("Gruodžio 23-iosios naktį Grinčas sudaužė kelrodę žvaigždę. Iki Kūčių vidurnakčio surink 12 šukių ir įžiebk kelrodį. Pirmąją užuominą rasi laiške prie vartų.",
-                "On the night of December 23 the Grinch shattered the guiding star. Recover 12 shards and light the beacon before midnight. Read the letter at the gate."));
+            Body(T("Gruodžio 23-iosios naktį Grinčas sudaužė kelrodę žvaigždę. Iki Kūčių vidurnakčio surink 12 šukių ir įžiebk kelrodį. Pirmasis varpas skamba į šiaurę nuo stovyklos.",
+                "On the night of December 23 the Grinch shattered the guiding star. Recover 12 shards and light the beacon before midnight. Listen for the first bell north of camp."));
             GUILayout.Space(10);
             if(GUILayout.Button(T("Naujas žaidimas   [Enter]","New game   [Enter]"),WinterUI.Selected)) StartJourney();
             GUI.enabled=Story.CanResume;
