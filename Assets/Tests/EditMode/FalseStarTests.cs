@@ -12,6 +12,8 @@ public class FalseStarTests : TrailFixture
         yield return new EnterPlayMode();
         yield return null;
         Open(7);
+        station.TimeHint(9);
+        Assert.IsFalse(station.NeedsHint,"The decoy must not be announced before it is touched.");
         var stop = (FalseStar)station;
         var player=story.GetComponent<MarketAdventure>();
         ProximityTarget.Nearest(story.transform,WorldTarget.Active,2).Interact(player);

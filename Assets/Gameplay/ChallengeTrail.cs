@@ -184,7 +184,11 @@ public sealed class ChallengeTrail : MonoBehaviour
     void LateUpdate()
     {
         if(Player.BlocksMovement) return;
-        foreach(var stop in stops) stop.Tick(Time.deltaTime);
+        foreach(var stop in stops)
+        {
+            stop.Tick(Time.deltaTime);
+            if(Route) stop.TimeHint(Time.deltaTime);
+        }
     }
     void OnGUI()
     {
@@ -193,7 +197,7 @@ public sealed class ChallengeTrail : MonoBehaviour
         foreach(var stop in stops) stop.Draw();
         if(Route)
         {
-            foreach(var stop in stops) if(stop.InArea && stop.DrawObjective()) break;
+            foreach(var stop in stops) if(stop.NeedsHint && stop.DrawObjective()) break;
             return;
         }
         var position=Player.transform.position;
@@ -223,6 +227,14 @@ public abstract class TrailStop
     protected virtual int Anchor=>Number;
     protected virtual Vector3 Location=>world.Station(Anchor);
     string entered,completed,objectiveLt,objectiveEn;
+    float nearbySeconds;
+    public void TimeHint(float dt)
+    {
+        if(!InArea) nearbySeconds=0;
+        else if(nearbySeconds<13 && Story.HasEvent(entered)) nearbySeconds+=dt;
+    }
+    // Leave discoveries to the player. Offer a single short hint if they linger.
+    public bool NeedsHint=>nearbySeconds>=8 && nearbySeconds<13;
     public bool DrawObjective()
     {
         if(objectiveLt==null || Story.HasEvent(completed)) return false;
@@ -239,8 +251,8 @@ public abstract class TrailStop
         foreach(var quest in Story.book.quests)
         {
             if(quest.events==null || Array.IndexOf(quest.events,completed)<0) continue;
-            objectiveLt=$"{Number:00}  ·  {quest.lt}";
-            objectiveEn=$"{Number:00}  ·  {quest.en}";
+            objectiveLt=world.Route ? quest.lt : $"{Number:00}  ·  {quest.lt}";
+            objectiveEn=world.Route ? quest.en : $"{Number:00}  ·  {quest.en}";
             break;
         }
         Build();
