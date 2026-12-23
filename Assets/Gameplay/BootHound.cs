@@ -11,7 +11,8 @@ public sealed class BootHound : TrailStop
     Transform dog,tail,boot,sock,stolen;
     TrailAction recover;
     Vector3 last,escape;
-    float gait,summoned;
+    float gait,summoned,searchTime;
+    public bool Searching=>searchTime>0 && !Missing && !pacified && summoned<=0;
     bool running,pursuing,pacified;
     float delay=5,elapsed,rest,fleeLeft,stalled;
     HoundCourse course;
@@ -71,9 +72,19 @@ public sealed class BootHound : TrailStop
         recover.enabled=missing;
     }
 
+    // Follow the same physical trail more slowly while trying to pick up the scent.
+    // Repeatedly stepping over a boundary must not keep the hound at bay forever.
+    public bool LoseScent(float seconds)
+    {
+        if(!Closing || summoned>0 || searchTime>0 || elapsed<5) return false;
+        searchTime=seconds;
+        elapsed=0;
+        return true;
+    }
     public void Summon(float seconds)
     {
         if(pacified) return;
+        searchTime=0;
         summoned=seconds;
         rest=0;
         tracks.Clear();
@@ -117,6 +128,7 @@ public sealed class BootHound : TrailStop
             Hint("Šuo seka tavo pėdomis ir greitėja!","The hound is on your trail and gaining speed!");
         }
         rest=Mathf.Max(0,rest-dt);
+        searchTime=Mathf.Max(0,searchTime-dt);
         if(Missing)
         {
             // If the player walks away, carry the boot after them instead of stranding it in another region.
@@ -145,8 +157,8 @@ public sealed class BootHound : TrailStop
                 tracks.Enqueue(pos);
             }
             while(tracks.Count>0 && (tracks.Peek()-dog.position).sqrMagnitude<.42f) tracks.Dequeue();
-            if(rest<=0) elapsed+=dt;
-            Speed=ChaseSpeed;
+            if(rest<=0 && !Searching) elapsed+=dt;
+            Speed=Searching?1.45f:ChaseSpeed;
             if(rest>0 && gap<5) Wait(pos,dt);
             else if(rest<=0 && gap<1.04f && CanReach(pos)) Steal();
             else
@@ -224,12 +236,12 @@ public sealed class BootHound : TrailStop
     {
         public Vector3 dog,goal,last;
         public bool missing,fleeing,pursuing,pacified;
-        public float seconds,elapsed,rest,delay,fleeLeft,yaw;
+        public float seconds,elapsed,rest,delay,fleeLeft,yaw,search;
         public Vector3[] trail;
     }
     public override string Capture()=>JsonUtility.ToJson(new Chase{
         dog=dog.position,goal=escape,missing=Missing,fleeing=running,seconds=summoned,trail=tracks.ToArray(),
-        last=last,pursuing=pursuing,pacified=pacified,delay=delay,elapsed=elapsed,rest=rest,
+        search=searchTime,last=last,pursuing=pursuing,pacified=pacified,delay=delay,elapsed=elapsed,rest=rest,
         yaw=dog.eulerAngles.y,fleeLeft=fleeLeft});
     public override void Restore(string json)
     {
@@ -244,8 +256,8 @@ public sealed class BootHound : TrailStop
         escape=state.goal; summoned=state.seconds;
         running=state.fleeing; fleeLeft=state.fleeLeft;
         delay=state.delay; pursuing=state.pursuing; pacified=state.pacified;
-        elapsed=state.elapsed; rest=state.rest;
-        Speed=pacified?0:ChaseSpeed;
+        elapsed=state.elapsed; rest=state.rest; searchTime=Mathf.Clamp(state.search,0,10);
+        Speed=pacified?0:Searching?1.45f:ChaseSpeed;
         tracks.Clear();
         course.Reset();
         last=state.last;
