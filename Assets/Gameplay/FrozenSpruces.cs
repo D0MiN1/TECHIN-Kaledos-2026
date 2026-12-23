@@ -8,14 +8,19 @@ public sealed class FrozenSpruces : TrailStop
     readonly Transform[] branches=new Transform[6];
     public float Age { get; private set; }=-1;
     bool struck;
+    static float Offset(int i)=>i/2*.18f;
+    static float Side(int i)=>i%2==0?-1:1;
+    static float Width(int i)=>3.42f+.38f*Mathf.Cos(i*4.3f);
+    static float Lane(int i)=>i/2*2-2+.21f*Mathf.Sin(i*2);
     protected override void Build()
     {
         for(int i=0;i<6;i++)
         {
-            float x=i%2==0?-3.8f:3.8f;
-            float z=i/2*2-2;
-            branches[i]=world.Spruce(center+new Vector3(x,0,z),.82f);
-            needles[i]=Part("Ice needle",x,1,z,.82f,.12f,.13f,Color.cyan);
+            float x=Side(i)*Width(i), z=Lane(i);
+            branches[i]=world.Spruce(center+new Vector3(x,0,z),.75f+.16f*Mathf.Sin(i*11));
+            needles[i]=world.Group("Ice needle",center+new Vector3(x,1,z));
+            var spike=world.Detail(needles[i],"Frost",Vector3.zero,new Vector3(.86f,.146f,.136f),new Color(.25f,.88f,1));
+            world.Detail(spike,"Glint",Vector3.up*.29f,new Vector3(.85f,.28f,.83f),Snow);
             needles[i].gameObject.SetActive(false);
         }
     }
@@ -25,28 +30,42 @@ public sealed class FrozenSpruces : TrailStop
         if(Age<0)
         {
             if(!Near || Mathf.Abs(Local.z)>5.5f || Mathf.Abs(Local.x)>4.1f) return;
-            Enter(); Age=0; Hint("Eglės stingsta! Peršok adatas.","Frost! Jump over the needles.");
-            foreach(var tree in branches) Tint(tree,Color.cyan);
+            Enter(); Age=0;
+            Hint("Šerkšnas bėga nuo šakos ant šakos…","Frost is racing along the boughs…");
         }
         float from=Age;
         Age=Mathf.Min(2,Age+dt);
-        for(int i=0;i<6;i++)
+        Pose(from,true);
+        if(Age>=2) Complete();
+    }
+
+    void Pose(float from,bool damage)
+    {
+        for(int i=0;i<branches.Length;i++)
         {
-            float side=i%2==0?-1:1;
+            float t=Age-Offset(i);
+            float side=Side(i);
+            if(t>=0)
+            {
+                var ice=Color.Lerp(Color.white,new Color(.43f,.85f,1),Mathf.SmoothStep(0,1,t*2));
+                Tint(branches[i],ice);
+                var bend=Mathf.Sin(Mathf.Clamp01(t/.68f)*Mathf.PI);
+                branches[i].rotation=Quaternion.Euler(0,branches[i].position.z*71,-side*bend*6);
+            }
             var spike=needles[i];
-            spike.gameObject.SetActive(Age>=.7f && Age<2);
-            float x=side*(3.8f-6*(Age-.7f));
-            var pos=new Vector3(x,.66f,i/2*2-2);
-            spike.position=center+pos;
-            if(!struck && Age>=.7f && Local.y<.8f && Mathf.Abs(Local.z-pos.z)<.43f &&
-                (Local.x-x)*side>=-.5f && Local.x*side<=4.3f-6*Mathf.Max(0,from-.7f))
+            spike.gameObject.SetActive(t>=.43f && t<1.63f);
+            float x=Width(i)-Mathf.Max(0,t-.65f)*8.2f;
+            spike.position=center+new Vector3(side*x,.66f,Lane(i));
+            spike.localScale=Vector3.one*Mathf.Clamp01((t-.43f)/.22f);
+            // Sweep only the segment travelled since the previous frame, including a slow frame at launch.
+            float last=Width(i)-Mathf.Max(0,from-Offset(i)-.65f)*8.2f;
+            if(damage && !struck && t>=.65f && from-Offset(i)<1.63f && Local.y<.8f &&
+                Mathf.Abs(Local.z-Lane(i))<.43f && Local.x*side>=Mathf.Max(x,Width(i)-8.2f*.98f)-.5f && Local.x*side<=last+.5f)
             {
                 struck=true;
-                var vitals=Player.Supplies.Winter.Vitals;
-                vitals.TakeDamage(.09f);
+                Player.Supplies.Winter.Vitals.TakeDamage(.09f);
             }
         }
-        if(Age>=2) Complete();
     }
     public override string Capture() => JsonUtility.ToJson(new State{elapsed=Age,hit=struck});
     [System.Serializable] class State { public float elapsed; public bool hit; }
@@ -54,6 +73,6 @@ public sealed class FrozenSpruces : TrailStop
     {
         var state=JsonUtility.FromJson<State>(json);
         Age=state.elapsed; struck=state.hit;
-        if(Age>=0) foreach(var tree in branches) Tint(tree,Color.cyan);
+        if(Age>=0) Pose(Age,false);
     }
 }
