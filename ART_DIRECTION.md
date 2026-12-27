@@ -10,7 +10,27 @@ Patvirtinta stilizuota 3D cel-shading kryptis. Veikėjo siluetas turi išlikti a
 - **Aplinka.** Atnaujintos eglės, pusnys, uolos, kristalai, žibintas, siuntos, malkos, pašto dėžutės ir lavinos žaisliukai. 17 takų naudoja miško takų kreives. Klampiose pusnyse per vidurį sniego mažiau, kad matytųsi veikėjo kojos. Fizinė sulėtėjimo zona išliko.
 - **Šukės.** Visų 12 šukių forma primena suskilusią kompaso rožę. Šukė pasirodo įvykdžius sąlygą ir sukasi apie vertikalią ašį. Sąveikos taškas lieka vietoje. Paėmus šukę kibirkščių lankas kyla virš keliautojo. Jis, žarijos ir nuo batų pakylantis sniegas naudoja tą patį efektų tinklelį.
 
-### Tikri „Unity Game View“ kadrai
+### Antroji modelių peržiūra
+
+Atnaujintas 91 likęs „MainWorld“ modelio tinklelis. Čia skaičiuojami unikalūs scenoje naudojami failai, įskaitant takų ir reljefo dalis. Pasikartojantys objektai dalijasi tuo pačiu tinkleliu.
+
+- Šešios trobelės turi skirtingus amatų ženklus. Sklendės, langinės, židinių apdaila ir audiniai dera su šiltomis langų spalvomis.
+- Raktų ženklai nurodo radimo vietas. Saulės spinduliai ir mėnulio fazės puošia nejudančią laikrodžių dalį. Rodyklės sukasi nepriklausomai.
+- Miško vartų šonuose uolos atsitraukia nuo medinių atramų. Lapės ženklas ant medžio atkartoja take matomus pėdsakus. Medinio tilto pakraščius žymi lynai ir kniedės, ledo tilto kraštus – kristalai.
+- „TrailSculptures“ papildytas 40 tinklelių. Jie naudojami muzikos dėžutėms, dirbtuvių laikrodžiui, dovanai, ledo ir sniego kliūtims, krintančioms raidėms, įspėjimams bei kitiems rekvizitams. Vienai pūgos užtvarai dabar pakanka vieno sniego paviršiaus vietoje 22 atskirų dalių.
+
+Po bazinių modelių generavimo meniu „TECHIN → Art“ naudoti „Finish landmarks and crossings“, „Finish homes and village“, „Finish Frostwood and hedges“ ir „Finish alpine terrain and caves“. Įrankiai tikrina pradinį viršūnių skaičių ir neprideda antro apdailos sluoksnio. Pakeitus apdailos geometriją pirmiausia reikia atkurti atitinkamo modelio bazę. Trukdžių rekvizitai generuojami per „Bake trail sculptures“.
+
+Antroje peržiūroje praėjo 32 skirtingi tiksliniai „Unity“ testai. Atskirai patikrinti 91 tinklelio indeksai, normalių ir spalvų masyvai bei medžiagų lizdai. Abu dangaus laikrodžiai telpa į 5 000 trikampių ribą. Saulės ciferblatas turi 4 744, mėnulio – 4 778 trikampius. Pradėjus žaidimą patikrinti 2 108 „MeshFilter“ komponentai su įjungtu atvaizdavimu, įtraukiant ir neaktyvių objektų komponentus. Nė vienam netrūko priskirtos medžiagos ar palaikomo šešėliavimo. Tai nėra kadrų dažnio matavimas.
+
+### Antrosios peržiūros kadrai
+
+| Dirbtuvių laikrodis | Miško vartai |
+| --- | --- |
+| [![Laikrodis](docs/World/Stage2ClockCase.png)](docs/World/Stage2ClockCase.png) | [![Vartai](docs/World/Stage2Branches.png)](docs/World/Stage2Branches.png) |
+| [![Pėdsakai](docs/World/Stage2Tracks.png)](docs/World/Stage2Tracks.png) | [![Pusnys](docs/World/Stage2BanksFinal.png)](docs/World/Stage2BanksFinal.png) |
+
+### Pirmosios peržiūros „Unity Game View“ kadrai
 
 | Stovykla prieš pakeitimus | Stovykla po pakeitimų |
 | --- | --- |
@@ -24,7 +44,7 @@ Kadrai daryti redaktoriaus „Play Mode“ režimu. Atskirų vietų apžiūrai n
 
 „TECHIN → Art“ meniu galima atskirai atnaujinti veikėjų modelius, keliautojo aprangą ir judesius, mišką, kelio objektus bei kelrodės šukę. Palikti esamus medžiagų lizdus ir kaulų pavadinimus. Keliautojo 13 dalių tinkleliuose suskaičiuota 11 566 viršūnės ir 18 088 trikampiai. Prieš etapą buvo 32 836 viršūnės ir 17 560 trikampių. Skaičiuota pagal „Assets/Toon/Courier“ modelius be pakartotinio kontūrų piešimo.
 
-Tikslinėse „Unity“ patikrose praėjo 30 skirtingų testų. Tarp jų buvo klipų sandūros, visų septynių teritorijų kameros patikra, abu maršrutai ir šlaitai, penki grafikos profiliai, trukdžių veikimas, šukės paėmimas bei išsaugoto pasaulio atkūrimas iki olos švyturio. Atskiro „Windows“ leidimo našumas šiame etape nematuotas.
+Per pirmąją peržiūrą tikslinėse „Unity“ patikrose praėjo 30 skirtingų testų. Tarp jų buvo klipų sandūros, visų septynių teritorijų kameros patikra, abu maršrutai ir šlaitai, penki grafikos profiliai, trukdžių veikimas, šukės paėmimas bei išsaugoto pasaulio atkūrimas iki olos švyturio. Atskiro „Windows“ leidimo našumas šiame etape nematuotas.
 
 ## Miestelio peržiūra
 

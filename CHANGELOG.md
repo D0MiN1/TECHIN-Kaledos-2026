@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Refine 91 remaining MainWorld mesh assets and add 40 baked trail meshes. Uncover the two forest arches, distinguish the six cabin trades and join each blizzard barrier into one contoured surface.
 - Refresh the cel-shaded courier, 12 motion clips, wildlife, sentries and quest props. Share baked sculpture meshes between moving parts and keep interaction anchors fixed.
 - Reshape woodland and mountain scenery, 17 paths and all 12 star rewards. Add polar lighting, ice reflections, drifting flakes, moving fire and collection effects. See the [Game View comparison](ART_DIRECTION.md).
 - Refine all 21 encounters across seven regions. The hound can lose the scent, tracks work from either shore and the first summit ascent unlocks the return lift after opening the village.
