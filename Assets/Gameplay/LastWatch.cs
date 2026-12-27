@@ -11,7 +11,8 @@ public sealed class LastWatch : TrailStop
     public TrailAction Guard {get;private set;}
     public TrailAction Letter {get;private set;}
     readonly Transform[] arms=new Transform[2],clouds=new Transform[7];
-    Transform lid,spike,coal,ring;
+    Transform lid,spike,coal,ring,mount;
+    Sprite photograph;
     float stance,blind;
     [System.Serializable] class Volley
     {
@@ -40,8 +41,10 @@ public sealed class LastWatch : TrailStop
         solid.center=Vector3.zero;
         solid.size=Vector3.one;
         lid=world.Figure(null,"Walnut lid",chest.position+new Vector3(0,.32f,.362f));
-        var paper=world.Figure(null,"Wax seal",center+new Vector3(1.321f,.714f,-.272f));
-        Letter=TrailAction.Attach(paper,"Skaityti laišką Seneliui","Read the letter to Santa",Read);
+        mount=world.Figure(lid,"Sepia mount",new Vector3(0,-.106f,-.361f));
+        mount.localRotation=Quaternion.Euler(-90,0,0);
+        var paper=world.Figure(null,"Wax seal",center+new Vector3(1.321f,.656f,-.272f));
+        Letter=TrailAction.Attach(paper,"Atversti Grinčo laišką","Read the Grinch’s letter",Read);
         spike=world.Figure(null,"Vault lance",center);
         coal=world.Figure(null,"Hot coal",center);
         coal.localScale=new Vector3(.79f,.784f,.74f);
@@ -58,9 +61,8 @@ public sealed class LastWatch : TrailStop
     void Read()
     {
         if(!Peace) return;
-        Story.Record("warden.letter");
-        Player.ReadLetter(Player.T("Seneli,\n\nPenkiasdešimt žiemų nešiojausi antrą nuotraukos pusę. Šiemet paliksiu duris praviras. Ateik vienas, kol dar neužgeso paskutinė šviesa.\n\nG.",
-            "Dear Santa,\n\nFor fifty winters I carried the other half of the photograph. This year I will leave the door ajar. Come alone, before the last light fades.\n\nG."));
+        Story.Record(WinterStory.LetterEvent);
+        Player.OpenKeepsake(false);
     }
 
     void Offer()
@@ -83,7 +85,7 @@ public sealed class LastWatch : TrailStop
         ResetAttack();
         world.Hound.StandDown();
         Guard.enabled=false;
-        Hint("Jis nuleido rankas. Prie šukės atsivėrė dėžutė.","He lowered his arms. A box opened beside the shard.");
+        Hint("Grinčas nuleido rankas. Dėžutėje prie šukės guli jo laiškas.","The Grinch lowered his arms. His letter lies in the box beside the shard.");
     }
 
     void Sync()
@@ -100,6 +102,26 @@ public sealed class LastWatch : TrailStop
             arms[i].localRotation=Quaternion.Euler((1-t)*(i==0?44:66),0,(i*2-1)*(12+(1-t)*13));
         lid.localRotation=Quaternion.Euler(110*t,0,0);
         Letter.gameObject.SetActive(stance>.61f);
+        if(stance>.61f && !photograph) MountPhoto();
+    }
+
+    // Only the open box needs a print. Reuse the workshop panel in the existing brass frame.
+    void MountPhoto()
+    {
+        var atlas=Resources.Load<Texture2D>("WinterMemories");
+        if(!atlas) return;
+        float size=atlas.width;
+        var region=new Rect(size*.01f,size*.63f,size*.48f,size*.30f);
+        photograph=Sprite.Create(atlas,region,new Vector2(.5f,.5f),region.width/.563f,0,SpriteMeshType.FullRect);
+        var paper=world.Group("Workshop photograph",new Vector3(0,.021f,-.035f),mount);
+        var print=paper.gameObject.AddComponent<SpriteRenderer>();
+        print.sprite=photograph;
+        print.color=new Color(.94f,.88f,.78f);
+    }
+
+    public override void Dispose()
+    {
+        if(photograph) Object.Destroy(photograph);
     }
 
     void ResetAttack()
