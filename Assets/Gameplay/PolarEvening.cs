@@ -29,6 +29,7 @@ public sealed class PolarEvening : MonoBehaviour
     readonly Matrix4x4[] prints=new Matrix4x4[36];
     readonly float[] ages=new float[36];
     Vector3 previous;
+    static readonly int Paws=Shader.PropertyToID("_HoundFoot");
     static readonly int Foot=Shader.PropertyToID("_TravellerFoot");
     static readonly int Ink=Shader.PropertyToID("_NightInk"), Wave=Shader.PropertyToID("_ChimeWave");
     public void Initialize(WorldRoute owner)
@@ -186,6 +187,13 @@ public sealed class PolarEvening : MonoBehaviour
         Shader.SetGlobalColor(Ink,ink);
         Shader.SetGlobalVector(Foot, new Vector4(pos.x,pos.y,pos.z,
             player.Story.State!=JourneyState.NewGame && body.isGrounded ? 1 : 0));
+        var dog=player.Story.Trail.Hound?.Dog;
+        if(dog && dog.gameObject.activeInHierarchy)
+        {
+            var ground=dog.position;
+            Shader.SetGlobalVector(Paws,new Vector4(ground.x,ground.y,ground.z,1));
+        }
+        else Shader.SetGlobalVector(Paws,Vector4.zero);
         Steps(pos,!player.BlocksMovement);
         count=0;
         Flourishes(pos,t);
@@ -260,6 +268,7 @@ public sealed class PolarEvening : MonoBehaviour
     {
         Shader.SetGlobalColor(Ink,Color.clear);
         Shader.SetGlobalVector(Foot,Vector4.zero);
+        Shader.SetGlobalVector(Paws,Vector4.zero);
         Shader.SetGlobalVector(Wave,Vector4.zero);
     }
     void OnDestroy()
