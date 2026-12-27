@@ -25,7 +25,10 @@ public sealed class FrostTracks : TrailStop
             {
                 world.Detail(foot,name+" rim",new Vector3(0,0,z),new Vector3(width+.065f,.025f,depth+.065f),
                     new Color(.035f,.26f,.26f));
-                world.Detail(foot,name,new Vector3(0,.015f,z),new Vector3(width,.023f,depth),new Color(.23f,1,.54f));
+                var tread=world.Figure(foot,name+" tread",new Vector3(0,.015f,z));
+                tread.name=name;
+                tread.localScale=new Vector3(width,.023f,depth);
+                Tint(tread,new Color(.23f,1,.54f));
             }
             Stamp("Heel",-.244f,.38f,.206f);
             Stamp("Sole",.145f,.514f,.45f);

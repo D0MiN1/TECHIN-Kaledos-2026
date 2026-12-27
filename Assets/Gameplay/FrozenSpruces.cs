@@ -20,8 +20,7 @@ public sealed class FrozenSpruces : TrailStop
             float x=Side(i)*Width(i), z=Lane(i);
             branches[i]=world.Spruce(center+new Vector3(x,0,z),.75f+.16f*Mathf.Sin(i*11));
             needles[i]=world.Group("Ice needle",center+new Vector3(x,1,z));
-            var spike=world.Detail(needles[i],"Frost",Vector3.zero,new Vector3(.86f,.146f,.136f),new Color(.25f,.88f,1));
-            world.Detail(spike,"Glint",Vector3.up*.29f,new Vector3(.85f,.28f,.83f),Snow);
+            world.Figure(needles[i],"Rime dart");
             needles[i].gameObject.SetActive(false);
         }
     }

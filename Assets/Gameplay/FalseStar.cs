@@ -21,8 +21,8 @@ public sealed class FalseStar : TrailStop
         coal=world.Group("Coal",center);
         for(int i=0;i<5;i++)
         {
-            var lump=world.Detail(coal,"Cinder",new Vector3(Mathf.Sin(i*2.4f)*.136f,.12f,Mathf.Cos(i*2.4f)*.11f),
-                new Vector3(.25f,.2f,.21f),Color.Lerp(Dark,Slate,i*.065f),PrimitiveType.Cube);
+            var lump=world.Figure(coal,"Cold cinder",new Vector3(Mathf.Sin(i*2.4f)*.136f,.12f,Mathf.Cos(i*2.4f)*.11f));
+            lump.localScale=new Vector3(.25f,.2f,.21f);
             lump.localRotation=Quaternion.Euler(i*4,i*51,11);
         }
         note=world.Group("Old paper",center+new Vector3(.87f,.055f,0));

@@ -10,10 +10,8 @@ public sealed class CoalRain : TrailStop
     {
         for(int i=0;i<3;i++)
         {
-            coal[i]=Part("Coal",i-1,8,0,.57f,.62f,.51f,Dark,false,PrimitiveType.Sphere);
-            var cinder=Part("Ember",0,0,0,.38f,.34f,.45f,new Color(1,.32f,.06f),false,PrimitiveType.Sphere);
-            cinder.SetParent(coal[i],true);
-            cinder.localPosition=new Vector3(.21f,.17f,0);
+            coal[i]=world.Figure(null,"Hot coal",center+new Vector3(i-1,8,0));
+            coal[i].localScale=new Vector3(.57f,.62f,.51f);
         }
         for(int i=0;i<9;i++)
         {

@@ -17,21 +17,10 @@ public sealed class FallingLaughter : TrailStop
             float z=(i/3-1)*3;
             var root=letters[i]=Part("CHA"[i%3].ToString(),x,8,z,1.7f,2.1f,.75f,Red,true);
             root.GetComponent<Renderer>().enabled=false;
-            void Bar(float dx,float dy,float w,float h,float angle=0)
-            {
-                var bar=Part("Glyph",x+dx,8+dy,z,w,h,.58f,Red);
-                bar.localRotation=Quaternion.Euler(0,0,angle);
-                bar.SetParent(root,true);
-            }
-            if(i%3==0) { Bar(-.66f,0,.33f,2); Bar(0,.84f,1.55f,.34f); Bar(0,-.84f,1.55f,.34f); }
-            else
-            {
-                bool a=i%3==2;
-                Bar(a?-.36f:-.62f,0,.32f,2,a?-19:0);
-                Bar(a?.36f:.62f,0,.32f,2,a?19:0);
-                Bar(0,-.12f,1.28f,.3f);
-            }
-            warnings[i]=Part("Landing mark",x,.055f,z,1.9f,.06f,1.25f,Gold,false,PrimitiveType.Sphere);
+            // The collider is scaled in world units. The baked lettering is already life sized.
+            var glyph=world.Figure(null,"Echo "+"CHA"[i%3],root.position);
+            glyph.SetParent(root,true);
+            warnings[i]=world.Figure(null,"Impact ring",center+new Vector3(x,.055f,z));
             root.gameObject.SetActive(false); warnings[i].gameObject.SetActive(false);
         }
         laugh=world.gameObject.AddComponent<AudioSource>();
