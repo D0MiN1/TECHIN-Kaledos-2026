@@ -8,4 +8,4 @@
 
 ## Pagrindinio pasaulio peržiūra
 
-2026-12-17 septynios teritorijos sujungtos „MainWorld“. Kitas žingsnis – ištisinis žygis klaviatūra, nuorodų ir išteklių balanso peržiūra pagal sudėtingumą. Baigus žaidimo turinį numatyta galutinė našumo patikra ir „Windows x64 Release“.
+2026-12-27 baigtas pirmasis pasirengimo išleidimui etapas. Peržiūrėtos septynios „MainWorld“ teritorijos ir [21 trukdis](docs/CHALLENGES.md). Patikrinta integracija iki pergalės, įrašo atkūrimas ir atskiri maršrutai. Ankstesnė „Hardcore“ pergalė užfiksuota prieš šiuos pakeitimus. Prieš išleidimą lieka ištisinė galutinės versijos patikra, našumo matavimai ir „Windows x64 Release“.

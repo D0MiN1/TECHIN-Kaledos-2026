@@ -286,3 +286,33 @@ Integracijos testas patikrina visus 21 žurnalo įrašus, žaidimo atkūrimą, 1
 | 15 | Keturios eglės turi skirtingas natas. Po trijų vis ilgėjančių sekų atsiveria abu Lapių giraitės vartai. Pėdsakai veda prie seno medžio ir šukės, šiaurinis išėjimas veda prie ežero. | `VerifyMemoryForest`, `MelodyOpensBothEndsOfTheForestTrail`, `RestoreWorldThenLightCaveBeacon` · `8ea2f9c`, `5c9f23c` |
 
 Per kelis šio atnaujinimo etapus praėjo 19 skirtingų tikslinių testų. Tarp jų buvo praėjimas tuneliu abiem kryptimis (`a7ad319`), aido kryptis prie uolos (`26bc396`) ir žingsnių bei vėjo garsų patikros (`849bc78`). Visas „Hardcore“ žygis po pakeitimų nekartotas. [Naujų takų vaizdai ir valdymas](World/README.md#du-nauji-takai).
+
+## 2026-12-23–27 · Pasaulio peržiūra prieš išleidimą, 01 etapas
+
+Numeriai nurodo anksčiau užregistruotus oficialius trukdžius. Toliau aprašyti jų patobulinimai. Maršrutų ir mechanikų patikros atliktos „Unity Editor“ su „MainWorld“ bei mažesnėmis bandymų scenomis.
+
+| Nr. | Kas pasikeitė | Patikra | Commit |
+|---|---|---|---|
+| 01 | Pusnyje greitis lieka perpus mažesnis. Išbridus persekiojantis šuo iki 7 s lėčiau ieško pėdsakų. | WalkRunAndCrouchAtHalfSpeedInOverlappingDrifts, šuns būsenos testas | a95407b |
+| 02 | Ledo įtrūkimai ant tako rodo vietą, į kurią po sekundės kris varveklis. | IcicleTests | ccc79f7 |
+| 03 | Anglis aptemdo ekraną. Pasitraukus nuo smūgio vietos dūmų poveikis mažėja. | CoalRainTests, ExpeditionTests | 0026759 |
+| 04 | Apverstas ženklas 4 s sukeičia kryptis, taip pat gali 6 s suklaidinti šunį. | VerifyTwistedSign, ExpeditionTests | ec687d2 |
+| 05 | Trys antspaudai suskamba, vartai pakyla per 1,12 s. | RestoreWorldThenLightCaveBeacon, WalkBothBranchesAndBothSlopes | d66aa03 |
+| 06 | Šviečiantys pėdsakai veda iš abiejų krantų. Įlūžus grįžtama į tą krantą, nuo kurio pradėta. | VerifyFrostTracks, ReverseCrossingReturnsToTheCorrectShoreAndPersists | e45d9db |
+| 07 | Užrašas prie anglies sieja dingusį parašą ir laikrodžio langelį. | VerifyFalseStar | 11f48e8 |
+| 08 | Po dviejų įskaitytų šuolių lieka atviras kelias, grįžus pūga iš naujo nesukeliama. | VerifyBlizzardBanks, RestoreWorldThenLightCaveBeacon | 78ff1e2 |
+| 09 | Žibintas nušviečia vieną iš dviejų rūko apėjimų. Kristalai atitraukti nuo tako. Susilietus su rūku ir toliau grįžtama į stovyklą. | WalkBothLampTrailsWithTheCharacterController, OnlyASafeCrossingAwardsTheObjectiveAndTheMistStaysDangerous | fcc10a9, 1bad82b, 860ae69 |
+| 10 | Uždegto žibinto šviesoje šikšnosparniai išsisklaido į abi puses. | VerifyCaveBats, ExpeditionTests | d378aec |
+| 11 | Šerkšno banga prasideda toje pusėje, iš kurios įžengia žaidėjas. | VerifyFrozenSpruces | fc434b7 |
+| 12 | Atsakymus galima rinktis ir klavišais 1–3. Sargas pasitraukia nuo tako. | VerifySnowKeeper, ExpeditionTests | 92bed45 |
+| 13 | Matoma dovanos kaina. Palydėjus būrį į salą ir paėmus šukę, pingvinai vieną kartą padeda atgauti iki 18 % sveikatos. | LostPenguinsTests | 2e01a61 |
+| 14 | Smūgio žymės parausta, juokas žemėja, sėkmė įskaitoma po paskutinio smūgio. | VerifyFallingLaughter, ExpeditionTests | a389d9f |
+| 15 | Žiburių eilė seka kameros pusę, matyti paskutinis prisilietimas. | MelodyOpensBothEndsOfTheForestTrail | 1ccafc2 |
+| 16 | Žibintui degant dovana vis sunkėja, bet greičio nuostolis sumažėja 45 %. Žibintui užgesus grįžta visa našta. | WeightPauseCheckpointAndOneDelivery, ExpeditionTests | 90d5632 |
+| 17 | Blyksnis sniege rodo žaisliuko kryptį po atšokimo. Ties keteros viršumi naujas žaisliukas neatsiranda žaidėjui prieš pat kojas. | OrnamentsBounceShatterAndCostOneLife | 627d814 |
+| 18 | Šuo seka ir pametęs kvapą. Kad jis vėl sulėtėtų, turi atsinaujinti persekiojimas. Būsena įrašoma. | HoundTracksStealsAndReturnsBoot, ExpeditionTests | 30fd68c |
+| 19 | Erdvėje girdimas tiksėjimas padeda rasti laikrodį. Atvėrus langelį tiksėjimas sulėtėja. | RepairRunningClockAndKeepPhoto | a36ab7e |
+| 20 | Pavogtos šukės kibirkštys žymi posūkius link bėgančio šešėlio. | ChasePreservesExactlyOneShard | 34e4f2e |
+| 21 | Spalvotos žymės rodo smūgių zonas. Kai po varveklio, anglies ir rūko pašaukiamas šuo, jau galima įteikti seną nuotrauką. | WardenRelentsOnlyForPhotograph, RestoreWorldThenLightCaveBeacon | cdee42a |
+
+Per etapą sėkmingai atlikti 33 skirtingi tiksliniai testai. Lentelėje nurodytos atitinkamų mechanikų patikros. Jos nevertina garso ar meninės kokybės. Nauji „ExpeditionTests“ ir vartų patikra įkelti su `08160c9`. Maršruto testai atskirais ruožais naudoja „CharacterController“. Kampanijos integracijos testas perkelia veikėją tarp užduočių, atkuria žygį su 8 šukėmis ir baigia jį su 12 šukių bei pristatyta dovana. Ankstesnio ištisinio „Hardcore“ žygio šioje versijoje nekartojome.

@@ -29,4 +29,6 @@ Bandomojoje `StoryTrial` scenoje visos 12 šukių laikinai sutelktos miestelio p
 
 Vakaruose keturios skambančios eglės saugo įėjimą į Lapių giraitę. Atkartojus melodiją atsiveria kelias pro seną medį į ežero pakrantę. Ežerą su dirbtuvėmis jungia tunelis. Maršrutą padeda atrasti pėdsakai, rogių vėžės ir varpų aidas. Užtrukus prie trukdžio pasirodo papildoma užuomina.
 
+Vėjo užpustytas takas ir apverstas ženklas padeda trumpam sulėtinti šunį. Trijose trobelėse paslėptos muzikos dėžutės atskleidžia istorijos nuotrupas ir sutrumpina aido laukimą. Jų ieškoti neprivaloma. Oloje žibintas trumpam sumažina dovanos poveikį greičiui ir parodo taką aplink rūką. Nuotrauką galima įteikti sargui pašaukus šunį po pirmųjų trijų atakų.
+
 [Žemėlapis ir vietų sąrašas](docs/World/README.md)

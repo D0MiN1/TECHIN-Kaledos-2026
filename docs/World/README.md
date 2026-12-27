@@ -16,6 +16,15 @@ Iš [pagrindinio meniu](TitleBells.png) pateksi į [medžiotojų stovyklą](Hunt
 - Atsivėrus [Lapių giraitei](HollowPath.png), sek pėdsakais iki seno medžio ir paimk šukę. Pro šiaurinius vartus išeisi link ežero. Laikydamas **M** [žemėlapyje](TrailAtlas.png) rasi giraitės arką ir matysi, ar kelias atviras.
 - Nuo pietinės ežero pakrantės sek rogių vėžėmis į [apšviestą tunelį](SledRoad.png). Juo pasieksi dirbtuves trumpesniu keliu. Kai pavyksta rasti praeinamą maršrutą, **Q** rodo artimiausią posūkį.
 
+## Ką verta atrasti pakeliui
+
+- Valtinėje prie ežero, miestelio pašte ir viršukalnės trobelėje rasi po [muzikos dėžutę](HiddenTune.png). Prieik prie kėdutės ir spausk **E**. Kiekviena nauja melodija atskleidžia užrašą ir viena sekunde sutrumpina **Q** aido laukimą. Pakartotinai prisukus tą pačią dėžutę tavo pranašumas nedidės.
+- Jei šuo jau įsibėgėjo, išbrisk iš pusnies arba rizikuok prisiliesti prie apsukto ženklo. Šuo trumpam sulėtės. Ženklas tau 4 sekundėms sukeis kairę ir dešinę.
+- Per ežerą gali eiti abiem kryptimis. Jei pingvinams duosi dovaną, sek paskui juos iki Šerkšno šukės. Salos pakraštyje sulauk būrio, kad pingvinai pasidalytų vaistais.
+- Atrakinus miestelį, **Q** padeda rasti tolesnę užduotį ar krosnelei trūkstamų atsargų. Perėjus tiltą ir pasiekus viršutinę aikštelę, atsirakina keltuvas. Jeigu rūkas ar sargas grąžins į pradžią, į perėją galėsi pakilti iš šiaurės rytinio miestelio kampo.
+
+Abu nauji vaizdai paimti iš „Unity Game View“. Patikrai veikėjas buvo pastatytas prie konkrečių objektų.
+
 ## Kelias iki paskutinės šukės
 
 - Laikas iki vidurnakčio bėga dvigubai greičiau. Prie archyvo rytinės pusės rask auksinį laikrodį ir atverk langelį su **E**. Nuotrauką gali vėl apžiūrėti žurnale su **J**.
@@ -23,7 +32,8 @@ Iš [pagrindinio meniu](TitleBells.png) pateksi į [medžiotojų stovyklą](Hunt
 - Namų dvivėres duris su **E** galima atverti ir užverti iš abiejų pusių.
 - Prie dirbtuvių arkos šešėlis pagriebia šukę. Vykis jį į šiaurę. **Q** rodo jo kryptį, **E** pradeda pokalbį.
 - Į kalną kopk stebėdamas nuo akmenų atšokančius žaisliukus. Vienas pataikymas užbaigia bandymą.
-- Surink kitas 11 šukių ir žibintu nubaidyk šikšnosparnius. Vakariniame olos pakraštyje paduok nuotrauką sargui su **E**. Atidarytoje dėžutėje perskaityk laišką, paimk paskutinę šukę ir prie šiaurinio kelrodžio pristatyk dovaną.
+- Sargui atsakyk pele arba klavišais **1–3**. Jo dovana sunkėja. Žibintas 8 sekundes padeda nešti dovaną, nubaido šikšnosparnius ir [nušviečia kelią pro rūką](LanternBend.png). Įžengus į rūką net po sėkmingo perėjimo grįžtama į stovyklą.
+- Surink 11 šukių ir pasiimk nuotrauką. Vakarinėje olos nišoje venk trijų smūgių. Kai sargas pašauks šunį, prieik prie sargo ir spausk **E**. Perskaityk laišką, paimk paskutinę šukę ir pro krintančias raides nunešk dovaną prie šiaurinio kelrodžio.
 
 ## Žygis be teleportacijų
 
@@ -58,7 +68,7 @@ Tai „Unity Game View“ kadrai iš atskirų bandymo vietų. Senesni vaizdai le
 
 ![Maršrutų schema](Map.svg)
 
-Miestelyje paimk degtukų ir malkų. Perskaityk laišką, pakalbėk su laiškanešiu ir užkurk laužą į vakarus nuo aikštės. Sek taką į mišką. Abiejuose slėniuose yra šukių, todėl aplankyk abu. Į kalną galima kilti vienu iš dviejų tiltų. Viršuje esantis keltuvas pirmiausia turi būti panaudotas nusileisti į miestelį. Po to jis veikia abiem kryptimis.
+Miestelyje paimk degtukų ir malkų. Perskaityk laišką, pakalbėk su laiškanešiu ir užkurk laužą į vakarus nuo aikštės. Sek taką į mišką. Abiejuose slėniuose yra šukių, todėl aplankyk abu. Į kalną galima kilti vienu iš dviejų tiltų. Pasiekus viršutinę aikštelę ir atrakinus miestelį, keltuvas veikia abiem kryptimis.
 
 ## Teritorijos ir „Unity Game View“
 
@@ -68,7 +78,7 @@ Miestelyje paimk degtukų ir malkų. Perskaityk laišką, pakalbėk su laiškane
 |---|---|---|---|---|
 | [Miestelis](01-Village.png) | gate, ember | Laiškas ir laužas. Žarijos šukė pasirodo įžiebus ugnį. | 05 | 832473d |
 | [Miškas](02-Forest.png) | split-stone, fox-track | Rytuose perskilęs akmuo, vakaruose eglių seka. Paskambink miško varpu. | 01, 04, 11, 15, 18 | fc8af81 |
-| [Ežeras](03-Lake.png) | blue-ice, hoarfrost | Brasta iš pietų į šiaurę, sala ir ilgesnė vakarinė pakrantė. | 01, 06, 13 | e9eefec |
+| [Ežeras](03-Lake.png) | blue-ice, hoarfrost | Brasta abiem kryptimis, sala ir ilgesnė vakarinė pakrantė. | 01, 06, 13 | e9eefec |
 | [Dirbtuvės](04-Workshop.png) | old-dial, postmark | Mėnulio diskas atveria archyvą. Antrą šukę atskleidžia dirbtuvių varpas. | 03, 07, 19, 20 | 7131c52 |
 | [Perėjos](05-Pass.png) | deep-snow, moon | Medinis ir ledinis tiltas, šukės abipus tarpeklio viršutinės aikštelės. | 02, 08 | 93b0381 |
 | [Kalnas](06-Summit.png) | north | Sniego senis, observatorijos griuvėsiai ir pastogė. | 01, 12, 16, 17 | b8f1fe5 |

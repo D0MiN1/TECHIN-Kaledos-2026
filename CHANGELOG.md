@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Refine all 21 encounters across seven regions. The hound can lose the scent, tracks work from either shore and the first summit ascent unlocks the return lift after opening the village.
+- Add three optional music boxes, short narrative clues and echo guidance for unfinished objectives.
+- Reveal two walkable fog routes by lantern light. The final guardian now calls the hound after the ice, coal and mist attacks, opening the opportunity to offer the photograph.
 - Open a forest route from the four singing firs to Mirror Lake. Follow fox prints to the old tree. The eastern ridge now has a timber-lined passage between the lake and workshop.
 - Thin repeated set dressing across all seven areas, delay optional hints until after discovery and make the bell compass trace walkable turns.
 - Give the firs individual notes, stagger the eastern frost attack, fire coals from the forge and let the penguins lead players who share a gift.
