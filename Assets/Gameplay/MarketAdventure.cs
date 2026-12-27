@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 [DefaultExecutionOrder(-50)]
 public sealed partial class MarketAdventure : MonoBehaviour
 {
-    private enum Page { World, Menu, Bag, Skills, Talk, Chest, Letter, Journal }
+    private enum Page { World, Menu, Bag, Skills, Talk, Chest, Letter, Journal, Keepsake }
     private const string SaveKey = "TECHIN.WinterMarket.v1";
     private static readonly string[] EnglishSkills = { "Perception", "Dexterity", "Persuasion" };
     private static readonly string[] EnglishShops = { "Bakery", "Woodwork", "Wool Shop", "Tea House", "Candle Studio", "Toy Stall", "Tree Ornaments", "Christmas Post" };
@@ -55,12 +55,14 @@ public sealed partial class MarketAdventure : MonoBehaviour
     public void Notify(string message) { notice = message; noticeUntil = Time.unscaledTime + 3; }
     public void Talk(MarketVendor vendor) { speaker = vendor; result = ""; Switch(Page.Talk); }
     public void OpenChest(SupplyTarget source) { chest = source; Switch(Page.Chest); }
-    private bool dialogue, photograph;
-    public void ReadLetter(string text, bool spoken = false, bool photo = false) { photograph=photo; dialogue = spoken; letter = text; Switch(Page.Letter); }
+    private bool dialogue;
+    public void ReadLetter(string text, bool spoken = false) { dialogue = spoken; letter = text; Switch(Page.Letter); }
     private Page page;
     private readonly MarketDie rollDie = new MarketDie();
     private void OnDestroy()
     {
+        if(night) Destroy(night);
+        if(guidingStar) Destroy(guidingStar);
         winterHud.Dispose();
         rollDie.Dispose();
     }
@@ -92,6 +94,7 @@ public sealed partial class MarketAdventure : MonoBehaviour
             BeginDefeat();
             return;
         }
+        if (ReadingStory) { ReadInput(); return; }
         if (MenuInput()) return;
         if (Story) { Story.CheckEnd(); if(Story.State is JourneyState.NewGame or JourneyState.Victory or JourneyState.GameOver) return; }
         if (Supplies.Winter.Vitals.Ended) return;
@@ -172,6 +175,7 @@ public sealed partial class MarketAdventure : MonoBehaviour
     {
         WinterUI.Prepare();
         var winter = Supplies.Winter;
+        if(ReadingStory) { StorySpread(); return; }
         if(Story && Story.State==JourneyState.NewGame && Story.Trail && Story.Trail.Route)
         {
             TitleScreen();
@@ -239,7 +243,7 @@ public sealed partial class MarketAdventure : MonoBehaviour
         GUILayout.Label(page == Page.Talk ? Shop(speaker.stallId) : "TECHIN  /  2026", WinterUI.Kicker);
         string title = page == Page.Journal ? T("Žygio žurnalas","Journey journal") : page == Page.Menu ? (Story && Story.Trail && Story.Trail.Route ? Story.Trail.Route.AreaName : T("Pauzė","Paused")) :
             page == Page.Bag ? T("Inventorius","Inventory") :
-            page == Page.Chest ? T("Skrynia", "Chest") : page == Page.Letter ? (photograph ? T("Sena nuotrauka","Old photograph") : dialogue ? T("Laiškanešys","Courier") : T("Laiškas", "Letter")) :
+            page == Page.Chest ? T("Skrynia", "Chest") : page == Page.Letter ? (dialogue ? T("Laiškanešys","Courier") : T("Laiškas", "Letter")) :
             page == Page.Skills ? T("Gebėjimai","Skills") : MarketVendor.Names[speaker.stallId];
         GUILayout.Label(title, WinterUI.Title);
         scroll = GUILayout.BeginScrollView(scroll);
@@ -277,6 +281,8 @@ public sealed partial class MarketAdventure : MonoBehaviour
                 GUILayout.Label(T("Šukės · ","Shards · ") + Story.Count + "/12",WinterUI.Kicker);
                 if(Story.Trail.Clock?.HasPhoto==true && Action(T("Apžiūrėti seną nuotrauką","View old photograph")))
                     Story.Trail.Clock.ShowPhoto();
+                if(Story.HasEvent(WinterStory.LetterEvent) && Action(T("Atsiversti Grinčo laišką","Read the Grinch’s letter")))
+                    OpenKeepsake(false);
                 foreach(var q in Story.book.quests)
                     Body((Story.Complete(q) ? "✓ " : "○ ") + (q.optional ? T("Papildoma · ","Optional · ") : "") + T(q.lt,q.en));
                 foreach(var s in Story.book.shards)
@@ -302,7 +308,6 @@ public sealed partial class MarketAdventure : MonoBehaviour
         }
         else if (page == Page.Letter)
         {
-            if(photograph) RacingClock.PrintPhoto();
             Body(letter);
         }
         else if (page == Page.Skills)

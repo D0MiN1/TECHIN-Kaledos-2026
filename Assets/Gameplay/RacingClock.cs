@@ -65,9 +65,10 @@ public sealed class RacingClock : TrailStop
         ShowPhoto();
     }
 
-    public void ShowPhoto()=>Player.ReadLetter(Player.T(
-        "Prieš 50 metų. Kalėdų Senelis ir Grinčas prie kelrodžio. Laikrodis vėl eina teisingai. Pasiimk nuotrauką į olą.",
-        "Fifty years ago. Santa and the Grinch beside the beacon. The clock keeps time again. Take the print into the cave."),photo:true);
+    public void ShowPhoto()
+    {
+        if(HasPhoto) Player.OpenKeepsake(true);
+    }
 
     public override void Tick(float dt)
     {
@@ -83,42 +84,6 @@ public sealed class RacingClock : TrailStop
         hand.localRotation=Quaternion.Euler(0,0,-angle);
     }
 
-    // An original sepia print, drawn at UI resolution. The witness wears the cave mask.
     public override void Dispose() { if(tick) Object.Destroy(tick); }
 
-    public static void PrintPhoto()
-    {
-        Rect r=GUILayoutUtility.GetRect(260,143);
-        if(Event.current.type!=EventType.Repaint) return;
-        var paper=new Color(1,.928f,.778f);
-        var sepia=new Color(.324f,.202f,.18f);
-        var sky=new Color(.655f,.469f,.33f);
-        Vector2 At(float x,float y)=>new(r.center.x+x,r.y+y);
-        void Stroke(float x,float y,float a,float b,float w,Color tint)=>Folio.Line(At(x,y),At(a,b),w,tint);
-        Stroke(-113,71,113,71,136,paper);
-        Stroke(-106,67,106,67,113,sky);
-        for(int s=-1;s<=1;s+=2)
-        {
-            for(int j=0;j<3;j++)
-            {
-                Stroke(84*s,36+j*17,(68-j*5)*s,61+j*18,6,paper);
-                Stroke(84*s,36+j*17,(97+j*2)*s,61+j*18,6,paper);
-            }
-            Stroke(35*s,95,35*s,123,54,sepia);
-            Folio.Gem(At(35*s,75),42,sepia);
-        }
-        Stroke(-54,70,-33,34,13,sepia);
-        Stroke(-33,34,-13,58,11,sepia);
-        Stroke(-57,67,-13,67,8,paper);
-        Folio.Gem(At(-35,91),24,paper);
-        Folio.Gem(At(-13,56),10,paper);
-        Folio.Gem(At(35,76),29,sky);
-        for(int s=-1;s<=1;s+=2)
-        {
-            Stroke(35+11*s,60,35+18*s,35,6,paper);
-            Stroke(35+5*s,76,35+12*s,73,3,paper);
-        }
-        Folio.Star(At(0,26),12,paper);
-        Stroke(-7,106,5,109,6,paper);
-    }
 }
