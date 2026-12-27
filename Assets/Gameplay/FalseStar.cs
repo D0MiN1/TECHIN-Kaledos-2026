@@ -25,13 +25,9 @@ public sealed class FalseStar : TrailStop
             lump.localScale=new Vector3(.25f,.2f,.21f);
             lump.localRotation=Quaternion.Euler(i*4,i*51,11);
         }
-        note=world.Group("Old paper",center+new Vector3(.87f,.055f,0));
+        note=world.Figure(null,"Old parchment",center+new Vector3(.87f,.055f,0));
+        note.name="Old paper";
         note.localRotation=Quaternion.Euler(0,-16,0);
-        world.Detail(note,"Parchment",Vector3.zero,new Vector3(.63f,.019f,.44f),new Color(1,.86f,.62f),PrimitiveType.Cube);
-        for(int i=0;i<4;i++)
-            world.Detail(note,"Ink",new Vector3(-.04f,.012f,.125f-.068f*i),
-                new Vector3(i==3?.22f:.41f,.006f,.014f),Slate,PrimitiveType.Cube);
-        world.Detail(note,"Seal",new Vector3(.193f,.022f,-.122f),new Vector3(.108f,.026f,.108f),Red);
         var take=TrailAction.Attach(fake,"Paimti šukę","Take shard",()=>{
             Enter(); Sync(); Hint("Anglis! Šalia guli raštelis.","Coal! A note lies beside it.");
         });

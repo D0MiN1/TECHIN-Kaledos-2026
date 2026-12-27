@@ -31,14 +31,13 @@ public sealed class BootHound : TrailStop
         last=world.StartPoint;
         if(!HoundCourse.Project(center,out var den)) den=world.StartPoint;
         dog=world.Group("Bramble",den);
-        var cream=new Color(1,.79f,.51f);
         world.Figure(dog,"Russet coat");
         head=world.Figure(dog,"Bramble head",new Vector3(0,.847f,.374f));
         tail=world.Figure(dog,"Brush",new Vector3(0,.574f,-.41f));
         for(int i=0;i<4;i++) legs[i]=world.Figure(dog,i<2?"Forepaw":"Hindpaw",
             new Vector3(i%2==0?-.134f:.134f,.49f,i<2?.279f:-.274f));
         boot=Player.GetComponent<ExplorerController>().animator.transform.Find("Waist/Hip L/Knee L/Foot L");
-        sock=world.Detail(boot.parent,"Wool sock",boot.localPosition+new Vector3(0,-.045f,-.043f),new Vector3(.162f,.163f,.267f),cream);
+        sock=world.Figure(boot.parent,"Wool sock",boot.localPosition+new Vector3(0,-.045f,-.043f));
         stolen=Object.Instantiate(boot,head,false);
         stolen.localPosition=new Vector3(0,-.116f,.46f);
         stolen.localRotation=Quaternion.Euler(0,90,35);

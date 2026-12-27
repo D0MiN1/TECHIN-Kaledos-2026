@@ -22,7 +22,7 @@ public sealed class RacingClock : TrailStop
         world.Figure(body,"Regulator case",Vector3.down*1.29f);
         hand=world.Figure(null,"Regulator hands",center+new Vector3(0,2.034f,-.46f));
         door=world.Figure(null,"Pendulum hatch",center+new Vector3(-.44f,.851f,-.366f));
-        print=Part("Photograph",0,.846f,-.309f,.631f,.437f,.023f,Snow);
+        print=world.Figure(null,"Sepia mount",center+new Vector3(0,.846f,-.309f));
         Window=TrailAction.Attach(body,"Atverti laikrodžio langelį","Open clock window",Open);
         Window.focusOffset=new Vector3(0,-.15f,-.45f);
         escapement=hand.gameObject.AddComponent<AudioSource>();

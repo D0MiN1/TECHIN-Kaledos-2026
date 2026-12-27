@@ -26,7 +26,6 @@ public sealed class LastWatch : TrailStop
 
     protected override void Build()
     {
-        var teal=new Color(.067f,.349f,.304f);
         var body=world.Group("Warden of the hollow",center+new Vector3(0,0,1.39f));
         world.Figure(body,"Winter mask");
         for(int i=0;i<2;i++)
@@ -35,14 +34,11 @@ public sealed class LastWatch : TrailStop
         barrier.radius=.54f; barrier.height=2.65f; barrier.center=Vector3.up*1.325f;
         Guard=TrailAction.Attach(body,"Paduoti seną nuotrauką","Offer the old photograph",Offer);
         Guard.focusOffset=new Vector3(0,1.45f,-.589f);
-        var chest=Part("Keepsake box",1.321f,.319f,-.266f,.996f,.63f,.724f,teal,true);
-        for(int side=-1;side<=1;side+=2)
-        {
-            world.Detail(chest,"Gilt band",Vector3.up*(side*.424f),new Vector3(1.02f,.071f,1.02f),Gold,PrimitiveType.Cube);
-            world.Detail(chest,"Binding",Vector3.right*(side*.341f),new Vector3(.076f,1,1.04f),Dark,PrimitiveType.Cube);
-        }
-        world.Detail(chest,"Escutcheon",new Vector3(0,.271f,-.516f),new Vector3(.192f,.283f,.071f),Gold,PrimitiveType.Cube);
-        world.Detail(chest,"Keyhole",new Vector3(0,.283f,-.555f),new Vector3(.067f,.131f,.045f),Dark);
+        var chest=world.Figure(null,"Keepsake box",center+new Vector3(1.321f,.319f,-.266f));
+        chest.localScale=new Vector3(.996f,.63f,.724f);
+        var solid=chest.gameObject.AddComponent<BoxCollider>();
+        solid.center=Vector3.zero;
+        solid.size=Vector3.one;
         lid=world.Figure(null,"Walnut lid",chest.position+new Vector3(0,.32f,.362f));
         var paper=world.Figure(null,"Wax seal",center+new Vector3(1.321f,.714f,-.272f));
         Letter=TrailAction.Attach(paper,"Skaityti laišką Seneliui","Read the letter to Santa",Read);
@@ -51,7 +47,10 @@ public sealed class LastWatch : TrailStop
         coal.localScale=new Vector3(.79f,.784f,.74f);
         ring=world.Figure(null,"Impact ring",center);
         for(int i=0;i<clouds.Length;i++)
-            clouds[i]=Part("Smoke",0,0,0,1.28f,1.45f,1.32f,Green,false,PrimitiveType.Sphere);
+        {
+            clouds[i]=world.Figure(null,"Vault smoke",center);
+            clouds[i].localScale=new Vector3(1.28f,1.45f,1.32f);
+        }
         ResetAttack();
         Sync();
     }

@@ -35,7 +35,7 @@ public sealed class StolenShard : TrailStop
             float phase=(i+.5f)*3/sparks.Length;
             int k=(int)phase;
             var at=Vector3.Lerp(Route[k],Route[k+1],phase-k);
-            sparks[i]=world.Box("Stardust",at,Vector3.one*.092f,Gold);
+            sparks[i]=world.Figure(null,"Star spark",at);
             sparks[i].gameObject.SetActive(false);
         }
         Runner.gameObject.SetActive(false);
