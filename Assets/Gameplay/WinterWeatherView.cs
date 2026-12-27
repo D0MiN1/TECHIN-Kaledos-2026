@@ -23,7 +23,11 @@ public sealed class WinterWeatherView
         snow.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         var main = snow.main;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.startSize = new ParticleSystem.MinMaxCurve(.025f,.075f);
+        main.startSize = new ParticleSystem.MinMaxCurve(.027f,.094f);
+        main.startRotation = new ParticleSystem.MinMaxCurve(0,Mathf.PI);
+        var spin=snow.rotationOverLifetime;
+        spin.enabled=true;
+        spin.z=new ParticleSystem.MinMaxCurve(-1.3f,1.3f);
         main.startLifetime = 2.8f;
         main.startSpeed = 0;
         main.maxParticles = 500;
@@ -33,7 +37,9 @@ public sealed class WinterWeatherView
         var velocity = snow.velocityOverLifetime;
         velocity.enabled = true;
         velocity.space = ParticleSystemSimulationSpace.World;
-        velocity.y = -2.6f;
+        velocity.y = new ParticleSystem.MinMaxCurve(-3.3f,-2.14f);
+        velocity.z = new ParticleSystem.MinMaxCurve(-.41f,.36f);
+        velocity.x = new ParticleSystem.MinMaxCurve(-.29f,.31f);
         material = new Material(Resources.Load<Shader>("WinterFlake"));
         emitter.GetComponent<ParticleSystemRenderer>().sharedMaterial = material;
         snow.Play();
@@ -49,7 +55,8 @@ public sealed class WinterWeatherView
         var emission = snow.emission;
         emission.rateOverTime = inside ? 0 : weather.flakes * GameOptions.Current.particles;
         var velocity = snow.velocityOverLifetime;
-        velocity.x = weather.wind * .38f;
+        float wind=weather.wind*.38f;
+        velocity.x = new ParticleSystem.MinMaxCurve(wind-.38f,wind+.3f);
         if (inside) snow.Clear();
     }
 

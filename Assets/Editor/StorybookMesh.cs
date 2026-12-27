@@ -2,6 +2,7 @@ using System;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using static UnityEngine.Mathf;
 using UnityEngine.Rendering;
 using static StorybookMesh;
 
@@ -258,17 +259,62 @@ internal static partial class StorybookGrove
         return Asset("Wayfarer lantern",LanternMesh(),g=>ColliderBox(g,P(0,1.1f,0),P(.23f,2.2f,.23f)));
     }
 
-    static GameObject Shard()
+    [MenuItem("TECHIN/Art/Refresh waystar")]
+    static void RefreshWaystar()
+    {
+        magic=AssetDatabase.LoadAssetAtPath<Material>(Dir+"Verdigris starfire.mat");
+        gold=AssetDatabase.LoadAssetAtPath<Material>(Dir+"Old gold.mat");
+        var mesh=AssetDatabase.LoadAssetAtPath<Mesh>(Dir+"Waystar splinter.asset");
+        Splinter().Bake(mesh.name,mesh);
+        EditorUtility.SetDirty(mesh);
+        AssetDatabase.SaveAssets();
+    }
+
+    static StorybookMesh Splinter()
     {
         var b=new StorybookMesh();
-        b.Loft(magic,new[]{Ring(P(-.05f,.04f,0),.035f,.03f,5),Ring(P(0,.53f,0),.27f,.21f,5,.3f),
-            Ring(P(.18f,1.13f,0),.022f,.018f,5,.6f)},White,.35f);
-        for(int i=0;i<9;i++)
+        // Twinned facets set between two broken meridians. Keep the centre on the focus point.
+        var hub=P(0,.633f,0);
+        for(int i=0;i<8;i++)
         {
-            float a=(i*22+26)*Mathf.Deg2Rad, e=a+22*Mathf.Deg2Rad;
-            b.Beam(gold,P(.39f*Mathf.Cos(a),.63f+.34f*Mathf.Sin(a),.08f),
-                P(.39f*Mathf.Cos(e),.63f+.34f*Mathf.Sin(e),.08f),.022f,.018f,4);
+            float a=i*PI/4;
+            Vector3 Reach(float angle,float r)=>hub+P(Cos(angle),Sin(angle),0)*r;
+            var tip=Reach(a,i%2==1?.186f:i%4==0?.318f:i==2?.528f:.489f);
+            var left=Reach(a-PI/8,.124f);
+            var right=Reach(a+PI/8,.124f);
+            for(int side=-1;side<=1;side+=2)
+            {
+                var n=Vector3.forward*side;
+                var crown=hub+n*.169f;
+                b.Face(magic,n,White,crown,left,tip);
+                b.PaintLast(White,C("67adeb"),C("e6ffff"));
+                b.Face(magic,n,White,crown,tip,right);
+                b.PaintLast(White,C("dbfff2"),C("97cfff"));
+            }
         }
+        for(int half=0;half<2;half++)
+        {
+            Vector3 Arc(int j)
+            {
+                float a=half*PI+(j-7)*.177f;
+                return hub+P(.356f*Cos(a),.391f*Sin(a),.085f*Sin(a*2));
+            }
+            for(int j=0;j<14;j++)
+            {
+                var p=Arc(j);
+                b.Beam(gold,p,Arc(j+1),.018f,.018f,6);
+                if(j%2==1) b.Beam(gold,p,hub+(p-hub)*(j==7?1.31f:1.123f),.034f,.003f,5);
+            }
+            for(int j=0;j<=14;j+=14)
+                b.Shell(gold,new[]{(Ring(Arc(j),.046f,.046f,6),White)},
+                    Arc(j)-Vector3.up*.053f,Arc(j)+Vector3.up*.053f);
+        }
+        return b;
+    }
+
+    static GameObject Shard()
+    {
+        var b=Splinter();
         return Asset("Waystar splinter",b,g=>{var s=g.AddComponent<SupplyTarget>();s.itemId="shard";
             s.interactionOffset = Vector3.up * .62f; s.focusRenderer=g.GetComponent<Renderer>();});
     }
@@ -533,6 +579,7 @@ internal static partial class StorybookGrove
             throw new InvalidOperationException("Exit Play Mode before baking the slice.");
         snow=Pigment("Blue porcelain snow","e6ecff","928abf",.03f);
         ice=Pigment("Glacier ink","65a9c2","6981ae",.10f);
+        ice.SetFloat("_Glacier",1);
         rock=Pigment("Amethyst slate","8e82a0","8682ad",0);
         wood=Pigment("Honey larch","b7794f","9a7990",.04f);
         bark=Pigment("Ink bark","66505b","827ba5",0);

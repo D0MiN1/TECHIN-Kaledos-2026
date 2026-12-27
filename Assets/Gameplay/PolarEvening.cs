@@ -12,6 +12,12 @@ public sealed class PolarEvening : MonoBehaviour
     Mesh mesh,sole;
     Material additive,track;
     Light[] lights;
+    readonly System.Collections.Generic.List<(Transform flame, Light light, float power)> fires=new();
+    readonly (Vector3 point,float time,float speed)[] powder=new (Vector3,float,float)[4];
+    int puff;
+    float rewardAge=2;
+    Vector3 rewardOrigin;
+    StoryCampaign campaign;
     WorldRoute route;
     MarketAdventure player;
     CharacterController body;
@@ -31,6 +37,11 @@ public sealed class PolarEvening : MonoBehaviour
         player=GetComponent<MarketAdventure>();
         body=GetComponent<CharacterController>();
         lights=FindObjectsByType<Light>(FindObjectsInactive.Include);
+        foreach(var light in lights)
+            if(light.name=="Firelight" && light.transform.parent && light.transform.parent.name=="Embers")
+                fires.Add((light.transform.parent,light,light.intensity));
+        campaign=GetComponent<StoryCampaign>();
+        campaign.StoryEvent+=Celebrate;
         additive=new Material(Resources.Load<Shader>("EchoLight"));
         mesh=new Mesh{name="Polar lights"};
         mesh.MarkDynamic();
@@ -67,6 +78,62 @@ public sealed class PolarEvening : MonoBehaviour
         }
         count++;
     }
+    void Celebrate(string id)
+    {
+        if(!campaign.HasShard(id)) return;
+        rewardOrigin=transform.position+Vector3.up*.96f;
+        rewardAge=0;
+    }
+
+    // Reuse the halo batch for short-lived accents, without spawning emitters per step or pickup.
+    void Flourishes(Vector3 pos,float t)
+    {
+        var settings=GameOptions.Current;
+        float density=settings.toonAccents?settings.particles:0;
+        foreach(var fire in fires)
+        {
+            if(!fire.light || !fire.light.isActiveAndEnabled) continue;
+            var basePoint=fire.flame.position;
+            if((pos-basePoint).sqrMagnitude>900) continue;
+            float phase=t*6.4f+basePoint.x;
+            float wave=.12f*Mathf.Sin(phase)+.084f*Mathf.Sin(phase*1.73f);
+            fire.flame.localScale=new Vector3(1-wave*.36f,1+wave,1-wave*.36f);
+            fire.flame.localRotation=Quaternion.Euler(0,phase*5,Mathf.Sin(phase*.79f)*5);
+            fire.light.intensity=fire.power*(1+wave*.52f);
+            for(int j=0;j<Mathf.Min(10,density*8);j++)
+            {
+                float u=Mathf.Repeat(t*(.53f+.02f*j)+j*.391f,1);
+                var p=basePoint+new Vector3(.144f*Mathf.Sin(phase*.41f+j)+u*u*.284f,.3f+1.53f*u,.18f*Mathf.Cos(j*4+u*5));
+                Spark(p,.058f+.066f*(1-u),new Color(1,.372f,.046f)*(1-u),.14f);
+            }
+        }
+        if(rewardAge<1)
+        {
+            rewardAge=Mathf.Min(1,rewardAge+Time.deltaTime*1.19f);
+            float r=Mathf.Sin(Mathf.PI*rewardAge);
+            for(int j=0;j<Mathf.Min(21,density*16);j++)
+            {
+                float angle=j*2.4f+rewardAge*1.7f;
+                var dir=new Vector3(Mathf.Sin(angle),0,Mathf.Cos(angle));
+                var p=rewardOrigin+dir*(r*(.57f+.31f*Mathf.Sin(j*7)))+Vector3.up*(rewardAge*(1.9f+.39f*Mathf.Cos(j)));
+                Spark(p,.12f+.145f*r,(j%2==0?new Color(.98f,.54f,.1f):new Color(.31f,.89f,1))*r,.78f);
+            }
+        }
+        foreach(var step in powder)
+        {
+            if(step.speed<=0) continue;
+            float age=(t-step.time)*2.93f;
+            if(age>=1) continue;
+            for(int j=0;j<Mathf.Min(6,density*4);j++)
+            {
+                var dir=new Vector3(Mathf.Cos(2.4f*j),0,Mathf.Sin(2.4f*j));
+                var p=step.point+dir*((.081f+.249f*age)*step.speed)
+                    +Vector3.up*(.026f+age*(1-age)*(.49f+.052f*j)*step.speed);
+                Spark(p,.074f+.05f*age,new Color(.48f,.69f,.94f)*((1-age)*step.speed));
+            }
+        }
+    }
+
     void Steps(Vector3 pos,bool moving)
     {
         var step=pos-previous;
@@ -88,6 +155,8 @@ public sealed class PolarEvening : MonoBehaviour
                     bool sock=left && player.Story.Trail.Hound.Missing;
                     if(hit.transform.name=="Shelf" && ground==Tread.Snow)
                     {
+                        powder[puff]=(hit.point,Time.time,Mathf.Clamp01(actor.Speed/6));
+                        puff=(puff+1)%powder.Length;
                         prints[footprintIndex]=Matrix4x4.TRS(hit.point+hit.normal*.042f,
                             Quaternion.FromToRotation(Vector3.up,hit.normal)*transform.rotation*
                                 Quaternion.Euler(0,left?-6:6,0),sock?Vector3.one*.81f:Vector3.one);
@@ -119,6 +188,7 @@ public sealed class PolarEvening : MonoBehaviour
             player.Story.State!=JourneyState.NewGame && body.isGrounded ? 1 : 0));
         Steps(pos,!player.BlocksMovement);
         count=0;
+        Flourishes(pos,t);
         foreach(var light in lights)
         {
             if(!light || !light.isActiveAndEnabled || light.type!=LightType.Point ||
@@ -138,7 +208,11 @@ public sealed class PolarEvening : MonoBehaviour
         foreach(var n in route.shards)
         {
             if(!n.isActiveAndEnabled || (n.transform.position-pos).sqrMagnitude>900) continue;
-            Vector3 p=n.transform.position+Vector3.up*(.95f+.1f*Mathf.Sin(t*2));
+            // The local focus offset is vertical. Rotate around it without moving the pickup.
+            var node=n.transform;
+            float phase=t*1.52f+node.position.z;
+            node.localRotation=Quaternion.Euler(0,GameOptions.Current.toonAccents?34*Mathf.Sin(phase):0,0);
+            Vector3 p=node.position+Vector3.up*(.75f+.06f*Mathf.Sin(phase));
             Spark(p,1.8f,new Color(.06f,.53f,.41f),.86f);
             for(int j=0;j<5;j++)
             {
@@ -190,6 +264,7 @@ public sealed class PolarEvening : MonoBehaviour
     }
     void OnDestroy()
     {
+        if(campaign) campaign.StoryEvent-=Celebrate;
         Destroy(mesh); Destroy(sole); Destroy(additive); Destroy(track);
     }
 }
