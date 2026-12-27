@@ -11,6 +11,7 @@ public sealed class ChallengeTrail : MonoBehaviour
     public Vector3 StartPoint { get; private set; }
     public KeyGate Gate { get; private set; }
     public CaveBats Bats { get; private set; }
+    public EmeraldMist MistPass { get; private set; }
     public LastWatch Watch {get; private set;}
     public StolenShard Shadow {get; private set;}
     public RacingClock Clock {get; private set;}
@@ -99,7 +100,7 @@ public sealed class ChallengeTrail : MonoBehaviour
         Add(new FrostTracks());
         Add(new FalseStar());
         Add(new BlizzardBanks());
-        Add(new EmeraldMist());
+        Add(MistPass=new EmeraldMist());
         Add(Bats=new CaveBats());
         Add(new FrozenSpruces());
         Add(new SnowKeeper());

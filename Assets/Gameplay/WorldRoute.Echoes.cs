@@ -247,8 +247,11 @@ public sealed partial class WorldRoute
             return p;
         if(p.z>191 && p.z<200.5f && Bearing.position.z>=201)
         {
-            float side=p.x<0?-1:p.x>0?1:Mathf.Sign(Bearing.position.x);
-            return Vector3.MoveTowards(p,new Vector3(6.6f*side,p.y,p.z<195.5f?195.5f:200.5f),metres);
+            float side=story.Trail.MistPass.LitSide;
+            if(side==0) side=p.x<0?-1:p.x>0?1:Mathf.Sign(Bearing.position.x);
+            var corner=p.z<193?new Vector3(side,p.y,193):
+                new Vector3(EmeraldMist.OuterBend*side,p.y,Mathf.Abs(p.x)<8.45f?196.8f:200.55f);
+            return Vector3.MoveTowards(p,corner,metres);
         }
         if(bendCount<2) return Vector3.MoveTowards(p,Bearing.position,metres);
         for(int i=1;i<bendCount;i++)

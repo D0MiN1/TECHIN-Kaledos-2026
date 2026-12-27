@@ -8,6 +8,8 @@ public sealed class EmeraldMist : TrailStop
     const float Edge=2.4f;
     readonly Transform[] motes=new Transform[9];
     float lane;
+    public const float OuterBend=8.67f;
+    public float LitSide=>shining?lane:0;
     bool shining;
     float clock;
     bool crossing;
@@ -71,7 +73,7 @@ public sealed class EmeraldMist : TrailStop
         for(int i=0;i<motes.Length;i++)
         {
             float t=i/8f;
-            float x=lane*Mathf.Lerp(1,6.65f,Mathf.Clamp01(t*2.35f));
+            float x=lane*Mathf.Lerp(1,OuterBend,Mathf.Clamp01(t*2));
             motes[i].position=center+new Vector3(x,.26f+.087f*Mathf.Sin(6*clock-i),-5+t*7.55f);
             motes[i].rotation=Quaternion.Euler(0,clock*91+i*32,45);
         }

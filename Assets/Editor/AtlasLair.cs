@@ -22,7 +22,7 @@ internal static partial class Atlas
             Ridge(s*14,201,216,5);
             for(int i=0;i<7;i++)
             {
-                float z=181+i*6,x=s*(z<194?4:11+Sin(z)*2);
+                float z=181+i*6,x=s*(z<194?4:i==3?10.85f:11+Sin(z)*2);
                 Prop(i%2==0?"Aurora quartz":"Rime quartz",x,z,1.15f+.55f*Cos(i),i*17);
                 if(i%2==0) LightAt(Group("Aurora",x,z,1.8f),new Color(.14f,1,.49f),5,7);
             }
@@ -42,7 +42,7 @@ internal static partial class Atlas
         Render(Group("Crown of the hollow"),geode,"Geode fan");
         Mark(10,0,187); Mark(9,0,198); Mark(14,0,211);
         Crag(-6,201,2.1f,4,2.6f); Crag(6,203,2.5f,5,2);
-        Prop("Aurora quartz",-8,199,.68f);
+        Prop("Aurora quartz",-10.65f,197.7f,.68f);
         Shard("hearth",-10,204);
 
         Arch(0,219);
