@@ -5,7 +5,7 @@ using static StorybookMesh;
 
 internal static partial class Atlas
 {
-    // One vertex-painted mesh per articulated piece, all sharing the same brush material.
+    // One vertex-painted mesh per articulated piece, with brass split off in the toon pass.
     internal static void Tailor(Transform actor)
     {
         for(int i=actor.childCount-1;i>=0;i--)
@@ -37,10 +37,12 @@ internal static partial class Atlas
             wine=0x852037,hide=0x713925,tan=0xb65a31,sole=0x302336,skin=0xffb77d,hair=0x552632;
         void Shape(int color,float x,float z,params (float y,float w,float d)[] profile)
         {
-            var rings=new Vector3[profile.Length][];
+            // Continuous shading on cloth, with separate sharp bands for piping.
+            var rings=new (Vector3[],Color)[profile.Length];
+            int segments=profile[profile.Length/2].w<.085f?10:18;
             for(int i=0;i<rings.Length;i++)
-                rings[i]=Ring(P(x,profile[i].y,z),profile[i].w,profile[i].d,14);
-            b.Loft(cloth,rings,Dye(color),.09f);
+                rings[i]=(Ring(P(x,profile[i].y,z),profile[i].w,profile[i].d,segments),Dye(color));
+            b.Shell(cloth,rings,P(x,profile[0].y,z),P(x,profile[^1].y,z));
         }
         void Oval(int color,float x,float y,float z,float w,float h,float d)
         {
@@ -92,6 +94,22 @@ internal static partial class Atlas
             Rod(hide,P(s*.206f,.52f,-.132f),P(s*.145f,.14f,-.145f),.033f,.025f);
             Rod(hide,P(s*.138f,.12f,.292f),P(s*.138f,.405f,.308f),.022f,.023f);
             Oval(trim,s*.138f,.238f,.334f,.026f,.034f,.009f);
+            Oval(hide,s*.138f,.238f,.344f,.012f,.02f,.006f);
+            // Blanket rolls with a visible spiral at each end and running stitch along the flap.
+            for(int k=0;k<12;k++)
+            {
+                Vector3 Stitch(int j)
+                {
+                    float r=.052f-.0028f*j,a=j*PI*.24f;
+                    return P(s*.262f,.46f+r*Cos(a),.23f+r*Sin(a));
+                }
+                Rod(tan,Stitch(k),Stitch(k+1),.005f,.005f);
+            }
+            for(int k=0;k<4;k++)
+            {
+                float x=.022f+k*.028f;
+                Rod(light,P(s*x,.374f,.336f),P(s*(x+.013f),.377f,.336f),.0028f,.0028f);
+            }
         }
         Oval(wine,0,.55f,0,.307f,.104f,.241f);
         Oval(berry,0,.601f,-.015f,.29f,.087f,.249f);
@@ -114,6 +132,13 @@ internal static partial class Atlas
             Rod(wine,P(0,.063f,-.218f),P(s*.031f,.074f,-.216f),.005f,.004f);
             Oval(light,s*.223f,.143f,0,.046f,.084f,.09f);
             Oval(trim,s*.26f,.143f,0,.016f,.05f,.05f);
+        }
+        // Tapered locks break up the cap's circular hem from the gameplay camera.
+        for(int i=-3;i<=3;i++)
+        {
+            float a=i*.319f;
+            Vector3 Lock(float y,float r)=>P(r*Sin(a)+.008f*Sin(16*y),y,.032f+r*Cos(a));
+            Rod(i%2==0?hair:0x74353b,Lock(.225f,.189f),Lock(.047f+.019f*Cos(5*i),.198f),.053f,.009f);
         }
         Oval(skin,0,.12f,-.239f,.023f,.025f,.019f);
         Oval(berry,0,.325f,.022f,.255f,.16f,.268f);
@@ -141,6 +166,12 @@ internal static partial class Atlas
             Oval(sole,0,-.099f,-.052f,.114f,.033f,.181f);
             Oval(hide,0,-.037f,-.049f,.111f,.077f,.171f);
             Oval(tan,0,-.053f,-.152f,.095f,.049f,.073f);
+            Shape(0x925232,0,-.049f,(-.088f,.115f,.179f),(-.079f,.115f,.179f));
+            for(int j=0;j<3;j++)
+            {
+                float z=-.092f-.027f*j,y=.039f-.006f*j;
+                Rod(light,P(-.042f,y,z),P(.042f,y,z-.013f),.006f,.006f);
+            }
             var shoulder=Bone(waist,"Shoulder"+suffix,s*.273f,.465f,0);
             Oval(teal,0,-.088f,0,.112f,.194f,.123f);
             Oval(deep,0,-.18f,0,.104f,.049f,.113f);

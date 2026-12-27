@@ -41,28 +41,7 @@ internal static partial class Atlas
                         name=="Quill spruce" && materials[i]==snow ? Cel("Bough snow") : replacement;
             if(player)
             {
-                var copy=Object.Instantiate(filter.sharedMesh);
-                copy.name=name;
-                SmoothSeams(copy,.78f);
-                var dye=copy.colors;
-                var surface=new List<int>(); var brass=new List<int>();
-                var tri=copy.triangles;
-                for(int i=0;i<tri.Length;i+=3)
-                {
-                    Color c=dye[tri[i]].gamma;
-                    var list=c.r>.88f && c.g>.59f && c.b<.43f ? brass : surface;
-                    for(int j=0;j<3;j++) list.Add(tri[i+j]);
-                }
-                materials=new[]{Cel("Fabric")};
-                if(brass.Count>0)
-                {
-                    copy.subMeshCount=2;
-                    copy.SetTriangles(surface,0); copy.SetTriangles(brass,1);
-                    foreach(int index in brass) dye[index]=Color.white;
-                    copy.colors=dye;
-                    materials=new[]{Cel("Fabric"),Cel("Metal")};
-                }
-                filter.sharedMesh=Asset(copy,ToonDir+name+".asset");
+                materials=FinishCloth(filter);
                 if(r.name=="Head") r.transform.localScale=Vector3.one*1.12f;
                 if(r.name.StartsWith("Foot")) r.transform.localScale=P(1.11f,1,1.08f);
             }
@@ -82,6 +61,50 @@ internal static partial class Atlas
         Camera.main.GetComponent<ThirdPersonCamera>().pitch=16;
         VillageFinery();
         InstallGate(actor.GetComponent<WorldRoute>());
+    }
+
+    [MenuItem("TECHIN/Art/Refresh courier tailoring")]
+    static void DressCourier()
+    {
+        var stand=new GameObject("Dress form");
+        try
+        {
+            Tailor(stand.transform);
+            foreach(var filter in stand.GetComponentsInChildren<MeshFilter>()) FinishCloth(filter);
+            AssetDatabase.SaveAssets();
+        }
+        finally { Object.DestroyImmediate(stand); }
+    }
+
+    static Material[] FinishCloth(MeshFilter filter)
+    {
+        string name=filter.sharedMesh.name;
+        var copy=Object.Instantiate(filter.sharedMesh);
+        copy.name=name;
+        SmoothSeams(copy,.78f);
+        var dye=copy.colors;
+        var surface=new List<int>(); var brass=new List<int>();
+        var tri=copy.triangles;
+        for(int i=0;i<tri.Length;i+=3)
+        {
+            Color c=dye[tri[i]].gamma;
+            var list=c.r>.88f && c.g>.59f && c.b<.43f ? brass : surface;
+            for(int j=0;j<3;j++) list.Add(tri[i+j]);
+        }
+        var materials=new[]{Cel("Fabric")};
+        if(brass.Count>0)
+        {
+            copy.subMeshCount=2;
+            copy.SetTriangles(surface,0); copy.SetTriangles(brass,1);
+            foreach(int index in brass) dye[index]=Color.white;
+            copy.colors=dye;
+            materials=new[]{Cel("Fabric"),Cel("Metal")};
+        }
+        var saved=AssetDatabase.LoadAssetAtPath<Mesh>(ToonDir+name+".asset");
+        if(saved && saved.subMeshCount!=copy.subMeshCount)
+            throw new System.InvalidOperationException("Cloth slots changed on "+name);
+        filter.sharedMesh=Asset(copy,ToonDir+name+".asset");
+        return materials;
     }
 
     // Only smooth matching vertices on the copied preview mesh, retaining crisp planar facets.
