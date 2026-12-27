@@ -1,0 +1,225 @@
+using System.Collections;
+using System.Linq;
+using NUnit.Framework;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+public sealed class ExpeditionTests
+{
+    StoryCampaign story;
+    MarketAdventure player;
+    ChallengeTrail Trail=>story.Trail;
+    WorldRoute Map=>Trail.Route;
+    T Stop<T>() where T:TrailStop=>Trail.stops.OfType<T>().Single();
+
+    [UnitySetUp]
+    public IEnumerator Enter()
+    {
+        EditorSceneManager.OpenScene("Assets/Scenes/MainWorld.unity");
+        yield return new EnterPlayMode();
+        yield return null;
+        story=Object.FindAnyObjectByType<StoryCampaign>();
+        player=story.GetComponent<MarketAdventure>();
+        story.Begin();
+        yield return null;
+    }
+    [UnityTearDown]
+    public IEnumerator Exit() { yield return new ExitPlayMode(); }
+    void Place(Vector3 p)
+    {
+        Trail.Move(p);
+        Physics.SyncTransforms();
+    }
+
+    [Test]
+    public void ReverseCrossingReturnsToTheCorrectShoreAndPersists()
+    {
+        var ford=Stop<FrostTracks>();
+        void Step(float x,float z)
+        {
+            Place(Trail.Station(6)+new Vector3(x,0,z));
+            ford.Tick(.12f);
+        }
+        Step(1.35f*Mathf.Sin(5.5f),5);
+        Step(-4,2);
+        Assert.Greater(story.transform.position.z,85);
+        Assert.IsFalse(story.HasEvent("challenge-06.completed"));
+        for(int i=10;i>=0;i--)
+        {
+            Step(1.35f*Mathf.Sin(.55f*i),i-5);
+            if(i==6) ford.Restore(ford.Capture());
+        }
+        Step(0,-5.7f);
+        Assert.IsTrue(story.HasEvent("challenge-06.completed"));
+        Assert.IsTrue(GameObject.Find("blue-ice"));
+    }
+
+    [Test]
+    public void ReversalCostsControlButBreaksPursuitAndSootThinsWithDistance()
+    {
+        var dog=Trail.Hound;
+        Place(Trail.Station(4));
+        for(int i=0;i<221;i++) dog.Tick(.05f);
+        Assert.IsTrue(dog.Closing);
+        float speed=dog.Speed;
+        var sign=Stop<TwistedSign>();
+        sign.Tick(.01f);
+        Assert.IsTrue(Trail.Reversed && dog.Searching);
+        dog.Tick(.1f);
+        Assert.Less(dog.Speed,speed);
+        Assert.IsFalse(dog.LoseScent(7),"Cannot chain the same bonus");
+        dog.Restore(dog.Capture());
+        Assert.IsTrue(dog.Searching);
+        sign.Tick(4);
+        Assert.IsFalse(Trail.Reversed);
+        Place(Trail.Station(3));
+        var rain=Stop<CoalRain>();
+        rain.Tick(1.6f);
+        float dense=rain.Soot;
+        Place(Trail.Station(3)+Vector3.left*7);
+        Assert.That(rain.Soot,Is.InRange(.1f,dense*.5f));
+        rain.Tick(3);
+        Assert.Zero(rain.Soot);
+    }
+
+    [UnityTest]
+    public IEnumerator MusicBoxesRewardExplorationOnceAndSurviveReload()
+    {
+        string key="TECHIN.test.music."+System.Guid.NewGuid().ToString("N");
+        try
+        {
+            Assert.AreEqual(0,Map.Keepsakes);
+            for(int i=0;i<3;i++)
+            {
+                var box=GameObject.Find("Music box "+i).GetComponent<TrailAction>();
+                var room=box.transform.parent;
+                Place(room.TransformPoint(0,.27f,-.2f));
+                Assert.AreSame(box,ProximityTarget.Nearest(story.transform,WorldTarget.Active,2.8f),room.name);
+                for(int j=0;j<2;j++)
+                {
+                    box.Interact(player);
+                    Assert.AreEqual(i+1,Map.Keepsakes);
+                    player.ReturnToWorld();
+                }
+            }
+            Place(Trail.StartPoint);
+            story.saveKey=key;
+            Assert.IsTrue(story.SaveCheckpoint());
+            SceneManager.LoadScene("MainWorld");
+            yield return null; yield return null;
+            story=Object.FindAnyObjectByType<StoryCampaign>();
+            story.saveKey=key;
+            Assert.IsTrue(story.LoadCheckpoint());
+            yield return null; yield return null;
+            Assert.AreEqual(3,Map.Keepsakes);
+            Assert.IsTrue(Map.SoundCompass());
+            Assert.AreEqual(15,Map.Cooldown,.2f);
+            Assert.AreSame(Map.bells[0],Map.Bearing);
+        }
+        finally { JourneyFiles.RemoveTestSlot(key); }
+    }
+
+    [UnityTest]
+    public IEnumerator ReachTheUpperLandingAndUseTheLiftAfterASendBack()
+    {
+        foreach(string key in new[]{"echo.wood","echo.lake","echo.brass"}) story.Record(key);
+        Trail.Gate.Unlock();
+        Assert.IsFalse(Trail.Gate.Locked);
+        Trail.Gate.Tick(.46f);
+        Assert.That(Map.stations[5].localPosition.y,Is.InRange(.5f,3.98f));
+        Trail.Gate.Tick(1);
+        Assert.IsFalse(Map.stations[5].gameObject.activeSelf);
+        Place(new Vector3(1,0,15));
+        Assert.IsTrue(Map.SoundCompass());
+        Assert.IsTrue(Map.Bearing.name is "letter" || Map.Bearing.name.StartsWith("wood.") ||
+            Map.Bearing.name.StartsWith("matches."),Map.Bearing.name);
+        Assert.IsFalse(story.HasEvent("lift"));
+        Place(new Vector3(8,6,131));
+        yield return null; yield return null;
+        Assert.IsTrue(story.HasEvent("lift"));
+        var keeper=Stop<SnowKeeper>();
+        Place(new Vector3(0,11,160));
+        keeper.Tick(.1f);
+        keeper.Answer(24);
+        Assert.Less(Vector3.Distance(story.transform.position,Trail.StartPoint),.18f);
+        Place(Map.crossings[0].position-Vector3.forward*1.6f);
+        Map.crossings[0].GetComponent<TrailAction>().Interact(player);
+        Assert.AreEqual(4,WorldRoute.Region(story.transform.position));
+    }
+
+    [Test]
+    public void WalkBothLampTrailsWithTheCharacterController()
+    {
+        var motor=story.GetComponent<CharacterController>();
+        var mist=Stop<EmeraldMist>();
+        foreach(float phase in new[]{0f,2.9f})
+        {
+            Place(Trail.Station(9)-Vector3.forward*8);
+            mist.Tick(.02f);
+            mist.Restore(JsonUtility.ToJson(new FogPhase {clock=phase}));
+            Trail.Bats.Restore("8");
+            Place(Trail.Station(9)-Vector3.forward*6);
+            mist.Tick(.01f);
+            var markers=Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude)
+                .Where(n=>n.name=="Lamplight on ice").OrderBy(n=>n.position.z).ToArray();
+            Assert.AreEqual(9,markers.Length);
+            foreach(var m in markers)
+            {
+                for(int j=0;j<40;j++)
+                {
+                    var dir=Vector3.ProjectOnPlane(m.position-story.transform.position,Vector3.up);
+                    if(dir.magnitude<.10f) break;
+                    motor.Move(dir.normalized*.09f-Vector3.up*.03f);
+                    mist.Tick(.02f);
+                    Assert.Greater(story.transform.position.z,190,"Route entered the fog");
+                    Assert.Less(j,39,$"Trail to {m.position} blocked at {story.transform.position}");
+                }
+            }
+            Assert.Greater(story.transform.position.z,200.4f);
+        }
+    }
+    [System.Serializable] class FogPhase { public float clock; }
+
+    [Test]
+    public void LampRevealsAMistBypassAndOnlyEasesTheLoadWhileLit()
+    {
+        Place(new Vector3(0,11,160));
+        var keeper=Stop<SnowKeeper>();
+        keeper.Tick(.01f);
+        keeper.Answer(25);
+        var gift=Trail.Gift;
+        gift.Tick(17);
+        float speed=gift.SpeedFactor;
+        var bats=Trail.Bats;
+        Place(Trail.Station(10)-Vector3.forward*4.5f);
+        bats.Lantern.GetComponent<TrailAction>().Interact(player);
+        Assert.AreEqual(8,bats.Charge);
+        Place(Trail.Station(10)-Vector3.forward);
+        bats.Tick(.4f);
+        Assert.IsFalse(bats.Guarding);
+        gift.Tick(.4f);
+        Assert.Greater(gift.SpeedFactor,speed);
+        var mist=Stop<EmeraldMist>();
+        Place(Trail.Station(9)-Vector3.forward*5.7f);
+        mist.Tick(.02f);
+        var sparks=Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude)
+            .Where(n=>n.name=="Lamplight on ice").OrderBy(n=>n.position.z).ToArray();
+        Assert.AreEqual(9,sparks.Length);
+        foreach(var spark in sparks)
+        {
+            Place(spark.position-Vector3.up*(spark.position.y-11));
+            mist.Tick(.35f);
+            Assert.Greater(story.transform.position.z,190,"Motes led into the mist");
+        }
+        Assert.IsTrue(story.HasEvent("challenge-09.completed"));
+        bats.Tick(8); gift.Tick(.01f); mist.Tick(.01f);
+        Assert.AreEqual(speed,gift.SpeedFactor);
+        Assert.IsFalse(sparks[0].gameObject.activeSelf);
+        var laugh=Stop<FallingLaughter>();
+        Place(Trail.Station(14)+Vector3.left*5);
+        laugh.Tick(3.63f);
+        Assert.IsTrue(story.HasEvent("challenge-14.completed"));
+    }
+}

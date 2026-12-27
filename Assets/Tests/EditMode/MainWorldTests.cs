@@ -202,7 +202,15 @@ public class MainWorldTests
         for(int i=0;i<80;i++) controller.Move(Vector3.back*.1f+Vector3.down*.03f);
         Assert.Greater(s.transform.position.z,18);
         OpenGate(s);
+        var gate=s.Trail.Station(5);
+        var panel=s.Trail.Route.stations[5].gameObject;
+        float deadline=Time.realtimeSinceStartup+3;
+        while(panel.activeSelf && Time.realtimeSinceStartup<deadline) yield return null;
+        Assert.IsFalse(panel.activeSelf,"Unlocked gate did not finish lifting.");
         Physics.SyncTransforms();
+        var blockers=Physics.RaycastAll(gate+Vector3.up+Vector3.forward,Vector3.back,2,
+            ~0,QueryTriggerInteraction.Ignore).Where(hit=>!hit.transform.IsChildOf(s.transform));
+        CollectionAssert.IsEmpty(blockers.Select(hit=>hit.collider.name).ToArray(),"Raised gate still blocks the traveller");
 
         void Path(string label,float y,params (float x,float z)[] points)
         {
