@@ -77,7 +77,11 @@ public sealed class TrailArtTests
         foreach(var key in new[]{"TrailSculptures","Skater 0","Skater 1","Skater 2","Flipper",
             "Bell keeper","Mittens","Drift","Pipistrelle","Scalloped wing","Storm lamp",
             "Winter mask","Gauntlet","Veil","Witness","Riding boot","Carmine","Juniper",
-            "Bramble head","Russet coat","Forepaw","Hindpaw","Brush"})
+            "Bramble head","Russet coat","Forepaw","Hindpaw","Brush",
+            "Turned vane","Regulator case","Pendulum hatch","Regulator hands","Carillon","Signal star",
+            "Music box 0","Music box 1","Music box 2","Wax seal","Walnut lid","Ribbon parcel",
+            "Echo C","Echo H","Echo A","Impact ring","Hot coal","Cold cinder","Rime dart",
+            "Vault lance","Sole tread","Heel tread"})
         {
             Assert.IsTrue(assets.TryGetValue(key,out var mesh),key);
             Assert.AreEqual(1,mesh.subMeshCount,key);

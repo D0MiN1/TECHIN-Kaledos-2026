@@ -6,7 +6,7 @@ using static UnityEngine.Mathf;
 
 // All sizes are in metres. Only independently moving parts need separate draws.
 // The route supplies its own white cel material at runtime.
-internal sealed class TrailSculptor
+internal sealed partial class TrailSculptor
 {
     const string File="Assets/Gameplay/Resources/TrailSculptures.asset";
     const int Ink=0x202039, Navy=0x283655, Ivory=0xffefcd, Snow=0xf4f9ff, Rose=0xd22d44,
@@ -28,6 +28,11 @@ internal sealed class TrailSculptor
         clay.Cavern();
         clay.Witness();
         clay.Props();
+        clay.Regulator();
+        clay.Keepsakes();
+        clay.Roadside();
+        clay.Hazards();
+        clay.Letters();
         AssetDatabase.SaveAssets();
         AssetDatabase.ImportAsset(File);
     }
