@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Refresh the cel-shaded courier, 12 motion clips, wildlife, sentries and quest props. Share baked sculpture meshes between moving parts and keep interaction anchors fixed.
+- Reshape woodland and mountain scenery, 17 paths and all 12 star rewards. Add polar lighting, ice reflections, drifting flakes, moving fire and collection effects. See the [Game View comparison](ART_DIRECTION.md).
 - Refine all 21 encounters across seven regions. The hound can lose the scent, tracks work from either shore and the first summit ascent unlocks the return lift after opening the village.
 - Add three optional music boxes, short narrative clues and echo guidance for unfinished objectives.
 - Reveal two walkable fog routes by lantern light. The final guardian now calls the hound after the ice, coal and mist attacks, opening the opportunity to offer the photograph.

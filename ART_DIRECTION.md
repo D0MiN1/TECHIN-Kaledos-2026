@@ -2,6 +2,30 @@
 
 Patvirtinta stilizuota 3D cel-shading kryptis. Veikėjo siluetas turi išlikti aiškus judant, o sąveikos taškai turi išsiskirti įvairiu paros metu. [Unity stilių gidas](https://unity.com/blog/game-art-styles-guide) yra techninė nuoroda. Visi modeliai ir efektai kuriami projekte.
 
+## 02 etapas · Veikėjai, judesiai ir žiemos šviesa
+
+„MainWorld“ naudoja bendrą šaltos atspindėtos šviesos ir šilto kraštinio apšvietimo modelį. Vakaro apšvietimas išryškina siluetus. Snaigės pranyksta prie kameros, o ledo atspindžiai ir kristalų blyksniai priklauso nuo matymo kampo arba atstumo. Nustatymas „Pašvaistė, vėjas ir blyksniai“ valdo papildomus akcentus. Pavojingas rūkas lieka matomas ir išjungus efektus.
+
+- **Veikėjai.** Keliautojo aprangoje kartojasi kelrodės motyvas. Perdirbti 12 judesio klipų, išlaikant tą pačią skeleto hierarchiją. Šuo juda įstrižomis letenų poromis, pingvinai skirtingai linguoja ir mosteli pelekais, sargas moja pirštine. Olų šikšnosparniai, liudininkas ir kaukėtas sergėtojas turi atskiras judančias dalis.
+- **Aplinka.** Atnaujintos eglės, pusnys, uolos, kristalai, žibintas, siuntos, malkos, pašto dėžutės ir lavinos žaisliukai. 17 takų naudoja miško takų kreives. Klampiose pusnyse per vidurį sniego mažiau, kad matytųsi veikėjo kojos. Fizinė sulėtėjimo zona išliko.
+- **Šukės.** Visų 12 šukių forma primena suskilusią kompaso rožę. Šukė pasirodo įvykdžius sąlygą ir sukasi apie vertikalią ašį. Sąveikos taškas lieka vietoje. Paėmus šukę kibirkščių lankas kyla virš keliautojo. Jis, žarijos ir nuo batų pakylantis sniegas naudoja tą patį efektų tinklelį.
+
+### Tikri „Unity Game View“ kadrai
+
+| Stovykla prieš pakeitimus | Stovykla po pakeitimų |
+| --- | --- |
+| [![Prieš](docs/World/Stage2CampBefore.png)](docs/World/Stage2CampBefore.png) | [![Po](docs/World/Stage2Camp.png)](docs/World/Stage2Camp.png) |
+
+[Kelias į miestelį ir šuo](docs/World/Stage2Courier.png) · [Šukė prie ežero](docs/World/Stage2Waystar.png) · [Sniego sargas](docs/World/Stage2Summit.png) · [Olos takai](docs/World/Stage2Cave.png) · [Naktinis dangus](docs/World/Stage2Night.png)
+
+Kadrai daryti redaktoriaus „Play Mode“ režimu. Atskirų vietų apžiūrai naudotos bandomosios veikėjo pozicijos. Ežero vaizdui suaktyvinta šukės pasirodymo sąlyga.
+
+### Pakartotinis generavimas ir patikra
+
+„TECHIN → Art“ meniu galima atskirai atnaujinti veikėjų modelius, keliautojo aprangą ir judesius, mišką, kelio objektus bei kelrodės šukę. Palikti esamus medžiagų lizdus ir kaulų pavadinimus. Keliautojo 13 dalių tinkleliuose suskaičiuota 11 566 viršūnės ir 18 088 trikampiai. Prieš etapą buvo 32 836 viršūnės ir 17 560 trikampių. Skaičiuota pagal „Assets/Toon/Courier“ modelius be pakartotinio kontūrų piešimo.
+
+Tikslinėse „Unity“ patikrose praėjo 30 skirtingų testų. Tarp jų buvo klipų sandūros, visų septynių teritorijų kameros patikra, abu maršrutai ir šlaitai, penki grafikos profiliai, trukdžių veikimas, šukės paėmimas bei išsaugoto pasaulio atkūrimas iki olos švyturio. Atskiro „Windows“ leidimo našumas šiame etape nematuotas.
+
 ## Miestelio peržiūra
 
 „MainWorld“ apima atnaujintą miestelį ir vartus. Ankstesnė peržiūros kopija pašalinta.
