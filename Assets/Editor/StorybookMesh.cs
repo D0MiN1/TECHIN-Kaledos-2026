@@ -193,7 +193,7 @@ internal static partial class StorybookGrove
         var b=new StorybookMesh();
         Vector3[] Level(float y,float rx,float rz,float shift,float twist)
         {
-            var ring=Ring(P(shift,y,.08f*y),rx,rz,9,twist);
+            var ring=Ring(P(shift,y,.08f*y),rx,rz,bank?9:13,twist);
             for(int i=0;i<ring.Length;i++)
                 ring[i].y+=Mathf.Sin(i*2.18f)*.13f*(.92f-y);
             return ring;
@@ -207,7 +207,8 @@ internal static partial class StorybookGrove
             b.Shell(snow,new[]{(foot,C("99b8dc")),(rim,C("d4e4fb")),(cap,C("eef6ff")),(crest,White)},top:tip);
         else
         {
-            b.Shell(rock,new[]{(foot,C("847fae")),(rim,C("e1e2f5"))});
+            b.Shell(rock,new[]{(foot,C("635c93")),(Level(.215f,1.157f,.803f,-.018f,.026f),C("aca3cb")),
+                (rim,C("e1e2f5"))});
             b.Shell(snow,new[]{(rim,C("a4bfed")),(cap,C("edf8ff")),(crest,White)},top:tip);
         }
         return b;

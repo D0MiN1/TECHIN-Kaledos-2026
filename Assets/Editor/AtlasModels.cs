@@ -62,12 +62,156 @@ internal static partial class Atlas
         }
         var ledge=Stratum(.77f,.81f,.087f);
         b.Shell(rock,new[]{(Stratum(-.18f,1.105f,0),new Color(.49f,.56f,.76f)),
+            (Stratum(.198f,1.008f,-.017f),new Color(.616f,.69f,.905f)),
             (Stratum(.32f,.978f,-.04f),cave?new Color(.46f,.68f,.84f):new Color(.82f,.86f,1)),
+            (Stratum(.592f,.887f,.053f),cave?new Color(.3f,.62f,.77f):new Color(.694f,.748f,.946f)),
+            (Stratum(.639f,.919f,.061f),new Color(.827f,.923f,1)),
             (ledge,cave?new Color(.63f,.83f,1):new Color(.94f,.94f,.98f))});
         b.Shell(cave?ice:snow,new[]{(ledge,new Color(.63f,.76f,.91f)),
             (Stratum(.864f,.856f,.092f),new Color(.9f,.955f,1)),
             (Stratum(.963f,.58f,.113f),White)},top:P(.21f,1.046f,.06f));
         return b;
+    }
+
+    // Identical builders for a full atlas bake and an in-place art pass.
+    // The latter preserves prefab links, hand-placed transforms and collision volumes.
+    [MenuItem("TECHIN/Art/Refresh road furniture")]
+    static void RefreshRoad()
+    {
+        void Update(string name,Action<StorybookMesh> carve)
+        {
+            var b=new StorybookMesh();
+            carve(b);
+            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(Dir+name+".prefab");
+            var list=prefab.GetComponent<MeshRenderer>().sharedMaterials;
+            if(list.Length!=b.materials.Count || !Array.TrueForAll(list,m=>m && b.materials.IndexOf(m)==Array.IndexOf(list,m)))
+                throw new InvalidOperationException("Changed material order on "+name);
+            AtlasMesh(name,b);
+        }
+        Update("Ribbon parcel",Parcel);
+        Update("Log cache",Stack);
+        Update("Post",Mailbox);
+        Update("Embers",Hearth);
+        foreach(bool cave in new[]{true,false})
+            AtlasMesh(cave?"Cavern basalt":"Basalt crown",CliffMesh(cave));
+        foreach(bool green in new[]{true,false})
+            Update(green?"Aurora quartz":"Rime quartz",b=>Quartz(b,green));
+        AssetDatabase.SaveAssets();
+    }
+
+    static void Quartz(StorybookMesh b,bool green)
+    {
+        for(int i=-2;i<=2;i++)
+        {
+            var gem=green?magic:ice;
+            float h=i==0?2.45f:Abs(i)==2?.77f:1.55f+i*.21f;
+            float r=.298f-.042f*Abs(i);
+            float lean=i*.21f;
+            var axis=P(i*.196f,0,Abs(i)==2?-.287f:0);
+            Vector3[] Section(float ratio,float radius)=>Ring(axis+P(lean*ratio,h*ratio,i*.114f*ratio),r*radius,r*radius,6,i*1.7f);
+            var a=Section(-.067f,.84f); var mid=Section(.63f,1);
+            var bevel=Section(.811f,.874f); var apex=Section(1,.052f);
+            for(int j=0;j<6;j++)
+            {
+                int k=(j+1)%6;
+                var dir=mid[j]+mid[k]-2*(axis+P(lean*.63f,h*.63f,i*.072f));
+                var baseHue=green?new Color(.14f,.38f,.46f):new Color(.33f,.492f,.765f);
+                var high=j%2==0?White:new Color(.637f,.905f,.974f);
+                b.Face(gem,dir,White,a[j],a[k],mid[k],mid[j]);
+                b.PaintLast(baseHue,baseHue,high,high);
+                b.Face(gem,dir,high,mid[j],mid[k],bevel[k],bevel[j]);
+                b.Face(gem,dir+Vector3.up,White,bevel[j],bevel[k],apex[k],apex[j]);
+                b.PaintLast(high,high,White,White);
+            }
+            b.Face(gem,Vector3.up,White,apex);
+        }
+    }
+
+    static void Parcel(StorybookMesh b)
+    {
+        b.Box(red,P(0,.248f,0),P(.745f,.486f,.668f));
+        b.Box(gold,P(0,.442f,0),P(.772f,.028f,.705f));
+        b.Box(red,P(0,.501f,0),P(.792f,.102f,.714f),new Color(1,.87f,.82f));
+        b.Box(gold,P(0,.28f,0),P(.109f,.57f,.727f));
+        b.Box(gold,P(0,.28f,0),P(.806f,.57f,.107f));
+        for(int s=-1;s<=1;s+=2)
+        {
+            Vector3 Bow(float a)=>P(s*(.139f+.139f*Cos(a)),.653f+.053f*Cos(a)+.082f*Sin(a),.04f*s*Cos(a));
+            for(int j=0;j<14;j++)
+            {
+                var a=Bow(j*PI/7); var c=Bow((j+1)*PI/7);
+                var w=P(.013f*s,.008f,.051f);
+                var n=Vector3.Cross(c-a,w);
+                b.Face(gold,n,White,a-w,c-w,c+w,a+w);
+                b.Face(gold,-n,new Color(.83f,.64f,.55f),a-w,c-w,c+w,a+w);
+            }
+        }
+        b.Beam(gold,P(0,.54f,0),P(0,.661f,0),.087f,.079f,9);
+    }
+
+    static void Stack(StorybookMesh b)
+    {
+        for(int j=0;j<3;j++) for(int i=0;i<3-j;i++)
+        {
+            float x=(i-1+j*.5f)*.39f,y=.19f+j*.32f;
+            float z=.072f*Sin(67*i+4*j);
+            Vector3 Cut(float d)=>P(x,y,z+d);
+            b.Beam(bark,Cut(-.55f),Cut(.56f),.201f,.19f,11);
+            foreach(int s in new[]{-1,1})
+            {
+                var end=Cut(s<0?-.55f:.56f);
+                var axis=Vector3.forward*s;
+                b.Beam(wood,end,end+axis*.012f,.167f,.165f,11);
+                b.Beam(wood,end+axis*.012f,end+axis*.018f,.117f,.114f,11,new Color(.83f,.745f,.698f));
+                b.Beam(wood,end+axis*.018f,end+axis*.023f,.086f,.079f,9);
+                var p=end+axis*.026f;
+                b.Beam(bark,p+P(0,-.157f,0),p+P(.037f,-.044f,0),.013f,.003f,4);
+            }
+            b.Beam(wood,Cut(-.441f)+P(.135f,.132f,0),Cut(.398f)+P(.135f,.132f,0),.019f,.009f,5,new Color(.6f,.46f,.49f));
+        }
+    }
+
+    static void Mailbox(StorybookMesh b)
+    {
+        b.Beam(bark,Vector3.zero,P(0,1.3f,0),.12f,.09f,8);
+        b.Box(red,P(0,1.21f,0),P(.91f,.65f,.4f));
+        b.Shell(snow,new[]{(Ring(P(0,1.525f,0),.631f,.345f,14),new Color(.78f,.87f,1)),
+            (Ring(P(.02f,1.603f,0),.57f,.289f,14),White)},top:P(.087f,1.682f,0));
+        b.Box(gold,P(0,.912f,0),P(.948f,.038f,.431f));
+        b.Box(bark,P(0,1.431f,-.208f),P(.59f,.059f,.031f));
+        b.Box(snow,P(0,1.18f,-.22f),P(.574f,.33f,.04f));
+        for(int s=-1;s<=1;s+=2)
+        {
+            b.Beam(red,P(.275f*s,1.33f,-.245f),P(0,1.152f,-.245f),.012f,.009f);
+            b.Beam(gold,P(s*.386f,.97f,-.217f),P(s*.386f,1.476f,-.217f),.012f,.012f,5);
+            b.Beam(bark,P(s*.354f,.901f,0),P(0,.48f,0),.054f,.041f,5);
+        }
+        b.Beam(gold,P(0,1.161f,-.25f),P(0,1.161f,-.29f),.073f,.073f);
+    }
+
+    static void Hearth(StorybookMesh b)
+    {
+        for(int i=0;i<4;i++)
+        {
+            var dir=P(Cos(i*PI/4),0,Sin(i*PI/4));
+            var h=Vector3.up*(i*.021f-.091f);
+            b.Beam(glow,h-dir*.459f,h+dir*.443f,.099f,.093f,7,new Color(.25f,.186f,.237f));
+            b.Beam(glow,h+dir*.438f,h+dir*.453f,.061f,.063f,8,new Color(.65f,.351f,.206f));
+        }
+        for(int i=0;i<=6;i++)
+        {
+            float a=i*PI/3, h=i==6?1.09f:.48f+.18f*Cos(i*4);
+            var dir=P(Cos(a),0,Sin(a));
+            var twist=P(-dir.z,0,dir.x);
+            var origin=i==6?Vector3.zero:dir*.211f;
+            float radius=i==6?.224f:.136f;
+            Vector3[] Tongue(float t,float width,float lean)=>
+                Ring(origin+P(0,h*t,0)+twist*lean-dir*(t*.09f),radius*width,radius*width,9);
+            b.Shell(glow,new[]{(Tongue(-.03f,.67f,0),new Color(1,.339f,.139f)),
+                (Tongue(.17f,1.081f,.012f),White),(Tongue(.44f,.689f,-.042f),new Color(1,.88f,.441f)),
+                (Tongue(.72f,.384f,.024f),new Color(1,.551f,.111f))},
+                top:origin+P(0,h,0)+twist*.077f-dir*.119f);
+        }
     }
 
     static void Models()
@@ -80,33 +224,10 @@ internal static partial class Atlas
             Model(name,CliffMesh(cave),P(1.63f,.96f,1.55f));
         }
         foreach(bool green in new[]{true,false})
-            Model(green?"Aurora quartz":"Rime quartz",b=>{
-                for(int i=-1;i<2;i++)
-                {
-                    float h=i==0?2.45f:1.55f+i*.21f;
-                    b.Loft(green?magic:ice,new[]{Ring(P(i*.3f,-.2f,0),.32f,.28f,5),
-                        Ring(P(i*.65f,h*.8f,i*.18f),.26f,.25f,5),Ring(P(i*.76f,h,i*.2f),.02f,.02f,5)},White,.35f);
-                }
-            });
-        Model("Ribbon parcel",b=>{
-            b.Box(red,P(0,.27f,0),P(.76f,.54f,.68f));
-            b.Box(gold,P(0,.28f,0),P(.15f,.57f,.7f)); b.Box(gold,P(0,.28f,0),P(.78f,.57f,.13f));
-            foreach(int s in new[]{-1,1}) b.Beam(gold,P(0,.59f,0),P(.19f*s,.74f,0),.04f,.11f);
-        });
-        Model("Log cache",b=>{
-            for(int j=0;j<3;j++) for(int i=0;i<3-j;i++)
-            {
-                float x=(i-1+j*.5f)*.39f,y=.19f+j*.32f;
-                b.Beam(bark,P(x,y,-.55f),P(x,y,.6f),.2f,.19f,9);
-                b.Beam(wood,P(x,y,-.56f),P(x,y,-.58f),.16f,.16f,9);
-            }
-        });
-        Model("Post",b=>{
-            b.Beam(bark,Vector3.zero,P(0,1.3f,0),.12f,.09f);
-            b.Box(red,P(0,1.21f,0),P(.91f,.65f,.4f)); b.Box(snow,P(0,1.57f,0),P(1,.1f,.47f));
-            b.Box(snow,P(0,1.22f,-.22f),P(.62f,.35f,.04f));
-            b.Beam(gold,P(0,1.2f,-.25f),P(0,1.2f,-.29f),.1f,.1f);
-        });
+            Model(green?"Aurora quartz":"Rime quartz",b=>Quartz(b,green));
+        Model("Ribbon parcel",Parcel);
+        Model("Log cache",Stack);
+        Model("Post",Mailbox);
         Model("Clockwork",ClockworkBody);
         Model("Post rider",b=>{
             foreach(int s in new[]{-1,1})
@@ -158,12 +279,6 @@ internal static partial class Atlas
             for(int i=0;i<2;i++) b.Box(wood,P(0,.6f+i*1.6f,0),P(5,.24f,.53f));
             b.Box(snow,P(0,2.96f,0),P(5,.25f,.53f));
         },P(5,3,.48f));
-        Model("Embers",b=>{
-            for(int i=0;i<8;i++)
-            {
-                var v=P(Cos(i*PI/4),0,Sin(i*PI/4));
-                b.Beam(glow,v*.29f,v*.17f+Vector3.up*(.57f+.31f*Sin(i*4)),.15f,.01f);
-            }
-        });
+        Model("Embers",Hearth);
     }
 }

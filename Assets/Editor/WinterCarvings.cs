@@ -6,6 +6,47 @@ using static StorybookMesh;
 
 internal static partial class StorybookGrove
 {
+    [MenuItem("TECHIN/Art/Refresh woodland")]
+    static void RefreshWoodland()
+    {
+        Material Ink(string name)=>AssetDatabase.LoadAssetAtPath<Material>(Dir+name+".mat");
+        snow=Ink("Blue porcelain snow"); bark=Ink("Ink bark");
+        leaf=Ink("Midnight needles"); rock=Ink("Amethyst slate");
+        void Replace(string name,StorybookMesh source)
+        {
+            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(Dir+name+".prefab");
+            var list=prefab.GetComponent<MeshRenderer>().sharedMaterials;
+            if(list.Length!=source.materials.Count || !Array.TrueForAll(list,m=>m && source.materials.IndexOf(m)==Array.IndexOf(list,m)))
+                throw new InvalidOperationException("Submesh order changed on "+name);
+            var mesh=prefab.GetComponent<MeshFilter>().sharedMesh;
+            source.Bake(mesh.name,mesh);
+            EditorUtility.SetDirty(mesh);
+        }
+        Replace("Quill spruce",FirMesh());
+        Replace("Snowcap boulder",StoneMesh(false));
+        // A wind-scoured walking lane, with deeper powder at both sides of the physical trigger.
+        var bowl=new StorybookMesh();
+        Vector3[] Ridge(float radius,float y,float lip)
+        {
+            var ring=Ring(P(0,y,0),radius,radius,32);
+            for(int j=0;j<ring.Length;j++)
+            {
+                var p=ring[j];
+                ring[j].y+=lip*p.x*p.x+.029f*Sin(j*PI*.25f+radius);
+            }
+            return ring;
+        }
+        bowl.Shell(snow,new[]{(Ridge(1.05f,-.07f,0),C("8faad9")),(Ridge(.96f,.109f,.27f),C("c7dafa")),
+            (Ridge(.78f,.207f,.704f),White),(Ridge(.58f,.232f,.52f),C("e6f4ff")),
+            (Ridge(.28f,.213f,.19f),C("cbdff5"))},top:P(.03f,.208f,0));
+        const string path="Assets/Gameplay/Resources/Wading snow.asset";
+        var old=AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        var bank=bowl.Bake("Wading snow",old);
+        if(!old) AssetDatabase.CreateAsset(bank,path);
+        else EditorUtility.SetDirty(bank);
+        AssetDatabase.SaveAssets();
+    }
+
     // Rebuild geometry in place. Keep prefab connections, material overrides and colliders.
     [MenuItem("TECHIN/World/Carve winter landmarks")]
     static void Carve()
@@ -120,17 +161,19 @@ internal static partial class StorybookGrove
                 bool notch=i%3==0;
                 float angle=turn+(arm+(notch?0:(i%3==1?.36f:.64f)+bend))*2*PI/branches;
                 var dir=P(Cos(angle),0,Sin(angle));
-                float reach=notch?.68f+.05f*Cos(i+tier):r*(i%3==1?1:.96f);
-                float fall=(notch?.014f:.23f+.093f*Sin(arm*4.4f+tier))*(1-.092f*tier);
+                float reach=notch?.719f+.079f*Cos(i+tier):r*(i%3==1?1:.94f);
+                reach*=1+.066f*Sin(angle*2.08f+tier);
+                float fall=(notch?.064f:.204f+.114f*Sin(arm*4.4f+tier))*(1-.092f*tier);
+                fall+=.038f*Cos(angle*3.1f+tier);
                 Vector3 Point(float width,float height)=>hub+dir*radius*width+Vector3.up*height;
                 tips[i]=Point(reach,.09f-fall);
                 join[i]=Point(reach*.86f,.29f-fall*.96f);
-                brim[i]=Point(reach*.925f,.36f-fall*.92f);
+                brim[i]=Point(reach*.943f,.387f-fall*.93f);
                 shoulder[i]=Point(.16f+reach*.57f,.54f-fall*.57f);
                 crown[i]=Point(.21f+reach*.14f,(tier==5?.986f:.85f)-fall*.46f);
             }
             float sun=tier/5f;
-            var shade=Color.Lerp(C("809aca"),C("bce0f5"),sun);
+            var shade=Color.Lerp(C("868ec0"),C("c8e7ff"),sun);
             var fresh=Color.Lerp(C("e6f4ff"),White,sun);
             b.Shell(leaf,new[]{(tips,Color.Lerp(C("9fd5c7"),C("d1ffdd"),sun)),(join,C("86b0ba"))},
                 bottom:hub+Vector3.up*.235f);
