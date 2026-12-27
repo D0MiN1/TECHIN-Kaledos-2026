@@ -23,7 +23,7 @@ internal sealed partial class WinterFinish
     Vector3[] source;
     Bounds bounds;
 
-    void Apply(string path,int original,Action draw)
+    void Apply(string path,int original,Action draw,bool reshape=false)
     {
         var mesh=AssetDatabase.LoadAssetAtPath<Mesh>("Assets/"+path+".asset");
         if(!mesh || mesh.vertexCount<original || mesh.uv.Length!=0)
@@ -64,6 +64,7 @@ internal sealed partial class WinterFinish
             mesh.SetNormals(normals);
             mesh.SetColors(colors);
             for(int i=0;i<faces.Length;i++) mesh.SetTriangles(faces[i],i,false);
+            if(reshape) mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             EditorUtility.SetDirty(mesh);
         }

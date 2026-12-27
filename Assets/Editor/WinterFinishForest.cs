@@ -15,7 +15,7 @@ internal sealed partial class WinterFinish
         work.Apply("World/Atlas/Twined branches",2930,work.Branches);
         work.Apply("World/Atlas/Frostwood fox trail",1304,work.Pawprints);
         work.Apply("World/Atlas/The old fox tree",2490,work.FoxTree);
-        work.Apply("World/Atlas/Frostwood moraine",5605,work.Moraine);
+        work.Apply("World/Atlas/Frostwood moraine",5605,work.Moraine,reshape:true);
         work.Apply("World/Atlas/02 Frostwood wash 191",448,()=>work.Trail(191));
         work.Apply("World/Atlas/02 Frostwood wash 384",448,()=>work.Trail(384));
         work.Apply("World/Atlas/02 Frostwood wash 388",592,()=>work.Trail(388));
@@ -91,10 +91,12 @@ internal sealed partial class WinterFinish
             }
             foreach(int z in Both)
             {
-                var basePoint=root+Z*(.315f*z);
+                var basePoint=root+Z*(.413f*z);
                 for(int i=0;i<2;i++)
                 {
                     var p=basePoint+Y*(.55f+1.17f*i);
+                    Bar(2,p-Z*.155f*z,p,.058f,.044f);
+                    Bar(2,p+Y*1.07f-Z*.155f*z,p+Y*1.07f,.058f,.044f);
                     Line(2,.024f,Cream,p,p-X*.19f*s+Y*.47f,p+Y*1.07f,p+X*.19f*s+Y*.47f,p);
                     Star(2,p+Y*.48f+Z*.057f*z,X*.12f,Y*.24f*z);
                 }
@@ -156,6 +158,23 @@ internal sealed partial class WinterFinish
 
     void Moraine()
     {
+        // Pull the rock skin back from both openings. Only the rendered bank moves.
+        var points=source;
+        foreach(var gate in new[]{new Vector3(-13,0,46.6f),new Vector3(-34,0,57.4f)})
+        {
+            // The authored rim crosses each post. Already fitted banks clear both uprights.
+            if(!System.Array.Exists(points,p=>Abs(p.x-gate.x)<1.9f && Abs(p.z-gate.z)<1)) continue;
+            for(int i=0;i<points.Length;i++)
+            {
+                var d=points[i]-gate;
+                float gap=Abs(d.x);
+                float blend=1-SmoothStep(0,1,(Abs(d.z)-1.04f)/1.57f);
+                if(gap>3.32f || blend<=0) continue;
+                float offset=(3.32f-gap)*.586f*blend;
+                points[i].x+=Sign(d.x)*offset;
+            }
+        }
+
         // Deposit long and short blue-white teeth on the downhill edge of each fluted cap.
         for(int i=0;i+8<source.Length;i+=95)
         {

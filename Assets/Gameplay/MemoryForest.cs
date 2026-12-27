@@ -26,7 +26,7 @@ public sealed class MemoryForest : TrailStop
         {
             float x=(i-1.5f)*2.3f;
             trees[i]=world.Spruce(center+new Vector3(x,0,0),.64f);
-            lights[i]=world.Figure(null,"Signal star",center+new Vector3(x,3.29f,0));
+            lights[i]=world.Figure(null,"Signal star",center+new Vector3(x,3.24f,0));
             lights[i].localScale=Vector3.one*.22f;
             Tint(lights[i],Slate);
         }
@@ -85,7 +85,7 @@ public sealed class MemoryForest : TrailStop
         for(int i=0;i<4;i++)
         {
             bool lit=flash==i;
-            lights[i].localScale=Vector3.one*(lit?.56f:.14f);
+            lights[i].localScale=Vector3.one*(lit?.56f:.21f);
             Tint(lights[i],lit?new Color(1,.93f,.52f):Slate);
         }
     }
