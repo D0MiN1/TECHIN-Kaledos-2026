@@ -26,25 +26,11 @@ public sealed class MemoryForest : TrailStop
         {
             float x=(i-1.5f)*2.3f;
             trees[i]=world.Spruce(center+new Vector3(x,0,0),.64f);
-            lights[i]=Part("Star",x,3.29f,0,.22f,.22f,.22f,Slate,false,PrimitiveType.Sphere);
-            for(int j=0;j<2;j++)
-            {
-                var ray=world.Detail(lights[i],"Light ray",Vector3.zero,new Vector3(.26f,1.76f,.26f),Gold);
-                ray.localRotation=Quaternion.Euler(0,0,90*j);
-            }
+            lights[i]=world.Figure(null,"Signal star",center+new Vector3(x,3.29f,0));
+            lights[i].localScale=Vector3.one*.22f;
+            Tint(lights[i],Slate);
         }
-        var stand=world.Group("Carillon",center+new Vector3(0,0,-3));
-        var timber=new Color(.27f,.126f,.098f);
-        void Ring(float y,float r,float h,Color ink) =>
-            world.Detail(stand,"Ring",Vector3.up*y,new Vector3(r,h*.5f,r),ink,PrimitiveType.Cylinder);
-        Ring(.49f,.31f,.98f,timber);
-        Ring(.15f,.46f,.19f,Slate);
-        Ring(.91f,.38f,.085f,Gold);
-        Ring(1.02f,.62f,.14f,timber);
-        Ring(1.125f,.48f,.093f,Gold);
-        world.Detail(stand,"Bell",Vector3.up*1.214f,new Vector3(.37f,.29f,.37f),Gold);
-        Ring(1.384f,.081f,.087f,Gold);
-        Ring(1.451f,.127f,.048f,Red);
+        var stand=world.Figure(null,"Carillon",center+new Vector3(0,0,-3));
         replay=TrailAction.Attach(stand,"Pakartoti melodiją","Replay melody",Replay);
         replay.focusOffset=Vector3.up*1.14f;
     }

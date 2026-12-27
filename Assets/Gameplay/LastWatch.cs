@@ -43,19 +43,13 @@ public sealed class LastWatch : TrailStop
         }
         world.Detail(chest,"Escutcheon",new Vector3(0,.271f,-.516f),new Vector3(.192f,.283f,.071f),Gold,PrimitiveType.Cube);
         world.Detail(chest,"Keyhole",new Vector3(0,.283f,-.555f),new Vector3(.067f,.131f,.045f),Dark);
-        lid=world.Group("Hinged lid",chest.position+new Vector3(0,.32f,.362f));
-        world.Detail(lid,"Walnut",Vector3.back*.361f,new Vector3(1.05f,.159f,.769f),Dark,PrimitiveType.Cube);
-        for(int s=-1;s<=1;s+=2)
-            world.Detail(lid,"Strap",new Vector3(.342f*s,0,-.361f),new Vector3(.089f,.173f,.78f),Gold,PrimitiveType.Cube);
-        var paper=Part("Sealed letter",1.321f,.714f,-.272f,.621f,.062f,.4f,Snow);
-        world.Detail(paper,"Seal",Vector3.up*.63f,new Vector3(.186f,.83f,.262f),Red);
+        lid=world.Figure(null,"Walnut lid",chest.position+new Vector3(0,.32f,.362f));
+        var paper=world.Figure(null,"Wax seal",center+new Vector3(1.321f,.714f,-.272f));
         Letter=TrailAction.Attach(paper,"Skaityti laišką Seneliui","Read the letter to Santa",Read);
-        spike=world.Group("Shaking icicle",center);
-        for(int j=0;j<4;j++)
-            world.Detail(spike,"Ice",Vector3.up*(j*.384f),new Vector3(.092f+j*.14f,.644f,.092f+j*.14f),
-                new Color(.37f,.817f,1),PrimitiveType.Cube).localRotation=Quaternion.Euler(0,j*21,0);
-        coal=Part("Coal",0,0,0,.79f,.784f,.74f,Dark,false,PrimitiveType.Sphere);
-        ring=Part("Strike warning",0,0,0,2,.042f,2,Gold,false,PrimitiveType.Sphere);
+        spike=world.Figure(null,"Vault lance",center);
+        coal=world.Figure(null,"Hot coal",center);
+        coal.localScale=new Vector3(.79f,.784f,.74f);
+        ring=world.Figure(null,"Impact ring",center);
         for(int i=0;i<clouds.Length;i++)
             clouds[i]=Part("Smoke",0,0,0,1.28f,1.45f,1.32f,Green,false,PrimitiveType.Sphere);
         ResetAttack();

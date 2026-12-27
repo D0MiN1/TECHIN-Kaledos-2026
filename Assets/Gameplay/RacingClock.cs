@@ -15,33 +15,14 @@ public sealed class RacingClock : TrailStop
     bool alternate;
     protected override void Build()
     {
-        var lacquer=new Color(.14f,.22f,.33f);
-        var body=Part("Winter regulator",0,1.29f,0,1.13f,2.52f,.56f,lacquer,true);
-        foreach(int s in new[]{-1,1})
-        {
-            Part("Column",.52f*s,1.26f,-.322f,.104f,2.19f,.104f,Gold);
-            Part("Pediment",.32f*s,2.74f,0,.898f,.133f,.76f,Gold).localRotation=Quaternion.Euler(0,0,-s*28);
-        }
-        foreach(float y in new[]{.17f,1.48f,2.57f}) Part("Rail",0,y,0,1.36f,.134f,.766f,Gold);
-        Part("Bezel",0,2.034f,-.31f,.984f,.984f,.18f,Gold,false,PrimitiveType.Sphere);
-        Part("Dial",0,2.034f,-.356f,.897f,.897f,.155f,Snow,false,PrimitiveType.Sphere);
-        for(int i=0;i<12;i++)
-        {
-            float a=i*Mathf.PI/6;
-            Part("Hour",Mathf.Sin(a)*.347f,2.034f+Mathf.Cos(a)*.347f,-.424f,.032f,.071f,.031f,Dark)
-                .localRotation=Quaternion.Euler(0,0,-30*i);
-        }
-        hand=world.Group("Escapement",center+new Vector3(0,2.034f,-.46f));
-        world.Detail(hand,"Minute",Vector3.up*.15f,new Vector3(.033f,.369f,.04f),Dark,PrimitiveType.Cube);
-        world.Detail(hand,"Hour",Vector3.left*.094f,new Vector3(.23f,.053f,.04f),Red,PrimitiveType.Cube);
-        Part("Pin",0,2.034f,-.49f,.107f,.107f,.094f,Gold,false,PrimitiveType.Sphere);
-        door=world.Group("Hinged window",center+new Vector3(-.44f,.851f,-.366f));
-        world.Detail(door,"Hatch",Vector3.right*.445f,new Vector3(.89f,1.08f,.072f),new Color(.44f,.19f,.144f),PrimitiveType.Cube);
-        world.Detail(door,"Glass",new Vector3(.445f,.051f,-.053f),new Vector3(.721f,.663f,.037f),lacquer,PrimitiveType.Cube);
-        world.Detail(door,"Pendulum",new Vector3(.445f,.098f,-.094f),new Vector3(.028f,.57f,.039f),Gold,PrimitiveType.Cube);
-        world.Detail(door,"Bob",new Vector3(.445f,-.145f,-.121f),new Vector3(.291f,.291f,.055f),Gold);
-        world.Detail(door,"Clasp",new Vector3(.806f,-.401f,-.07f),Vector3.one*.124f,Gold);
-        print=Part("Photograph",0,.846f,-.294f,.631f,.437f,.023f,Snow);
+        var body=world.Group("Winter regulator",center+Vector3.up*1.29f);
+        var solid=body.gameObject.AddComponent<BoxCollider>();
+        solid.center=Vector3.zero;
+        solid.size=new Vector3(1.13f,2.52f,.56f);
+        world.Figure(body,"Regulator case",Vector3.down*1.29f);
+        hand=world.Figure(null,"Regulator hands",center+new Vector3(0,2.034f,-.46f));
+        door=world.Figure(null,"Pendulum hatch",center+new Vector3(-.44f,.851f,-.366f));
+        print=Part("Photograph",0,.846f,-.309f,.631f,.437f,.023f,Snow);
         Window=TrailAction.Attach(body,"Atverti laikrodžio langelį","Open clock window",Open);
         Window.focusOffset=new Vector3(0,-.15f,-.45f);
         escapement=hand.gameObject.AddComponent<AudioSource>();

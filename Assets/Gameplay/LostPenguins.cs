@@ -24,9 +24,7 @@ public sealed class LostPenguins : TrailStop
             Waddle(i,false);
             TrailAction.Attach(bird,"Pasidalyti dovana","Share a gift",Give);
             if(i!=1) continue;
-            parcel=world.Detail(bird,"Parcel",new Vector3(0,-.076f,-.45f),new Vector3(.35f,.27f,.29f),Red,PrimitiveType.Cube);
-            world.Detail(parcel,"Wrap",Vector3.zero,new Vector3(.19f,1.05f,1.02f),Gold,PrimitiveType.Cube);
-            world.Detail(parcel,"Ribbon",Vector3.zero,new Vector3(1.02f,1.05f,.17f),Gold,PrimitiveType.Cube);
+            parcel=world.Figure(bird,"Ribbon parcel",new Vector3(0,-.076f,-.45f));
             parcel.gameObject.SetActive(false);
         }
     }

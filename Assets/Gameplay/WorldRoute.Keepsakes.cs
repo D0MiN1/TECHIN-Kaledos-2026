@@ -24,21 +24,8 @@ public sealed partial class WorldRoute
             if(!desk) continue;
             float side=Mathf.Sign(desk.localScale.x);
             var trail=story.Trail;
-            var box=trail.Group("Music box "+id,new Vector3(.951f*side,.716f,-.226f),room);
+            var box=trail.Figure(room,"Music box "+id,new Vector3(.951f*side,.716f,-.226f));
             box.localRotation=Quaternion.Euler(0,side*76,0);
-            void Plate(string label,float y,float width,float height,Color color)
-                =>trail.Detail(box,label,Vector3.up*y,new Vector3(width,height,width*.74f),color,PrimitiveType.Cube);
-            Plate("Foot",.022f,.286f,.042f,Gold);
-            Plate("Lacquer",.085f,.271f,.102f,id==0?Slate:id==1?Red:new Color(.04f,.42f,.42f));
-            Plate("Brass comb",.145f,.284f,.026f,Gold);
-            for(int j=0;j<5;j++)
-                trail.Detail(box,"Tooth",new Vector3((j-2)*.036f,.16f,-.028f),
-                    new Vector3(.017f,.018f,.072f+.011f*j),Snow,PrimitiveType.Cube);
-            var key=trail.Detail(box,"Key",new Vector3(.177f,.092f,0),new Vector3(.108f,.015f,.018f),Gold,PrimitiveType.Cube);
-            trail.Detail(box,"Winder",key.localPosition+Vector3.right*.052f,new Vector3(.021f,.086f,.021f),Gold);
-            for(int j=0;j<3;j++)
-                trail.Detail(box,"Brass star",new Vector3(0,.271f,.05f),new Vector3(.04f,.183f,.036f),Gold,PrimitiveType.Cube)
-                    .localRotation=Quaternion.Euler(0,0,j*60);
             var chime=TrailAction.Attach(box,"Prisukti muzikos dėžutę","Wind the music box",()=>WindBox(id));
             chime.focusOffset=Vector3.up*.235f;
         }
