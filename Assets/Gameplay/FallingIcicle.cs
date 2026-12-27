@@ -16,14 +16,8 @@ public sealed class FallingIcicle : MonoBehaviour
         if(!warning)
         {
             var trail=player.Story.Trail;
-            warning=trail.Group("Fracture",transform.position+Vector3.up*.067f);
-            for(int i=0;i<6;i++)
-            {
-                var turn=Quaternion.Euler(0,60*i,0);
-                var crack=trail.Detail(warning,"Fissure",turn*Vector3.forward*.36f,
-                    new Vector3(.052f,.025f,.24f),new Color(.14f,.31f,.57f),PrimitiveType.Cube);
-                crack.localRotation=turn*Quaternion.Euler(0,18,0);
-            }
+            warning=trail.Figure(null,"Fissure",transform.position+Vector3.up*.067f);
+            warning.name="Fracture";
         }
         warning.localScale=Vector3.one*(State==Phase.Shaking?Mathf.Lerp(1.85f,1,elapsed):1);
     }

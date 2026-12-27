@@ -11,13 +11,14 @@ public sealed class CoalRain : TrailStop
         for(int i=0;i<3;i++)
         {
             coal[i]=world.Figure(null,"Hot coal",center+new Vector3(i-1,8,0));
+            coal[i].name="Coal";
             coal[i].localScale=new Vector3(.57f,.62f,.51f);
         }
         for(int i=0;i<9;i++)
         {
-            smoke[i]=Part("Soot",0,0,0,1,1,1,Dark,false,PrimitiveType.Sphere);
+            smoke[i]=world.Figure(null,"Chimney soot",center);
             world.Mist(smoke[i],Color.black);
-            chips[i]=Part("Splinter",0,0,0,.18f,.15f,.2f,Dark);
+            chips[i]=world.Figure(null,"Soot chip",center);
         }
         Pose();
     }

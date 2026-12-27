@@ -23,8 +23,8 @@ public sealed class FrostTracks : TrailStop
             foot.localRotation=Quaternion.Euler(0,turn+(i%2==0?-9:9),0);
             void Stamp(string name,float z,float width,float depth)
             {
-                world.Detail(foot,name+" rim",new Vector3(0,0,z),new Vector3(width+.065f,.025f,depth+.065f),
-                    new Color(.035f,.26f,.26f));
+                var border=world.Figure(foot,"Print border",new Vector3(0,0,z));
+                border.localScale=new Vector3(width+.065f,1,depth+.065f);
                 var tread=world.Figure(foot,name+" tread",new Vector3(0,.015f,z));
                 tread.name=name;
                 tread.localScale=new Vector3(width,.023f,depth);
@@ -34,7 +34,7 @@ public sealed class FrostTracks : TrailStop
             Stamp("Sole",.145f,.514f,.45f);
             soles[i]=foot.Find("Sole");
         }
-        hole=Part("Broken ice",0,.08f,0,2,.1f,2,Dark,false,PrimitiveType.Sphere);
+        hole=world.Figure(null,"Ice break",center);
         hole.gameObject.SetActive(false);
     }
     public override string Capture()=>nextStep.ToString();

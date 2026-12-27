@@ -45,8 +45,11 @@ public sealed class EmeraldMist : TrailStop
     protected override void Build()
     {
         for(int i=0;i<clouds.Length;i++)
-            clouds[i]=Part("Emerald mist",0,0,0,1.8f,1.25f,1.9f,Color.Lerp(Green,Slate,i*.065f),false,PrimitiveType.Sphere);
-        foreach(var cloud in clouds) world.Mist(cloud,Green);
+        {
+            clouds[i]=world.Figure(null,"Emerald veil",center);
+            clouds[i].localScale=new Vector3(1.8f,1.25f,1.9f);
+            world.Mist(clouds[i],Green);
+        }
         if(world.Route)
             for(int i=0;i<motes.Length;i++)
             {

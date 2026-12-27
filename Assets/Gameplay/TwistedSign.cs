@@ -8,9 +8,11 @@ public sealed class TwistedSign : TrailStop
     public float Remaining { get; private set; }
     protected override void Build()
     {
-        var wood=new Color(.27f,.135f,.105f);
-        var post=Part("Post",0,1.04f,0,.19f,1.04f,.19f,wood,true,PrimitiveType.Cylinder);
-        post.GetComponent<Collider>().isTrigger=true;
+        var post=world.Group("Post",center+Vector3.up*1.04f);
+        var trigger=post.gameObject.AddComponent<CapsuleCollider>();
+        trigger.radius=.095f;
+        trigger.height=2.08f;
+        trigger.isTrigger=true;
         post.gameObject.AddComponent<CameraObstacle>();
         world.Figure(null,"Turned vane",center);
     }

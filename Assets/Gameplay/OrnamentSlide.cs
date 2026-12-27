@@ -23,13 +23,16 @@ public sealed class OrnamentSlide : TrailStop
     {
         foreach(var p in Rocks)
         {
-            var rock=world.Box("Avalanche bollard",new Vector3(p.x,Height(p.y),p.y),
-                new Vector3(1.36f,2.1f,1.36f),Slate,true,PrimitiveType.Sphere);
-            world.Detail(rock,"Snow cap",new Vector3(0,.32f,0),new Vector3(.84f,.43f,.84f),Snow);
+            var rock=world.Figure(null,"Avalanche outcrop",new Vector3(p.x,Height(p.y),p.y));
+            rock.name="Avalanche bollard";
+            rock.localScale=new Vector3(1.36f,2.1f,1.36f);
+            var solid=rock.gameObject.AddComponent<SphereCollider>();
+            solid.center=Vector3.zero;
+            solid.radius=.5f;
         }
         for(int i=0;i<balls.Length;i++)
         {
-            glints[i]=Part("Sliding glint",0,0,0,.32f,.048f,1.3f,Gold,false,PrimitiveType.Sphere);
+            glints[i]=world.Figure(null,"Slide chevron",center);
             glints[i].gameObject.SetActive(false);
             var ball=balls[i]=world.Group("Solstice bauble",center);
             world.Figure(ball,i==1?"Juniper":"Carmine");
@@ -37,12 +40,13 @@ public sealed class OrnamentSlide : TrailStop
         }
         for(int i=0;i<flurry.Length;i++)
         {
-            flurry[i]=Part("Powder",0,0,0,.62f,.47f,.67f,Snow,false,PrimitiveType.Sphere);
+            flurry[i]=world.Figure(null,"Snow plume",center);
             flurry[i].gameObject.SetActive(false);
         }
         for(int i=0;i<chips.Length;i++)
         {
-            chips[i]=Part("Broken ornament",0,0,0,.17f,.22f,.09f,i%2==0?Red:Gold);
+            chips[i]=world.Figure(null,"Enamel chip",center);
+            Tint(chips[i],i%2==0?Red:Gold);
             chips[i].gameObject.SetActive(false);
         }
     }

@@ -22,15 +22,8 @@ public sealed class BlizzardBanks : TrailStop
         {
             banks[i]=Part("Blizzard bank",0,.36f,i*5-2,10,.72f,.72f,Snow,true);
             banks[i].GetComponent<Renderer>().enabled=false;
-            for(int j=-5;j<=5;j++)
-            {
-                float lift=.055f*Mathf.Sin(j*3.4f+i*2);
-                float z=i*5-2+.057f*Mathf.Sin(j*4);
-                Part("Packed snow",j*.91f,.19f,z,1.95f,.89f,1.18f,new Color(.56f,.71f,.94f),
-                    false,PrimitiveType.Sphere).SetParent(banks[i],true);
-                Part("Wind crest",j*.91f,.414f+lift,z,1.75f,.63f,.98f,Snow,
-                    false,PrimitiveType.Sphere).SetParent(banks[i],true);
-            }
+            var drift=world.Figure(null,"Crosswind "+i,banks[i].position);
+            drift.SetParent(banks[i],true);
             banks[i].gameObject.SetActive(false);
         }
     }
