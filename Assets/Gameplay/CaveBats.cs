@@ -20,21 +20,15 @@ public sealed class CaveBats : TrailStop
         swarm.GetComponent<Renderer>().enabled=false;
         for(int i=0;i<5;i++)
         {
-            var bat=bats[i]=Part("Bat",i*.72f-1.44f,1,0,.24f,.45f,.25f,Dark,false,PrimitiveType.Sphere);
+            var bat=bats[i]=world.Figure(null,"Pipistrelle",center+new Vector3(i*.72f-1.44f,1,0));
             bat.SetParent(swarm,true);
-            foreach(int side in new[]{-1,1})
-                Part("Wing",bat.position.x-center.x+side*.22f,1,0,.36f,.15f,.12f,Dark).SetParent(bat,true);
+            for(int side=-1;side<=1;side+=2)
+                world.Figure(bat,"Scalloped wing",Vector3.right*(side*.09f)).localScale=new Vector3(side,1,1);
         }
         lantern=Part("Cave lantern",0,.66f,-4,.56f,.92f,.56f,Gold);
         // Cage, cap and loop move with the oil lamp, including during a restored run.
         lantern.GetComponent<Renderer>().enabled=false;
-        world.Detail(lantern,"Honey glass",Vector3.zero,new Vector3(.6f,.49f,.6f),new Color(1,.83f,.34f),PrimitiveType.Cylinder);
-        for(int i=-1;i<=1;i+=2)
-        {
-            world.Detail(lantern,"Lantern cap",Vector3.up*i*.265f,new Vector3(.77f,.04f,.77f),Slate,PrimitiveType.Cylinder);
-            world.Detail(lantern,"Rib",Vector3.right*i*.304f,new Vector3(.074f,.56f,.071f),Slate,PrimitiveType.Cube);
-        }
-        world.Detail(lantern,"Handle",Vector3.up*.394f,new Vector3(.28f,.22f,.13f),Gold);
+        world.Figure(lantern,"Storm lamp");
         lightSource=lantern.gameObject.AddComponent<Light>();
         lightSource.enabled=false; lightSource.color=Gold; lightSource.range=5; lightSource.intensity=4;
         TrailAction.Attach(lantern,"Paimti žibintą · 8 s","Take lantern · 8 s",()=>{
@@ -79,6 +73,7 @@ public sealed class CaveBats : TrailStop
             if(flight>=1) { bat.gameObject.SetActive(false); continue; }
             bat.position=center+new Vector3(i*.72f-1.44f+(i<2?-1:1)*flight*3,
                 1.3f+.55f*Mathf.Sin(clock*5+i)+flight*flight*3,.3f*Mathf.Sin(clock*4+i)+flight*2);
+            bat.rotation=Quaternion.Euler(7*Mathf.Sin(clock*5+i),flight*(i<2?103:-103),14*Mathf.Cos(clock*5+i));
             for(int j=0;j<2;j++) bat.GetChild(j).localRotation=Quaternion.Euler(0,0,(j==0?1:-1)*40*Mathf.Sin(clock*21+i));
         }
     }

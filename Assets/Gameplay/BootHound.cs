@@ -8,7 +8,7 @@ public sealed class BootHound : TrailStop
     protected override Vector3 Location=>world.StartPoint+new Vector3(-2.2f,0,-2.8f);
     readonly Queue<Vector3> tracks=new(48);
     readonly Transform[] legs=new Transform[4];
-    Transform dog,tail,boot,sock,stolen;
+    Transform dog,head,tail,boot,sock,stolen;
     TrailAction recover;
     Vector3 last,escape;
     float gait,summoned,searchTime;
@@ -31,29 +31,16 @@ public sealed class BootHound : TrailStop
         last=world.StartPoint;
         if(!HoundCourse.Project(center,out var den)) den=world.StartPoint;
         dog=world.Group("Bramble",den);
-        var fur=new Color(.65f,.29f,.126f);
         var cream=new Color(1,.79f,.51f);
-        Transform Fur(string name,float x,float y,float z,float w,float h,float d,Color col)=>
-            world.Detail(dog,name,new Vector3(x,y,z),new Vector3(w,h,d),col);
-        Fur("Coat",0,.496f,0,.47f,.49f,.95f,fur);
-        Fur("Chest",0,.48f,.265f,.43f,.53f,.43f,cream);
-        Fur("Scarf",0,.716f,.324f,.55f,.152f,.475f,Red);
-        Fur("Bell",0,.67f,.569f,.11f,.115f,.11f,Gold);
-        Fur("Head",0,.899f,.408f,.56f,.501f,.542f,fur);
-        Fur("Muzzle",0,.831f,.64f,.335f,.235f,.35f,cream);
-        Fur("Nose",0,.884f,.793f,.147f,.091f,.091f,Dark);
-        tail=Fur("Brush",0,.715f,-.5f,.152f,.494f,.164f,cream);
-        for(int s=-1;s<=1;s+=2)
-        {
-            Fur("Ear",s*.223f,1.022f,.349f,.156f,.351f,.201f,Dark).localRotation=Quaternion.Euler(0,0,-s*28);
-            Fur("Eye",s*.121f,.96f,.647f,.057f,.079f,.058f,Dark);
-            Fur("Brow",s*.121f,1.024f,.613f,.091f,.043f,.061f,cream);
-        }
-        for(int i=0;i<4;i++) legs[i]=Fur("Paw",i%2==0?-.134f:.134f,.233f,i<2?.279f:-.274f,.139f,.461f,.158f,fur);
+        world.Figure(dog,"Russet coat");
+        head=world.Figure(dog,"Bramble head",new Vector3(0,.847f,.374f));
+        tail=world.Figure(dog,"Brush",new Vector3(0,.574f,-.41f));
+        for(int i=0;i<4;i++) legs[i]=world.Figure(dog,i<2?"Forepaw":"Hindpaw",
+            new Vector3(i%2==0?-.134f:.134f,.49f,i<2?.279f:-.274f));
         boot=Player.GetComponent<ExplorerController>().animator.transform.Find("Waist/Hip L/Knee L/Foot L");
         sock=world.Detail(boot.parent,"Wool sock",boot.localPosition+new Vector3(0,-.045f,-.043f),new Vector3(.162f,.163f,.267f),cream);
-        stolen=Object.Instantiate(boot,dog,false);
-        stolen.localPosition=new Vector3(0,.71f,.846f);
+        stolen=Object.Instantiate(boot,head,false);
+        stolen.localPosition=new Vector3(0,-.116f,.46f);
         stolen.localRotation=Quaternion.Euler(0,90,35);
         recover=TrailAction.Attach(dog,"Atsiimti batą","Recover your boot",Recover);
         recover.focusOffset=Vector3.up*.83f;
@@ -170,7 +157,7 @@ public sealed class BootHound : TrailStop
             }
         }
         summoned=Mathf.Max(0,summoned-dt);
-        tail.localRotation=Quaternion.Euler(-31,0,Mathf.Sin(Time.time*11)*33);
+        tail.localRotation=Quaternion.Euler(-8+6*Mathf.Cos(gait),Mathf.Sin(Time.time*11)*39,0);
     }
 
     bool CanReach(Vector3 pos) =>
@@ -228,6 +215,9 @@ public sealed class BootHound : TrailStop
 
     void Pose(float stride)
     {
+        float beat=Mathf.Sin(2*gait-.65f)*stride;
+        head.localPosition=new Vector3(0,.847f+.034f*beat,.374f);
+        head.localRotation=Quaternion.Euler(5*beat,0,(1-stride)*8*Mathf.Sin(Time.time*2.7f));
         for(int i=0;i<4;i++) legs[i].localRotation=Quaternion.Euler(
             (i==0 || i==3?1:-1)*Mathf.Sin(gait)*34*stride,0,0);
     }

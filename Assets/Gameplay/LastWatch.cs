@@ -27,33 +27,22 @@ public sealed class LastWatch : TrailStop
     protected override void Build()
     {
         var teal=new Color(.067f,.349f,.304f);
-        var violet=new Color(.205f,.159f,.385f);
         var body=world.Group("Warden of the hollow",center+new Vector3(0,0,1.39f));
-        Transform Shape(string name,float x,float y,float z,float w,float h,float d,Color tint)=>
-            world.Detail(body,name,new Vector3(x,y,z),new Vector3(w,h,d),tint);
-        Shape("Cloak",0,1,0,1.27f,2.1f,1.05f,violet);
-        Shape("Mantle",0,1.57f,0,1.59f,.821f,1.16f,teal);
-        Shape("Winter hood",0,2.085f,0,1.12f,1.275f,1.01f,Dark);
-        Shape("Mask",0,2.101f,-.41f,.802f,.967f,.39f,Gold);
-        Shape("Visor",0,2.088f,-.484f,.69f,.794f,.31f,Slate);
-        Shape("Clasp",0,1.504f,-.588f,.239f,.32f,.111f,Gold);
-        Shape("Jade",0,1.516f,-.647f,.142f,.217f,.055f,Green);
+        world.Figure(body,"Winter mask");
         for(int i=0;i<2;i++)
-        {
-            int s=i*2-1;
-            Shape("Glow",.143f*s,2.141f,-.618f,.18f,.064f,.044f,Green).localRotation=Quaternion.Euler(0,0,16*s);
-            Shape("Crown",s*.377f,2.642f,-.139f,.139f,.828f,.159f,Gold).localRotation=Quaternion.Euler(0,0,-s*19);
-            Shape("Horn",s*.523f,2.782f,-.139f,.084f,.332f,.115f,Gold).localRotation=Quaternion.Euler(0,0,-s*53);
-            var arm=arms[i]=world.Group("Shoulder",new Vector3(.691f*s,1.632f,0),body);
-            world.Detail(arm,"Sleeve",Vector3.down*.378f,new Vector3(.389f,1.023f,.425f),teal);
-            world.Detail(arm,"Cuff",Vector3.down*.785f,new Vector3(.423f,.148f,.456f),Gold);
-            world.Detail(arm,"Glove",Vector3.down*.981f,new Vector3(.316f,.42f,.311f),Dark);
-        }
+            arms[i]=world.Figure(body,"Gauntlet",new Vector3(.691f*(i*2-1),1.632f,0));
         var barrier=body.gameObject.AddComponent<CapsuleCollider>();
         barrier.radius=.54f; barrier.height=2.65f; barrier.center=Vector3.up*1.325f;
         Guard=TrailAction.Attach(body,"Paduoti seną nuotrauką","Offer the old photograph",Offer);
         Guard.focusOffset=new Vector3(0,1.45f,-.589f);
         var chest=Part("Keepsake box",1.321f,.319f,-.266f,.996f,.63f,.724f,teal,true);
+        for(int side=-1;side<=1;side+=2)
+        {
+            world.Detail(chest,"Gilt band",Vector3.up*(side*.424f),new Vector3(1.02f,.071f,1.02f),Gold,PrimitiveType.Cube);
+            world.Detail(chest,"Binding",Vector3.right*(side*.341f),new Vector3(.076f,1,1.04f),Dark,PrimitiveType.Cube);
+        }
+        world.Detail(chest,"Escutcheon",new Vector3(0,.271f,-.516f),new Vector3(.192f,.283f,.071f),Gold,PrimitiveType.Cube);
+        world.Detail(chest,"Keyhole",new Vector3(0,.283f,-.555f),new Vector3(.067f,.131f,.045f),Dark);
         lid=world.Group("Hinged lid",chest.position+new Vector3(0,.32f,.362f));
         world.Detail(lid,"Walnut",Vector3.back*.361f,new Vector3(1.05f,.159f,.769f),Dark,PrimitiveType.Cube);
         for(int s=-1;s<=1;s+=2)
@@ -115,7 +104,7 @@ public sealed class LastWatch : TrailStop
     {
         float t=Mathf.SmoothStep(0,1,stance);
         for(int i=0;i<2;i++)
-            arms[i].localRotation=Quaternion.Euler((1-t)*108,0,(i*2-1)*(12+(1-t)*38));
+            arms[i].localRotation=Quaternion.Euler((1-t)*(i==0?44:66),0,(i*2-1)*(12+(1-t)*13));
         lid.localRotation=Quaternion.Euler(110*t,0,0);
         Letter.gameObject.SetActive(stance>.61f);
     }
@@ -123,6 +112,7 @@ public sealed class LastWatch : TrailStop
     void ResetAttack()
     {
         volley=null;
+        if(!Peace) Pose();
         blind=0;
         spike.gameObject.SetActive(false);
         coal.gameObject.SetActive(false);
@@ -188,6 +178,16 @@ public sealed class LastWatch : TrailStop
         volley.age+=dt;
         float age=volley.age;
         int kind=volley.index;
+        // Wind up on the marked side, snap down on impact and recover.
+        float cast=Mathf.SmoothStep(0,1,Mathf.Clamp01(age))-
+            Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.05f,1.41f,age));
+        for(int i=0;i<2;i++)
+        {
+            float lift=i==kind%2?cast:cast*.38f;
+            float poise=Mathf.SmoothStep(0,1,Mathf.Clamp01(age*3))*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(2.4f,3.65f,age)));
+            arms[i].localRotation=Quaternion.Euler(Mathf.Lerp(i==0?44:66,104,poise)+49*lift+4*poise*Mathf.Sin(age*3+i),
+                0,(2*i-1)*(25+24*poise-26*lift));
+        }
         var pos=volley.mark;
         var diff=Player.transform.position-pos;
         float distance=diff.x*diff.x+diff.z*diff.z;

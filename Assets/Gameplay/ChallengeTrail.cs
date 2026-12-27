@@ -130,6 +130,22 @@ public sealed class ChallengeTrail : MonoBehaviour
         return t;
     }
 
+    readonly Dictionary<string,Mesh> sculptures=new();
+    Mesh Sculpture(string name)
+    {
+        if(sculptures.Count==0)
+            foreach(var mesh in Resources.LoadAll<Mesh>("TrailSculptures")) sculptures.Add(mesh.name,mesh);
+        return sculptures[name];
+    }
+
+    public Transform Figure(Transform parent,string name,Vector3 offset=default)
+    {
+        var piece=Group(name,offset,parent);
+        piece.gameObject.AddComponent<MeshFilter>().sharedMesh=Sculpture(name);
+        piece.gameObject.AddComponent<MeshRenderer>().sharedMaterial=material;
+        return piece;
+    }
+
     public Transform Detail(Transform parent,string name,Vector3 offset,Vector3 size,Color color,
         PrimitiveType shape=PrimitiveType.Sphere)
     {
@@ -144,6 +160,8 @@ public sealed class ChallengeTrail : MonoBehaviour
     {
         var go=GameObject.CreatePrimitive(shape);
         go.name=name;
+        if(!solid && shape==PrimitiveType.Cube && size.sqrMagnitude<12)
+            go.GetComponent<MeshFilter>().sharedMesh=Sculpture("TrailSculptures");
         go.transform.SetParent(land,false);
         go.transform.position=position;
         go.transform.localScale=size;

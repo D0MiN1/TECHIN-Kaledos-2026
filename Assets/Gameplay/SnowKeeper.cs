@@ -5,7 +5,7 @@ using static ChallengeTrail;
 public sealed class SnowKeeper : TrailStop
 {
     public override int Number => 12;
-    Transform keeper, figure;
+    Transform keeper, figure, hand;
     float retreat;
     bool passed;
     public bool Asking { get; private set; }
@@ -14,22 +14,24 @@ public sealed class SnowKeeper : TrailStop
         keeper=Part("Snow keeper",0,1.4f,0,10,2.8f,.55f,Snow,true);
         keeper.GetComponent<Renderer>().enabled=false;
         figure=world.Group("Winter sentry",center);
-        void Ball(float x,float y,float z,float size,Color color)
+        world.Figure(figure,"Bell keeper");
+        for(int side=-1;side<=1;side+=2)
         {
-            Part("Snow",x,y,z,size,size,size,color,false,PrimitiveType.Sphere).SetParent(figure,true);
+            var arm=world.Figure(figure,"Mittens",new Vector3(side*.637f,1.203f,0));
+            if(side>0) hand=arm;
+            else
+            {
+                arm.localScale=new Vector3(-1,1,1);
+                arm.localRotation=Quaternion.Euler(0,0,62);
+            }
+            var drift=world.Figure(null,"Drift",center+Vector3.right*(side*3));
+            drift.SetParent(keeper,true);
         }
-        Ball(0,.84f,0,1.8f,Snow); Ball(0,2,0,1.05f,Snow);
-        Ball(-.2f,2.1f,-.46f,.13f,Dark); Ball(.2f,2.1f,-.46f,.13f,Dark);
-        Ball(0,1.98f,-.54f,.18f,Gold);
-        Part("Scarf",0,1.58f,0,1.1f,.14f,1.1f,Red).SetParent(figure,true);
-        Part("Hat brim",0,2.4f,0,1.05f,.09f,1.05f,Slate,false,PrimitiveType.Cylinder).SetParent(figure,true);
-        Part("Hat",0,2.62f,0,.77f,.21f,.77f,Dark,false,PrimitiveType.Cylinder).SetParent(figure,true);
-        Part("Hat band",0,2.51f,0,.79f,.052f,.79f,Red,false,PrimitiveType.Cylinder).SetParent(figure,true);
-        foreach(int side in new[]{-1,1})
-            Part("Snow wall",side*3,.85f,0,4,1.7f,.55f,Snow).SetParent(keeper,true);
     }
     public override void Tick(float dt)
     {
+        if(Near || retreat<1 && passed)
+            hand.localRotation=Quaternion.Euler(0,0,(Asking?27:4)+Mathf.Sin(Time.time*(Asking?8:3))*13);
         if(passed)
         {
             if(retreat<1) Slide(Mathf.Min(1,retreat+dt*1.1f));

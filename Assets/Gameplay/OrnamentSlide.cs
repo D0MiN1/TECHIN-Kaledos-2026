@@ -32,16 +32,7 @@ public sealed class OrnamentSlide : TrailStop
             glints[i]=Part("Sliding glint",0,0,0,.32f,.048f,1.3f,Gold,false,PrimitiveType.Sphere);
             glints[i].gameObject.SetActive(false);
             var ball=balls[i]=world.Group("Solstice bauble",center);
-            world.Detail(ball,"Lacquer",Vector3.zero,Vector3.one*Radius*2,i==1?new Color(.02f,.56f,.59f):Red);
-            world.Detail(ball,"Gilt equator",Vector3.zero,new Vector3(1.56f,.18f,1.56f),Gold);
-            for(int j=0;j<8;j++)
-            {
-                var rotation=Quaternion.Euler(0,45*j,0);
-                var gem=world.Detail(ball,"Porcelain",rotation*Vector3.forward*.756f,
-                    new Vector3(.22f,.22f,.044f),Snow,PrimitiveType.Cube);
-                gem.localRotation=rotation*Quaternion.Euler(0,0,45);
-            }
-            world.Detail(ball,"Cap",Vector3.up*.773f,new Vector3(.34f,.09f,.34f),Gold,PrimitiveType.Cylinder);
+            world.Figure(ball,i==1?"Juniper":"Carmine");
             ball.gameObject.SetActive(false);
         }
         for(int i=0;i<flurry.Length;i++)

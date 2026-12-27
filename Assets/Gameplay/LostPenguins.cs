@@ -5,6 +5,7 @@ public sealed class LostPenguins : TrailStop
 {
     public override int Number => 13;
     readonly Transform[] birds=new Transform[3];
+    readonly Transform[] coats=new Transform[3], fins=new Transform[6];
     float clock,cooldown;
     bool met, guiding;
     Transform parcel;
@@ -17,20 +18,10 @@ public sealed class LostPenguins : TrailStop
         for(int i=0;i<3;i++)
         {
             var bird=birds[i]=world.Group("Penguin",center+new Vector3(i-1,.55f,1));
-            void Shape(string name,Vector3 at,Vector3 size,Color color) =>world.Detail(bird,name,at,size,color);
-            Shape("Coat",Vector3.down*.043f,new Vector3(.69f,.916f,.63f),Dark);
-            Shape("Bib",new Vector3(0,-.076f,-.154f),new Vector3(.568f,.75f,.427f),Snow);
-            Shape("Head",Vector3.up*.326f,new Vector3(.624f,.614f,.61f),Dark);
-            Shape("Collar",Vector3.up*.136f,new Vector3(.645f,.118f,.612f),i==1?Red:new Color(.15f,.52f,.49f));
-            Shape("Beak",new Vector3(0,.271f,-.318f),new Vector3(.194f,.106f,.233f),Gold);
-            foreach(int side in new[]{-1,1})
-            {
-                Shape("Cheek",new Vector3(.111f*side,.354f,-.223f),new Vector3(.232f,.268f,.136f),Snow);
-                Shape("Eye",new Vector3(.114f*side,.378f,-.281f),new Vector3(.082f,.11f,.058f),Dark);
-                Shape("Foot",new Vector3(.151f*side,-.462f,-.08f),new Vector3(.251f,.14f,.33f),Gold);
-                world.Detail(bird,"Flipper",new Vector3(.346f*side,-.033f,0),new Vector3(.147f,.55f,.267f),Dark)
-                    .localRotation=Quaternion.Euler(0,0,side*27);
-            }
+            coats[i]=world.Figure(bird,"Skater "+i);
+            for(int j=0;j<2;j++)
+                fins[2*i+j]=world.Figure(coats[i],"Flipper",new Vector3((2*j-1)*.295f,.087f,0));
+            Waddle(i,false);
             TrailAction.Attach(bird,"Pasidalyti dovana","Share a gift",Give);
             if(i!=1) continue;
             parcel=world.Detail(bird,"Parcel",new Vector3(0,-.076f,-.45f),new Vector3(.35f,.27f,.29f),Red,PrimitiveType.Cube);
@@ -56,6 +47,16 @@ public sealed class LostPenguins : TrailStop
     {
         parcel.gameObject.SetActive(true);
         foreach(var bird in birds) bird.GetComponent<TrailAction>().enabled=false;
+    }
+
+    void Waddle(int i,bool moving)
+    {
+        float phase=clock*(moving?8:2.5f)+i;
+        float rock=Mathf.Sin(phase)*(moving?9:2);
+        coats[i].localRotation=Quaternion.Euler(moving?-7:0,0,rock);
+        for(int j=0;j<2;j++)
+            fins[2*i+j].localRotation=Quaternion.Euler(-14+rock*(2*j-1)*3,0,
+                (2*j-1)*(moving?48+21*Mathf.Cos(phase*2):21+6*Mathf.Cos(phase)));
     }
 
     void Guide(float dt)
@@ -93,6 +94,7 @@ public sealed class LostPenguins : TrailStop
             gaze.y=0;
             if(gaze.sqrMagnitude>.001f)
                 bird.rotation=Quaternion.RotateTowards(bird.rotation,Quaternion.LookRotation(-gaze),dt*360);
+            Waddle(i,moving);
             if(moving) dest.y+=.083f*Mathf.Abs(Mathf.Sin(clock*8+i));
             else dest=new Vector3(bird.position.x,.55f,bird.position.z);
             bird.position=Vector3.MoveTowards(bird.position,dest,dt*2.7f);
@@ -117,6 +119,7 @@ public sealed class LostPenguins : TrailStop
             var delta=Local;
             delta.y=.54f+.064f*Mathf.Abs(Mathf.Sin(clock*9+i));
             var bird=birds[i];
+            Waddle(i,true);
             var away=Vector3.ProjectOnPlane(bird.position-Player.transform.position,Vector3.up);
             if(away.sqrMagnitude>.04f)
                 bird.rotation=Quaternion.RotateTowards(bird.rotation,Quaternion.LookRotation(away),dt*405);
