@@ -45,8 +45,8 @@ public sealed partial class WorldRoute
         {
             0=>player.T("Žvejo įrašas\n\n„Aną naktį ant ežero liko dvi vėžės. Viena vedė į paštą. Antroji baigėsi vidury ledo.“",
                 "The ferryman’s entry\n\n“Two sleigh tracks crossed the lake that night. One led to the post office. The other ended in the middle of the ice.”"),
-            1=>player.T("Neišsiųstas vokas\n\n„Vieną nuotraukos pusę palikau laikrodyje. Kitą nunešiau ten, kur pro langą matyti visos žvaigždės.“",
-                "An unsent envelope\n\n“I left half of the photograph in the clock. I carried the other half to a window that frames every star.”"),
+            1=>player.T("Neišsiųstas vokas\n\n„Po eglute radau užklijuotą voką. Vaikiška ranka ant jo išvedžiota viena raidė – G. Nuotrauką padėjau į dirbtuvių laikrodį.“",
+                "An unsent envelope\n\n“I found a sealed envelope under the tree. A child had written a single letter on it – G. I put the photograph in the workshop clock.”"),
             _=>player.T("Stebėtojo užrašai\n\n„Jis paprašė nežiūrėti į dangų. Pirmą kartą per penkiasdešimt žiemų iš olos atsklido ta pati melodija.“",
                 "The observer’s notebook\n\n“He asked me to look away from the sky. For the first time in fifty winters, the same tune came from the cave.”")
         };

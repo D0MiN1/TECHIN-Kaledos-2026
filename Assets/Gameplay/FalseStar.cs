@@ -34,8 +34,8 @@ public sealed class FalseStar : TrailStop
         take.focusOffset=Vector3.up*.73f;
         TrailAction.Attach(note,"Skaityti raštelį","Read note",()=>{
             Complete();
-            Player.ReadLetter(Player.T("Prieš 50 metų, tą pačią naktį, kelrodžio meistras grąžino raktą. Žurnale jo parašas ištrintas. Paraštėje liko piešinys – į rytus nuo archyvo stovintis laikrodis. Jo langelyje matyti du siluetai.",
-                "Fifty years ago on this night the beacon keeper returned the key. His signature was erased from the ledger. A sketch in the margin shows the clock east of the archive. Two silhouettes fill its little window."));
+            Player.ReadLetter(Player.T("Prieš 50 metų Kūčių vakarą vietoj dovanos berniukui išsiuntė anglį. Prie jo vardo sąraše liko anglies dėmė. Paraštėje nupieštas laikrodis į rytus nuo archyvo. Pažvelk į jo langelį.",
+                "On Christmas Eve fifty years ago, a boy was sent coal instead of a present. A black smudge still marks his name on the list. A sketch in the margin shows the clock east of the archive. Look behind its little door."));
         });
         Sync();
     }
