@@ -10,6 +10,9 @@ public sealed class EmeraldMist : TrailStop
     float lane;
     public const float OuterBend=8.67f;
     public float LitSide=>shining?lane:0;
+    internal int LightCount=>shining?motes.Length:0;
+    internal Vector3 LightPoint(int index)=>motes[index].position;
+    const float BankLimit=10;
     bool shining;
     float clock;
     bool crossing;
@@ -17,13 +20,13 @@ public sealed class EmeraldMist : TrailStop
 
     [System.Serializable] class Passage
     {
-        public float clock;
+        public float clock,lane;
         public bool crossing;
         public Vector3 previous;
     }
 
     public override string Capture()=>JsonUtility.ToJson(new Passage{
-        clock=clock,crossing=crossing,previous=previous
+        clock=clock,lane=lane,crossing=crossing,previous=previous
     });
 
     public override void Restore(string json)
@@ -32,6 +35,7 @@ public sealed class EmeraldMist : TrailStop
         var saved=JsonUtility.FromJson<Passage>(json);
         if(saved==null || !float.IsFinite(saved.clock)) return;
         clock=saved.clock;
+        lane=saved.lane is 1 or -1?saved.lane:0;
         crossing=saved.crossing;
         previous=saved.previous;
         Pose();
@@ -46,7 +50,7 @@ public sealed class EmeraldMist : TrailStop
         if(world.Route)
             for(int i=0;i<motes.Length;i++)
             {
-                motes[i]=Part("Lamplight on ice",0,.1f,0,.112f,.185f,.112f,Gold);
+                motes[i]=world.Group("Lamplight on ice",center);
                 motes[i].gameObject.SetActive(false);
             }
         Pose();
@@ -60,7 +64,7 @@ public sealed class EmeraldMist : TrailStop
     void LanternPath(Vector3 p)
     {
         if(!world.Route) return;
-        bool lit=world.Bats.Charge>0 && Mathf.Abs(p.z)<=7 && Mathf.Abs(p.x)<=9 && Mathf.Abs(p.y)<3;
+        bool lit=world.Bats.Charge>0 && Mathf.Abs(p.z)<=7 && Mathf.Abs(p.x)<=BankLimit && Mathf.Abs(p.y)<3;
         if(lit!=shining)
         {
             shining=lit;
@@ -75,7 +79,6 @@ public sealed class EmeraldMist : TrailStop
             float t=i/8f;
             float x=lane*Mathf.Lerp(1,OuterBend,Mathf.Clamp01(t*2));
             motes[i].position=center+new Vector3(x,.26f+.087f*Mathf.Sin(6*clock-i),-5+t*7.55f);
-            motes[i].rotation=Quaternion.Euler(0,clock*91+i*32,45);
         }
     }
     public override void Tick(float dt)
@@ -84,7 +87,7 @@ public sealed class EmeraldMist : TrailStop
         var p=Local;
         LanternPath(p);
         // Both marked cave paths bend outside the original 5.5 m interaction area.
-        if(Mathf.Abs(p.z)>7 || Mathf.Abs(p.x)>(world.Route?9:5.5f) || Mathf.Abs(p.y)>3)
+        if(Mathf.Abs(p.z)>7 || Mathf.Abs(p.x)>(world.Route?BankLimit:5.5f) || Mathf.Abs(p.y)>3)
         {
             crossing=false;
             lane=0;

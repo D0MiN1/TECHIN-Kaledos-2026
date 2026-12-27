@@ -153,6 +153,18 @@ public sealed class PolarEvening : MonoBehaviour
             p+=new Vector3(Mathf.Sin(a)*15+.26f*Mathf.Cos(t+a),pos.y+.13f+2.5f*Mathf.Repeat(j*.316f+t*.096f,1),Mathf.Cos(j*137.4f)*15);
             Spark(p,.1f+.09f*Mathf.Sin(t*2+a),area==6?Color.green:new Color(1,.72f,.28f),.7f);
         }
+        // Keep the crossing legible at every quality level, in the existing halo batch.
+        if(area==6 && player.Story.Trail is { Bats: { Charge: > 0 } lamp, MistPass: { } path })
+        {
+            Spark(lamp.Lantern.position,.61f,new Color(.89f,.42f,.09f));
+            for(int i=0;i<path.LightCount;i++)
+            {
+                var point=path.LightPoint(i);
+                float rise=.5f+.5f*Mathf.Cos(5*t-i*.94f);
+                Spark(point,.39f+.14f*rise,new Color(1,.54f,.10f),.68f);
+                Spark(point+Vector3.up*(.15f+.13f*rise),.11f,new Color(.82f,.62f,.3f),.47f);
+            }
+        }
         var pulse=route.Pulse;
         Shader.SetGlobalVector(Wave,pulse);
         if(pulse.w>0 && route.Bearing)
