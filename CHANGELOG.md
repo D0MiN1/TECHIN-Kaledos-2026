@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Add the official four-page Lithuanian and English ending to MainWorld. Link the coal clue, the workshop photograph and the cave letter. Pause the clock while reading, retain the journal entry across saves and show the full ending even if the player skipped the box.
 - Refine 91 remaining MainWorld mesh assets and add 40 baked trail meshes. Uncover the two forest arches, distinguish the six cabin trades and join each blizzard barrier into one contoured surface.
 - Refresh the cel-shaded courier, 12 motion clips, wildlife, sentries and quest props. Share baked sculpture meshes between moving parts and keep interaction anchors fixed.
 - Reshape woodland and mountain scenery, 17 paths and all 12 star rewards. Add polar lighting, ice reflections, drifting flakes, moving fire and collection effects. See the [Game View comparison](ART_DIRECTION.md).

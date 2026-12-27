@@ -4,6 +4,8 @@ Atmospheric 3D winter adventure developed with Unity and URP for the TECHIN Chri
 ## Paleidimas
 Atidaryti projektą su Unity 6000.6.11f1. Pagrindinis pasaulis yra **Assets/Scenes/MainWorld.unity**. Paspausk Play. [Pagrindiniame meniu](docs/World/TitleBells.png) spausk Enter. Žygis prasideda [medžiotojų stovykloje](docs/World/HuntersCamp.png), priešais pirmąjį varpą. Prie trijų varpų rink rakto dalis su E, tada grįžk ir atrakink vartus. Q parodo kryptį, J rodo šukių pasirodymo sąlygas. Laikyk M, kad pamatytum žemėlapį. [Teritorijos, maršrutai ir ekrano nuotraukos](docs/World/README.md). WASD judėti pagal kamerą, kairysis Alt eiti lėtai, Shift sprintuoti, tarpas šokti, kairysis Ctrl pritūpti, pelė dairytis, C grąžinti kamerą, ratukas priartinti, E sąveikauti, I inventorius, K gebėjimai, Esc meniu.
 
+Nuotrauką iki jos perdavimo ir perskaitytą olos laišką galima peržiūrėti žurnale (**J**). Įžiebus kelrodį epilogo puslapius vartyk rodyklėmis **←** ir **→** arba spausk **Enter**. **Esc** perkelia į paskutinį puslapį. Jame **R** grąžina į pirmą puslapį, o **Enter** ir **Esc** grąžina į pagrindinį meniu.
+
 Naudojamas URP 17.6.0, Windows x64 ir Unity Input System. Projekto taisyklės AGENTS.md. Istorija ir darbų seka GAME_DESIGN.md ir ROADMAP.md. Veikiant redaktoriui testus vykdyti su Unity Test Runner (EditMode) arba Pipeline komanda unity command test run --mode EditMode. Atskirame projekto checkout galima naudoti unity test --mode EditMode.
 
 ## Sveikata

@@ -106,7 +106,7 @@ Saugus takas vingiuoja per brastą. Nukrypus atsiveria eketė, veikėjas grįžt
 
 > Grinčas sumaišė šukes. Užduotis: paimta netikra šukė pavirsta anglimi, o šalia pasirodo raštelis su užuomina apie tai, kas nutiko prieš 50 metų.
 
-Vietoje šukės lieka anglis. Šalia galima perskaityti užuominą apie ištrintą parašą. Tikrosios šukės nepridedamos, paslapties atsakymas lieka atviras.
+Vietoje šukės lieka anglis. Raštelyje užsimenama apie berniukui prieš 50 metų atsiųstą anglį ir laikrodį į rytus nuo archyvo. Tikrų šukių skaičius nesikeičia. Atnaujinta užuomina `8c8ecaa`. Praėjo `VerifyFalseStar` ir `MusicBoxesRewardExplorationOnceAndSurviveReload`.
 
 **Patikra** `FalseStarTests` praėjo.
 
@@ -237,7 +237,7 @@ Pradinė versija `56d650d`. Persekiojimas `f910c84`, takų ir kliūčių derinim
 
 Gauta 2026-12-22. „19 Grinčo trukdis: Grinčas užbūrė laikrodį, ir šis ėmė skubėti, todėl žaidimo laikas bėga dvigubai greičiau. Užduotis: veikėjas turi surasti laikrodį ir atidaryti jo langelį, kad jį pataisytų, o viduje randa nuotrauką su Kalėdų Seneliu ir Grinču, darytą prieš 50 metų.“
 
-Iki remonto laikas bėga dvigubai greičiau pagal pasirinktą sunkumą. Laikrodis pažymėtas atlase į rytus nuo archyvo. Paspaudus **E** atsidaro langelis, o į žurnalą patenka sepijos spalvų nuotrauka. Joje tas pats originalus kaukėtas sargas kaip oloje. Commit `f81745d`. Praėjo `RepairRunningClockAndKeepPhoto`.
+Iki remonto laikas bėga dvigubai greičiau pagal pasirinktą sunkumą. Laikrodis pažymėtas atlase į rytus nuo archyvo. Paspaudus **E** atsidaro langelis, o žaidėjas randa nuotrauką, kurioje jaunas Kalėdų Senelis ir mažas žalias berniukas puošia eglutę. Iki perdavimo oloje ją galima atversti žurnale. Skaitant laikas sustoja. Pradinis commit `f81745d`, iliustruota nuotrauka ir epilogas `bbeb162`. Praėjo `RepairRunningClockAndKeepPhoto`.
 
 ## 20 · Pavogta šukė (challenge-20)
 
@@ -249,7 +249,7 @@ Gauta 2026-12-22. „20 Grinčo trukdis: Pavogta šukė. Veikėjui radus šukę,
 
 Gauta 2026-12-22. „21 Grinčo trukdis: Grinčo oloje veikėjas susiduria su pačiu Grinču, kuris saugo paskutinę, dvyliktąją šukę. Užduotis: Grinčas puola naudodamas ankstesnius trukdžius (varveklius, anglis, žalią rūką, savo šunį), tačiau jo nugalėti neįmanoma. Kova baigiasi tik tada, kai veikėjas paduoda Grinčui rastą seną nuotrauką: Grinčas nuleidžia rankas, ir šalia šukės atsiveria dėžutė su jo laišku Kalėdų Seneliui.“
 
-Olos vakarinėje nišoje kaukėtas sargas pradeda atakas, kai žaidėjas surenka kitas 11 šukių ir nubaido šikšnosparnius. Nuotraukos perdavimas klavišu **E** sustabdo atakas, atveria laiško dėžutę ir atskleidžia `hearth` šukę. Laiškas palieka atvirą prieš 50 metų įvykusios istorijos klausimą. Pergalei reikia 12 šukių ir pristatytos dovanos. Commit `1d16b64`. Praėjo `WardenRelentsOnlyForPhotograph`.
+Olos vakarinėje nišoje kaukėtas sargas pradeda atakas, kai žaidėjas surenka kitas 11 šukių ir nubaido šikšnosparnius. Nuotraukos perdavimas klavišu **E** sustabdo atakas, atveria laiško dėžutę ir atskleidžia `hearth` šukę. Nuotrauka prisitvirtina prie dangtelio. Vaiko laišką galima skaityti čia ir po įrašo atkūrimo žurnale. Įžiebus kelrodį su 12 šukių ir pristatyta dovana iki vidurnakčio, visa istorija parodoma net praleidus dėžutę. Pradinis commit `1d16b64`, dėžutė ir oficialus laiškas `2c3ff29`. Praėjo `WardenRelentsOnlyForPhotograph`, `RestoreWorldThenLightCaveBeacon`, `OfficialEndingKeepsTheLetterInBothLanguages` ir `MidnightClosesTheFinaleAndFiresOnce`. Patikrų papildymai `46f2bd3`.
 
 ## 2026-12-22 · Visų 21 trukdžio patikra
 

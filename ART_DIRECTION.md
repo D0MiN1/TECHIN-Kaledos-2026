@@ -119,3 +119,11 @@ Visos 12 trobelių naudoja `Gilt gable refuge`. Modelio pakopoms ir jų kolizijo
 Eglės šakų apačia, spyglių kraštas ir sniego kepurė turi bendrą siluetą. Išlinkimą išryškina tolygiai kintančios normalės. Kalnus sudaro dvi atskiros keteros. Tolimoji šviesesnė, jos sniego riba leidžiasi tarpekliais. [Stovyklos](docs/World/HuntersCamp.png) takai virš užšalusio upelio išdėstyti skirtingame aukštyje, kad vienas paviršius nemirgėtų per kitą.
 
 Po modelių pakeitimų naudok `TECHIN/World/Carve winter landmarks`. Ši komanda atnaujina bendrus tinklelius vietoje, išlaiko objektų nuorodas bei kolizijas. Visos scenos generuoti iš naujo nereikia.
+
+## Kalėdų Senelio paslaptis
+
+Laikrodyje rasta [nuotrauka](docs/World/EpilogueClock.png) vėl pasirodo [ant dėžutės dangtelio](docs/World/EpilogueBoxDetail.png). Ją su [vaiko laišku](docs/World/EpilogueLetter.png) sieja ta pati žvaigždė. [Paskutiniame puslapyje](docs/World/EpilogueLight.png) dvylika šukių susijungia virš rogių, o auksinę puslapių žymų spalvą pakeičia žalia.
+
+Keturios originalios iliustracijos sukurtos su „OpenAI ImageGen“. Jos sudėtos į vieną `WinterMemories.png` tekstūrą. Tekstas, puslapių žymos ir žvaigždės animacija piešiami atskirai „Unity“. [Angliškas puslapis](docs/World/EpilogueEnglish.png) naudoja tą patį maketą.
+
+Kadrai užfiksuoti „MainWorld“ scenos „Game View“ lange, 1477 × 637. Epilogo peržiūrai redaktoriuje tiesiogiai parinkta pergalės būsena. Dėžutės kadrui priartinta kamera ir išjungtas HUD. Pergalės sąlygas atskirai tikrina `RestoreWorldThenLightCaveBeacon`.
