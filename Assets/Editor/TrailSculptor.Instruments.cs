@@ -53,6 +53,28 @@ internal sealed partial class TrailSculptor
         }
         b.Face(paint,-Z,C(Plum),P(-.6f,2.608f,-.309f),P(0,2.962f,-.309f),P(.6f,2.608f,-.309f));
         Inlay(Ivory,P(0,2.797f,-.443f),X*.173f,-Y*.202f,8);
+        b.Face(paint,Z,C(Plum),P(.6f,2.608f,.309f),P(0,2.962f,.309f),P(-.6f,2.608f,.309f));
+        Inlay(Gold,P(0,2.773f,.324f),X*.115f,Y*.122f);
+        // The case stands free of the workshop. Its service panels are visible on the return walk.
+        foreach(int s in Both)
+        {
+            Block(0x754335,P(.502f*s,1.33f,.301f),P(.092f,2.26f,.081f));
+            Block(Gold,P(.451f*s,1.33f,.314f),P(.021f,2.28f,.029f));
+            Block(0x783c39,P(.564f*s,1.357f,0),P(.042f,2.27f,.415f));
+            for(int j=0;j<4;j++)
+                Block(Plum,P(.586f*s,1.319f,-.157f+.104f*j),P(.013f,2.183f,.017f));
+            for(int j=0;j<3;j++)
+            {
+                var rivet=P(.502f*s,.384f+j*.97f,.345f);
+                Oval(Amber,rivet.x,rivet.y,rivet.z,.027f,.027f,.014f,0,6);
+            }
+        }
+        Block(Teal,P(0,.84f,.297f),P(.73f,1.035f,.055f));
+        for(int i=0;i<5;i++)
+            Block(Navy,P(0,.614f+i*.119f,.33f),P(.456f-.027f*Abs(i-2),.044f,.017f));
+        Inlay(Ivory,P(0,2.027f,.318f),X*.331f,Y*.374f,8);
+        Oval(0x964832,0,2.027f,.356f,.102f,.102f,.048f);
+        Oval(Gold,0,2.027f,.409f,.061f,.061f,.021f,0,8);
         DialPlate(Gold,dial,.506f,.064f);
         DialPlate(Plum,dial-.066f*Z,.463f,.02f);
         DialPlate(Ivory,dial-.087f*Z,.434f,.02f);
@@ -149,6 +171,13 @@ internal sealed partial class TrailSculptor
     void Roadside()
     {
         // The post keeps its trigger and the arrow points west on both sides.
+        Profile(0x7f4532,(0,.129f,.115f,0),(.21f,.106f,.109f,0),(.53f,.084f,.083f,.011f),
+            (1.29f,.092f,.086f,0),(1.86f,.087f,.093f,0),(2.09f,.084f,.077f,0));
+        foreach(int s in Both)
+        {
+            Rod(0x593643,P(.04f*s,.273f,-.084f),P(.019f*s,.83f,-.08f),.011f,.006f,4);
+            Rod(Amber,P(.069f*s,1.21f,-.047f),P(.38f*s,1.427f,-.114f),.043f,.031f);
+        }
         foreach(float y in new[]{.16f,1.26f,1.91f})
             Rod(Gold,Y*(y-.042f),Y*(y+.042f),.122f,.117f,10);
         Oval(Snow,0,2.1f,0,.171f,.11f,.175f);

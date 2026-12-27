@@ -81,7 +81,9 @@ public sealed class TrailArtTests
             "Turned vane","Regulator case","Pendulum hatch","Regulator hands","Carillon","Signal star",
             "Music box 0","Music box 1","Music box 2","Wax seal","Walnut lid","Ribbon parcel",
             "Echo C","Echo H","Echo A","Impact ring","Hot coal","Cold cinder","Rime dart",
-            "Vault lance","Sole tread","Heel tread"})
+            "Vault lance","Sole tread","Heel tread","Avalanche outcrop","Snow plume","Print border",
+            "Ice break","Wool sock","Keepsake box","Old parchment","Sepia mount","Enamel chip",
+            "Soot chip","Star spark","Slide chevron","Fissure","Chimney soot","Emerald veil","Vault smoke"})
         {
             Assert.IsTrue(assets.TryGetValue(key,out var mesh),key);
             Assert.AreEqual(1,mesh.subMeshCount,key);
@@ -89,6 +91,16 @@ public sealed class TrailArtTests
             Assert.AreEqual(mesh.vertexCount,mesh.colors.Length,key);
             Assert.IsTrue(mesh.bounds.size.sqrMagnitude is >0 and <40,key);
             Assert.IsTrue(mesh.normals.All(n=>float.IsFinite(n.sqrMagnitude) && n.sqrMagnitude>.95f),key);
+        }
+        foreach(var name in new[]{"Crosswind 0","Crosswind 1"})
+        {
+            var bank=assets[name];
+            Assert.AreEqual(1,bank.subMeshCount);
+            Assert.AreEqual(bank.vertexCount,bank.colors.Length);
+            Assert.IsTrue(bank.normals.All(n=>float.IsFinite(n.sqrMagnitude) && n.sqrMagnitude>.95f));
+            Assert.GreaterOrEqual(bank.bounds.size.x,10f);
+            Assert.Less(bank.bounds.size.x,11f);
+            Assert.AreEqual(.36f,bank.bounds.max.y,.08f,"snow should meet the jump collider");
         }
         Assert.AreEqual(Vector3.one,assets["TrailSculptures"].bounds.size);
         foreach(var key in new[]{"Juniper","Carmine"})
