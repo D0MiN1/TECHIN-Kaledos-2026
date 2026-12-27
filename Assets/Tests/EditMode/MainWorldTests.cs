@@ -2,6 +2,8 @@ using System.Collections;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEditor.SceneManagement;
 using NUnit.Framework;
@@ -337,6 +339,35 @@ public class MainWorldTests
         yield return new ExitPlayMode();
     }
 
+    [Test]
+    public void OfficialEndingKeepsTheLetterInBothLanguages()
+    {
+        var art=Resources.Load<Texture2D>("WinterMemories");
+        Assert.IsNotNull(art);
+        Assert.AreEqual(art.width,art.height);
+        Assert.GreaterOrEqual(art.width,1024);
+        Assert.AreEqual(4,WinterStory.Pages);
+        for(int i=0;i<WinterStory.Pages;i++)
+        {
+            var lt=WinterStory.Chapter(i,false);
+            var en=WinterStory.Chapter(i,true);
+            Assert.AreEqual(i,lt.picture);
+            Assert.AreEqual(i,en.picture);
+            Assert.AreNotEqual(lt.title,en.title);
+            Assert.IsNotEmpty(lt.body);
+            Assert.IsNotEmpty(en.body);
+            Assert.AreNotEqual(lt.body,en.body);
+        }
+        StringAssert.Contains("Tu esi mano vienintelis draugas.",WinterStory.Chapter(0,false).closing);
+        StringAssert.Contains("only friend",WinterStory.Chapter(0,true).closing);
+        StringAssert.DoesNotContain("draugas",WinterStory.Photograph(false).body);
+        StringAssert.Contains("anglį",WinterStory.Chapter(1,false).body);
+        StringAssert.Contains("atsiprašė",WinterStory.Chapter(2,false).closing);
+        Assert.AreEqual("Kalėdos išgelbėtos!",WinterStory.Chapter(3,false).title);
+        Assert.AreEqual("Ačiū, kad suspėjote iki vidurnakčio!",WinterStory.Chapter(3,false).closing);
+        StringAssert.Contains("midnight",WinterStory.Chapter(3,true).closing);
+    }
+
     [UnityTest]
     public IEnumerator RestoreWorldThenLightCaveBeacon()
     {
@@ -503,6 +534,28 @@ public class MainWorldTests
             Assert.AreEqual(12,p.Supplies.Bag.Count("shard"));
             Use("beacon");
             Assert.IsTrue(s.HasEvent("challenge-16.completed"));
+            Assert.AreEqual(JourneyState.Victory,s.State);
+            // Players who missed the optional box still get the entire story.
+            Assert.IsFalse(s.HasEvent(WinterStory.LetterEvent));
+            Assert.AreEqual(0,p.EpiloguePage);
+            Assert.IsFalse(s.Finish());
+            float remaining=p.Supplies.Winter.Vitals.MinutesLeft;
+            var keyboard=InputSystem.AddDevice<Keyboard>();
+            try
+            {
+                foreach(var (key,expected) in new[]{(Key.RightArrow,1),(Key.Enter,2),(Key.RightArrow,3),
+                    (Key.LeftArrow,2),(Key.Escape,3),(Key.R,0)})
+                {
+                    InputSystem.QueueStateEvent(keyboard,new KeyboardState(key));
+                    int frame=Time.frameCount;
+                    yield return new WaitUntil(()=>Time.frameCount>=frame+2);
+                    InputSystem.QueueStateEvent(keyboard,new KeyboardState());
+                    yield return null;
+                    Assert.AreEqual(expected,p.EpiloguePage,key.ToString());
+                }
+            }
+            finally { InputSystem.RemoveDevice(keyboard); }
+            Assert.AreEqual(remaining,p.Supplies.Winter.Vitals.MinutesLeft);
             Assert.AreEqual(JourneyState.Victory,s.State);
         }
         finally { JourneyFiles.RemoveTestSlot(slot); }
