@@ -25,6 +25,13 @@ static class TravellerMotion
         AssetDatabase.SaveAssets();
     }
 
+    [MenuItem("TECHIN/Art/Refresh traveller motion")]
+    static void RefreshMotion()
+    {
+        foreach(var clip in AssetDatabase.LoadAllAssetsAtPath(Path).OfType<AnimationClip>()) Animate(clip);
+        AssetDatabase.SaveAssets();
+    }
+
     // Sample a sagittal two-link leg solve in the editor. No per-frame IK or allocations.
     static void Animate(AnimationClip clip)
     {
@@ -48,15 +55,18 @@ static class TravellerMotion
             float bend=dead?Wave(.12f,.5f):0;
             float drop=dead?Wave(.49f,.85f):0;
             float impact=dead?Sin(PI*Wave(.82f,1)):0;
-            float reach=name is "Gather" or "Interact"?Sin(PI*t):0;
+            // Reach early, hold long enough to read the contact, then release.
+            float reach=name is "Gather" or "Interact"?Wave(.045f,.46f)-Wave(.59f,.975f):0;
             float gather=name=="Gather"?reach:0;
-            float land=name=="Land"?Sin(PI*Wave(0,1)):0;
-            float leap=name=="Jump"?Sin(PI*t*.84f):0;
+            float land=name=="Land"?Wave(0,.27f)-Wave(.27f,.92f):0;
+            float leap=name=="Jump"?Wave(0,.4f)-.6f*Wave(.42f,1):0;
             float air=name=="Fall"?1:0;
-            float breathing=loop?Sin(a):0;
+            float breathing=loop && stride==0 ? Sin(a)*.9f+.1f*Sin(2*a):0;
+            float glance=name=="Idle"?Wave(.2f,.4f)-Wave(.56f,.92f):0;
+            float settle=dead ? Wave(.87f,1):0;
             float sway=Sin(a-.55f)*drive;
-            float lift=drive*drive*(.5f+.5f*Cos(2*a));
-            float height=(low ? .4f:.807f)+.008f*breathing-.084f*drive+.087f*lift-.15f*land-.21f*gather;
+            float lift=drive*drive*(.5f+.5f*Cos(2*a+.52f));
+            float height=(low ? .4f:.807f)+.008f*breathing-.084f*drive+.077f*lift-.145f*land-.21f*gather;
             if(dead) height=.807f-.373f*bend-.177f*drop+.039f*impact;
             float lean=(low?66:3)+12*drive+18*land+31*gather+8*reach+8*leap+4*air+1.6f*breathing;
             if(dead) lean=4+24*bend+59*drop-5*impact;
@@ -67,14 +77,16 @@ static class TravellerMotion
                 curve.AddKey(duration*t,value);
             }
             Key("Waist",height,"m_LocalPosition.y");
-            Key("Waist",.026f*sway,"m_LocalPosition.x");
+            Key("Waist",.035f*sway+.01f*glance,"m_LocalPosition.x");
             Key("Waist",-lean);
             Key("Waist",7*drive*Cos(a)+8*reach,"localEulerAnglesRaw.y");
             Key("Waist",2.4f*sway+7*drop,"localEulerAnglesRaw.z");
             Key("Waist/Head",dead?-12*bend+10*drop:lean*(low ? .53f:.77f)-15*gather-4*land);
-            Key("Waist/Head",-5*drive*Cos(a)+2*breathing,"localEulerAnglesRaw.y");
-            Key("Waist/Ribbon",lean-37*drive-8*Sin(a-.8f)-16*air);
-            Key("Waist/Ribbon",8*sway,"localEulerAnglesRaw.z");
+            Key("Waist/Head",-5*drive*Cos(a-.15f)+2*breathing+11*glance-5*reach+7*settle,"localEulerAnglesRaw.y");
+            Key("Waist/Head",-1.7f*sway-3*glance+13*settle,"localEulerAnglesRaw.z");
+            float flutter=loop?Sin(a-.8f)*(3+drive*4)+drive*5*Sin(2*a-1.6f):0;
+            Key("Waist/Ribbon",lean-42*drive-flutter-25*air-19*leap+15*land-25*drop);
+            Key("Waist/Ribbon",10*sway+4*breathing,"localEulerAnglesRaw.z");
             for(int side=-1;side<=1;side+=2)
             {
                 string suffix=side<0?" L":" R";
@@ -82,22 +94,24 @@ static class TravellerMotion
                 string arm="Waist/Shoulder"+suffix;
                 float phase=a+(side<0?PI:0);
                 // Nearly linear stance phase keeps the planted shoe travelling backwards at steady speed.
-                float forward=stride*Lerp(Cos(phase),Asin(Cos(phase))*2/PI,.59f);
+                float forward=stride*Lerp(Cos(phase),Asin(Clamp(Cos(phase),-1,1))*2/PI,.69f);
                 float swing=Max(0,-Sin(phase));
-                float up=swing*swing*(low ? .085f:.21f)*drive;
+                // The heel leaves first. Lift peaks before the knee passes under the body.
+                float up=swing*swing*(low ? .12f:.245f)*drive*(1-.36f*Cos(phase));
                 float down=height-.134f-up;
                 float flex=Acos(Clamp(Sqrt(down*down+forward*forward)/.696f,0,1))*Rad2Deg;
                 float thigh=Atan2(forward,down)*Rad2Deg+flex+leap*(side>0?60:4)+air*(side>0?25:5);
                 float shin=-2*flex-58*leap-26*air;
-                float toe=-12*drive*Sin(phase)-21*swing-20*leap-18*air;
+                float toe=drive*(11*Pow(Max(0,Cos(phase)),5)-swing*(22-19*Cos(phase)))
+                    -18*leap-(16+side*7)*air-7*land;
                 if(dead) { thigh=13-10*bend-70*drop; shin=-26-66*bend+64*drop; toe=-72*bend; }
                 Key(hip,thigh+lean);
                 Key(knee,shin);
                 Key(knee+"/Foot"+suffix,toe-thigh-shin);
-                float elbow=12+drive*48+13*leap+12*air;
+                float elbow=12+drive*(51-12*Cos(phase-.48f))+13*leap+12*air+8*land-6*reach;
                 float shoulder=-elbow*.48f-drive*43*Cos(phase-.17f)+2*breathing;
                 shoulder+=side>0?reach*54:gather*47;
-                shoulder+=side*leap*35+land*22+air*15;
+                shoulder+=side*leap*35+land*22+air*(15+side*9+5*breathing);
                 if(dead) { shoulder=-5+27*bend+38*drop; elbow=10+24*bend-19*drop; }
                 Key(arm,shoulder+lean);
                 Key(arm,side*(9+6*drive+37*air+17*drop),"localEulerAnglesRaw.z");
@@ -111,6 +125,16 @@ static class TravellerMotion
                 if(Abs(curve[i].value-curve[i-1].value)<.00001f && Abs(curve[i].value-curve[i+1].value)<.00001f)
                     curve.RemoveKey(i);
             for(int i=0;i<curve.length;i++) curve.SmoothTangents(i,0);
+            // Match both derivatives at the wrap. Avoid a one-frame hitch on every footfall.
+            if(loop && curve.length>2)
+            {
+                var first=curve[0]; var last=curve[curve.length-1];
+                float slope=(first.outTangent+last.inTangent)*.5f;
+                first.inTangent=first.outTangent=last.inTangent=last.outTangent=slope;
+                last.value=first.value;
+                curve.MoveKey(0,first);
+                curve.MoveKey(curve.length-1,last);
+            }
             AnimationUtility.SetEditorCurve(clip,EditorCurveBinding.FloatCurve(pair.Key.Item1,typeof(Transform),pair.Key.Item2),curve);
         }
         var settings=AnimationUtility.GetAnimationClipSettings(clip);

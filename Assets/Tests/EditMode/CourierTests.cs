@@ -22,6 +22,15 @@ public sealed class CourierTests
             var clip=clips.Single(c=>c.name==name);
             var bindings=UnityEditor.AnimationUtility.GetCurveBindings(clip);
             Assert.IsFalse(bindings.Any(b=>b.path.Length==0),name);
+            if(clip.isLooping)
+            {
+                foreach(var binding in bindings)
+                {
+                    var curve=UnityEditor.AnimationUtility.GetEditorCurve(clip,binding);
+                    Assert.AreEqual(curve[0].value,curve[curve.length-1].value,.0001f,name+" "+binding.path);
+                    Assert.AreEqual(curve[0].outTangent,curve[curve.length-1].inTangent,.001f,name+" "+binding.path);
+                }
+            }
             foreach(var binding in bindings) Assert.IsNotNull(actor.transform.Find(binding.path),binding.path);
             Assert.IsTrue(bindings.Any(b=>b.path.EndsWith("Knee L")),name);
             Assert.IsTrue(bindings.Any(b=>b.path.EndsWith("Elbow R")),name);
