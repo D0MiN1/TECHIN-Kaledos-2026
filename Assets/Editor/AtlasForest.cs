@@ -54,45 +54,7 @@ internal static partial class Atlas
         // Keep the crossing above the brook and offset intersecting trails to avoid depth ties.
         bool brook=index==4;
         float height=brook?.007f:.012f+.0035f*index;
-        void Bend(float width,params (float x,float z)[] points)
-        {
-            Vector3 Node(int i)
-            {
-                var point=points[Clamp(i,0,points.Length-1)];
-                return P(point.x,height,point.z);
-            }
-            Vector3[] prev=new Vector3[5], row=new Vector3[5];
-            var rim=new Color(.83f,.89f,1);
-            var centre=new Color(.72f,.81f,.94f);
-            var dyes=brook ? new[]{new Color(1.47f,1.27f,1.26f),White,new Color(.89f,.91f,1),White,new Color(1.47f,1.27f,1.26f)}
-                : new[]{rim,centre,new Color(.78f,.86f,1),centre,rim};
-            for(int j=0;j<points.Length-1;j++)
-            {
-                var a=Node(j); var d=Node(j+1);
-                var b=a+(d-Node(j-1))/6;
-                var c=d-(Node(j+2)-a)/6;
-                int count=Max(4,CeilToInt(Vector3.Distance(a,d)*.89f));
-                for(int k=j==0?0:1;k<=count;k++)
-                {
-                    float t=(float)k/count,u=1-t;
-                    var point=u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d;
-                    var tangent=u*u*(b-a)+2*u*t*(c-b)+t*t*(d-c);
-                    var side=Vector3.Cross(Vector3.up,tangent.normalized);
-                    float depth=Min(j+t,points.Length-1-j-t);
-                    float taper=brook?1:SmoothStep(.27f,1,Clamp01(depth*2.7f));
-                    for(int i=0;i<row.Length;i++)
-                    {
-                        float uneven=PerlinNoise(point.x*.71f+100,point.z*.58f+13*i)-.5f;
-                        float x=(i-2)*.25f;
-                        row[i]=point+side*(width*taper*(x+uneven*(Abs(x)>.3f?.22f:.09f)));
-                        if(i==0 || j+k==0) continue;
-                        mesh.Face(brook?ice:snow,Vector3.up,White,prev[i-1],prev[i],row[i],row[i-1]);
-                        mesh.PaintLast(dyes[i-1],dyes[i],dyes[i],dyes[i-1]);
-                    }
-                    (prev,row)=(row,prev);
-                }
-            }
-        }
+        void Bend(float width,params (float x,float z)[] points) => PaintPath(mesh,brook,height,width,points,false);
         switch(index)
         {
             case 0: case 1:

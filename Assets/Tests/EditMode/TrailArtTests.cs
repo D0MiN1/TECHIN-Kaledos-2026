@@ -8,6 +8,27 @@ using UnityEngine;
 public sealed class TrailArtTests
 {
     [Test]
+    public void RoadPaintFollowsBothSummitGradesWithoutGaps()
+    {
+        int count=0;
+        foreach(var path in UnityEditor.AssetDatabase.FindAssets("t:Mesh",new[]{"Assets/World/Atlas"}))
+        {
+            string file=UnityEditor.AssetDatabase.GUIDToAssetPath(path);
+            if(!file.Contains(" wash ") || file.Contains("/02 ") || !file.EndsWith(".asset")) continue;
+            var mesh=UnityEditor.AssetDatabase.LoadAssetAtPath<Mesh>(file);
+            Assert.AreEqual(1,mesh.subMeshCount,file);
+            Assert.Greater(mesh.vertexCount,60,file);
+            foreach(var p in mesh.vertices)
+            {
+                float height=6*Mathf.Clamp01((p.z-112)/16)+5*Mathf.Clamp01((p.z-144)/12);
+                Assert.IsTrue(p.y-height is >.01f and <.03f,file);
+            }
+            count++;
+        }
+        Assert.AreEqual(17,count);
+    }
+
+    [Test]
     public void PolarShadersCompile()
     {
         foreach(string name in new[]{"Toon/Northern sky","Toon/Winter Cel","Storybook/Painted surface",

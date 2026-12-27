@@ -55,29 +55,63 @@ internal static partial class Atlas
         Render(t,b,root.name+" shelf "+root.childCount);
         Solid(t,P(0,-.4f,0),P(w,.8f,d));
     }
+    static void PaintPath(StorybookMesh mesh,bool brook,float height,float width,(float x,float z)[] points,bool climb)
+    {
+        Vector3 Node(int i)
+        {
+            var point=points[Clamp(i,0,points.Length-1)];
+            return P(point.x,height,point.z);
+        }
+        Vector3[] prev=new Vector3[5], row=new Vector3[5];
+        var rim=new Color(.83f,.89f,1);
+        var centre=new Color(.72f,.81f,.94f);
+        var dyes=climb && brook ? new[]{new Color(.47f,.63f,.83f),new Color(.73f,.84f,.97f),new Color(.86f,.91f,1),new Color(.73f,.84f,.97f),new Color(.47f,.63f,.83f)}
+            : brook ? new[]{new Color(1.47f,1.27f,1.26f),White,new Color(.89f,.91f,1),White,new Color(1.47f,1.27f,1.26f)}
+            : new[]{rim,centre,new Color(.78f,.86f,1),centre,rim};
+        for(int j=0;j<points.Length-1;j++)
+        {
+            var a=Node(j); var d=Node(j+1);
+            var b=a+(d-Node(j-1))/6;
+            var c=d-(Node(j+2)-a)/6;
+            int count=Max(4,CeilToInt(Vector3.Distance(a,d)*.89f));
+            for(int k=j==0?0:1;k<=count;k++)
+            {
+                float t=(float)k/count,u=1-t;
+                var point=u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d;
+                var tangent=u*u*(b-a)+2*u*t*(c-b)+t*t*(d-c);
+                var side=Vector3.Cross(Vector3.up,tangent.normalized);
+                float depth=Min(j+t,points.Length-1-j-t);
+                float taper=brook && !climb?1:SmoothStep(.27f,1,Clamp01(depth*2.7f));
+                for(int i=0;i<row.Length;i++)
+                {
+                    float uneven=PerlinNoise(point.x*.71f+100,point.z*.58f+13*i)-.5f;
+                    float x=(i-2)*.25f;
+                    row[i]=point+side*(width*taper*(x+uneven*(Abs(x)>.3f?.22f:.09f)));
+                    if(climb) row[i].y+=Height(row[i].z);
+                    if(i==0 || j+k==0) continue;
+                    mesh.Face(brook?ice:snow,Vector3.up,White,prev[i-1],prev[i],row[i],row[i-1]);
+                    mesh.PaintLast(dyes[i-1],dyes[i],dyes[i],dyes[i-1]);
+                }
+                (prev,row)=(row,prev);
+            }
+        }
+    }
+
+    static StorybookMesh RoadMesh(float width,Material mat,(float x,float z)[] points)
+    {
+        var b=new StorybookMesh();
+        // Offset crossing lanes by direction to keep the surface order stable.
+        float depth=.019f+.005f*(points[1].x>points[0].x?1:points[1].x<points[0].x?-1:0);
+        PaintPath(b,mat==ice,depth,width,points,true);
+        return b;
+    }
+
     static void Road(float width,Material mat,params (float x,float z)[] points)
     {
         var t=Group("Trail wash");
-        var b=new StorybookMesh();
-        Vector3 A(int i)=>At(points[i].x,points[i].z,.026f);
-        Vector3 last=default,lastR=default;
-        for(int i=0;i<points.Length;i++)
-        {
-            var v=A(i);
-            var side=Vector3.Cross(Vector3.up,A(Min(i+1,points.Length-1))-A(Max(0,i-1))).normalized*width*.5f;
-            if(i>0)
-            {
-                b.Face(mat,Vector3.up,new Color(.81f,.81f,.92f),last,lastR,v+side,v-side);
-                for(int j=0;j<2;j++)
-                {
-                    var p=Vector3.Lerp(j==0?last:lastR,j==0?v-side:v+side,.63f);
-                    b.Face(mat,Vector3.up,White,p-side*.2f,p+Vector3.forward*.53f,p+side*.27f);
-                }
-            }
-            last=v-side; lastR=v+side;
-        }
-        Render(t,b,root.name+" wash "+root.childCount);
+        Render(t,RoadMesh(width,mat,points),root.name+" wash "+root.childCount);
     }
+
     static void Crag(float x,float z,float w,float h,float d)
     {
         var t=Prop(root.name.StartsWith("07")?"Cavern basalt":"Basalt crown",x,z);
