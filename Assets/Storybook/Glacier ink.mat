@@ -27,6 +27,7 @@ Material:
     m_Floats:
     - _Cull: 2
     - _Glow: 0.1
+    - _Glacier: 1
     m_Colors:
     - _BaseColor: {r: 0.39607844, g: 0.6627451, b: 0.7607843, a: 1}
     - _Shade: {r: 0.4117647, g: 0.5058824, b: 0.68235296, a: 1}

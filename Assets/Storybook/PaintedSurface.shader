@@ -4,6 +4,7 @@ Shader "TECHIN/Storybook/Painted surface"
     {
         _BaseColor ("Pigment", Color) = (1,1,1,1)
         _Shade ("Shadow glaze", Color) = (.53,.50,.70,1)
+        [ToggleUI] _Glacier ("Ice reflections", Float) = 0
         _Glow ("Luminous pigment", Range(0,2)) = 0
         [HideInInspector] _Cull ("Cull", Float) = 2
     }
@@ -22,10 +23,10 @@ Shader "TECHIN/Storybook/Painted surface"
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             CBUFFER_START(UnityPerMaterial)
-            float4 _BaseColor, _Shade; float _Glow;
+            float4 _BaseColor, _Shade; float _Glow, _Glacier;
             CBUFFER_END
             struct A { float4 p:POSITION; float3 n:NORMAL; float4 c:COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct V { float4 p:SV_POSITION; float3 world:TEXCOORD0; half3 n:TEXCOORD1; half4 c:COLOR; half fog:TEXCOORD2; };
@@ -38,12 +39,17 @@ Shader "TECHIN/Storybook/Painted surface"
             }
             // MainWorld sets these only while its lighting rig is active.
             #include "Assets/Toon/BootShadow.hlsl"
+            #include "Assets/Toon/PolarLight.hlsl"
             float4 _NightInk;
             float4 _ChimeWave;
             half4 Frag(V i):SV_Target
             {
                 half3 n=normalize(i.n);
+                #if defined(_MAIN_LIGHT_SHADOWS_SCREEN)
+                Light sun=GetMainLight(float4(GetNormalizedScreenSpaceUV(i.p),0,1));
+                #else
                 Light sun=GetMainLight(TransformWorldToShadowCoord(i.world));
+                #endif
                 half face=dot(n,sun.direction);
                 half upward=saturate(n.y);
                 half3 pigment=_BaseColor.rgb*i.c.rgb;
@@ -72,8 +78,22 @@ Shader "TECHIN/Storybook/Painted surface"
                 half3 rgb=pigment*(lit*tint+_Glow*1.32+local*.94);
                 if (_NightInk.w > 0)
                 {
-                    half rim=smoothstep(.65,.94,1-saturate(dot(n,GetWorldSpaceNormalizeViewDir(i.world))));
-                    rgb+=rim*saturate(n.y+.24)*half3(.046,.079,.12)*tint;
+                    half3 view=GetWorldSpaceNormalizeViewDir(i.world);
+                    rgb=PolarLight(rgb,n,view,pigment,band);
+                    half frost=smoothstep(.52,.785,min(pigment.b,min(pigment.g,pigment.r)));
+                    rgb+=SnowCrystal(i.world,n.y)*frost*_ToonWeather.z*half3(.84,1,1.14);
+                    if(_Glacier>0 && _ToonWeather.z>0)
+                    {
+                        // Cold sky reflected in the lake and on each quartz facet.
+                        float3 reflected=reflect(-view,n);
+                        half fresnel=1-saturate(dot(view,n));
+                        half skyBand=smoothstep(.04,.39,reflected.y);
+                        half3 sky=lerp(half3(.093,.248,.356),half3(.382,.664,.811),skyBand);
+                        half streak=smoothstep(.947,.969,dot(reflected,half3(.32,.33,.888)));
+                        half weight=fresnel*fresnel;
+                        rgb=lerp(rgb,sky*tint,.086+.45*weight);
+                        rgb+=half3(.55,.865,1)*(.33*streak*weight+.22*SnowCrystal(i.world,n.y));
+                    }
                     if (_ChimeWave.w>0)
                     {
                         float delta=abs(distance(i.world.xz,_ChimeWave.xy)-_ChimeWave.z);

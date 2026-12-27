@@ -24,7 +24,7 @@ Shader "TECHIN/Toon/Winter Cel"
         float4 _BaseColor,_Shade;
         float _Threshold,_Three,_Ambient,_Rim,_Spec,_Gloss,_Glow,_Wind,_Finish,_Cull;
         CBUFFER_END
-        float4 _ToonWeather; // night, wind, extra effects, sky brightness
+        #include "Assets/Toon/PolarLight.hlsl"
         #include "Assets/Toon/BootShadow.hlsl"
         float4 _ChimeWave;
         struct Attributes {float3 p:POSITION; float3 n:NORMAL; half4 c:COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID};
@@ -114,10 +114,7 @@ Shader "TECHIN/Toon/Winter Cel"
                 pigment=lerp(pigment,half3(.38,.85,.98),.45*edge+.12*(1+sin(uv.x+uv.y)));
                 accent+=smoothstep(.89,.94,streak)*(.06+.36*edge)*half3(.68,1,1);
                 #elif defined(_FINISH_SNOW)
-                float2 grid=i.world.xz*4.5;
-                float2 rand=Hash(floor(grid));
-                float fleck=1-smoothstep(.015,.058,length(frac(grid)-rand));
-                accent+=fleck*step(.89,rand.x)*saturate(sin(_Time.y*2+rand.y*56))*1.6;
+                accent+=SnowCrystal(i.world,n.y)*half3(.85,1.08,1.17);
                 #endif
                 #if defined(_ADDITIONAL_LIGHTS)
                 InputData inputData=(InputData)0;
@@ -134,6 +131,7 @@ Shader "TECHIN/Toon/Winter Cel"
                 value*=lerp(1,GetScreenSpaceAmbientOcclusion(screen).indirectAmbientOcclusion,.72);
                 #endif
                 half3 rgb=pigment*(value+_Glow)+accent*_ToonWeather.z;
+                rgb=PolarLight(rgb,n,v,pigment,band);
                 float echo=abs(distance(i.world.xz,_ChimeWave.xy)-_ChimeWave.z);
                 rgb+=half3(.4,.96,1)*saturate(1-echo*2.7)*_ChimeWave.w*saturate(n.y);
                 rgb*=BootShadow(i.world,n.y);

@@ -52,19 +52,28 @@ Shader "TECHIN/Toon/Northern sky"
                 color+=half3(.65,.27,.112)*pow(sunset,8)*(1-night)*(1-_ToonWeather.w);
                 float2 tile=d.xz/(1+y)*146;
                 float seed=hash(floor(tile));
-                float2 star=abs(frac(tile)-.5);
+                float2 star=abs(frac(tile)-.5-.56*(float2(hash(floor(tile)+3),hash(floor(tile)+7))-.5));
                 float disc=1-smoothstep(.03,.13,length(star));
                 float rays=saturate(1-min(star.x,star.y)*34)*saturate(1-length(star)*3);
                 color+=step(.932,seed)*(.45+.55*night)*(disc+rays*step(.986,seed))*(.84+.16*sin(time*2+seed*270));
                 float2 band=d.xz*(2.3+y);
                 float ribbon=.24+.09*sin(band.x*2.35+band.y+.19*time)+.044*cos(band.y*5+time*.23);
                 float height=y-ribbon;
+                float echo=height-.107-.029*sin(5*band.x+2*band.y+time*.12);
+                float veil=smoothstep(-.004,.026,echo)*exp(-max(0,echo)*12);
                 float curtain=smoothstep(-.02,.042,height)*exp(-max(0,height)*8);
                 float folds=.46+.24*noise(band*9+time*.2)+.09*sin(band.x*121+band.y*47+time);
-                color+=lerp(_Aurora.rgb,half3(.078,.19,.61),saturate(height*5))*curtain*folds*night*_ToonWeather.z;
+                float clearSky=(1-.92*_ToonWeather.w)*night*_ToonWeather.z;
+                color+=(lerp(_Aurora.rgb,half3(.078,.19,.61),saturate(height*5))*curtain+
+                    half3(.24,.117,.56)*veil)*folds*clearSky;
+                color+=half3(.09,.32,.29)*exp(-abs(height-.018)*83)*clearSky;
                 float moon=length(d-normalize(float3(.191,.33,1)));
                 color+=half3(.41,.6,1)*.52*exp(-moon*10);
-                color=lerp(color,half3(1.7,1.66,1.44),1-smoothstep(.043,.046,moon));
+                float moonLight=1-smoothstep(.043,.046,moon);
+                float halo=1-smoothstep(.001,.0035,abs(moon-.066));
+                color+=half3(.16,.18,.28)*halo*night*_ToonWeather.z;
+                float maria=smoothstep(.54,.65,noise(d.xy*84));
+                color=lerp(color,half3(1.52,1.56,1.41)-maria*.16,moonLight);
                 // Flat banks of high cloud. Leave a clean horizon behind the treetops.
                 float2 p=d.xz/(.25+y)*float2(1.42,3.8)+time*float2(.009,.002);
                 float n=.60*noise(p)+.28*noise(p*2.7)+.12*noise(p*5.2+time*.003);
