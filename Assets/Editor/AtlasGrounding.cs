@@ -8,12 +8,22 @@ internal static partial class Atlas
 {
     // Refit existing instances without regenerating the world or changing quest references.
     [MenuItem("TECHIN/World/Ground trail scenery")]
-    public static void GroundScenery()
+    public static void GroundScenery()=>GroundAreas("01 Starlight Square","02 Frostwood","05 Shattered Pass");
+
+    [MenuItem("TECHIN/World/Refit Shattered Pass")]
+    static void GroundPass()=>GroundAreas("05 Shattered Pass");
+
+    static void GroundAreas(params string[] areas)
     {
         if(EditorApplication.isPlayingOrWillChangePlaymode || EditorSceneManager.GetActiveScene().isDirty)
             throw new InvalidOperationException("Save edits and exit Play mode first.");
-        foreach(string area in new[]{"01 Starlight Square","02 Frostwood","05 Shattered Pass"})
+        foreach(string area in areas)
         {
+            if(area=="05 Shattered Pass")
+            {
+                AtlasMesh("Basalt rift",RiftMesh(false));
+                WinterFinish.FinishRift();
+            }
             using var scope=new PrefabUtility.EditPrefabContentsScope(Dir+area+".prefab");
             SeatScenery(scope.prefabContentsRoot.transform);
         }
@@ -68,7 +78,7 @@ internal static partial class Atlas
         }
         bool village=region.name=="01 Starlight Square";
         if(!village && region.name!="05 Shattered Pass") return;
-        Mesh spire=null;
+        Mesh spire=null,wall=null;
         foreach(Transform t in region)
         {
             if(!t.gameObject.activeSelf || t.TryGetComponent<StickySnowdrift>(out _) ||
@@ -81,6 +91,19 @@ internal static partial class Atlas
                 if(p.z < -18) p.y=-1;
                 if(t.name=="Wind pillow") p.x=Clamp(p.x,-54,54);
                 t.localPosition=p;
+                continue;
+            }
+
+            // The cliff caps are on solid ground at their pivots, but their fronts
+            // overhang the gap. Extend those faces, not just the mid-channel stacks.
+            if(t.name=="Basalt crown" && Abs(p.z-120) is >=8 and <10)
+            {
+                if(!wall)
+                {
+                    wall=AtlasMesh("Rift escarpment",CliffMesh(false,true));
+                    AssetDatabase.SaveAssetIfDirty(wall);
+                }
+                t.GetComponent<MeshFilter>().sharedMesh=wall;
                 continue;
             }
 
@@ -102,8 +125,8 @@ internal static partial class Atlas
                     int side=p.z<120?-1:1;
                     float lip=120+side*8;
                     float depth=InverseLerp((side<0?0:6)-.03f,RiftFloor-1,p.y);
-                    float wall=lip-side*depth*RiftInset(p.x/3);
-                    t.localPosition=P(p.x,p.y,wall+side*.28f*t.localScale.x);
+                    float faceZ=lip-side*depth*RiftInset(p.x/3);
+                    t.localPosition=P(p.x,p.y,faceZ+side*.28f*t.localScale.x);
                     t.localRotation=Quaternion.AngleAxis(-side*24,Vector3.right)*Quaternion.Euler(0,p.x*19,0);
                     break;
                 case "Wind pillow":

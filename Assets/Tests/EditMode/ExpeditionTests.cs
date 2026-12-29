@@ -49,7 +49,7 @@ public sealed class ExpeditionTests
         var gorge=Probe("Basalt rift");
         var bank=Probe("Frostwood moraine");
         Physics.SyncTransforms();
-        int columns=0,gems=0,trees=0;
+        int columns=0,gems=0,trees=0,rims=0;
         foreach(var m in meshes)
         {
             if(m.name is not ("Quill spruce" or "Wind pillow" or "Snowcap boulder" or "Basalt crown"
@@ -65,6 +65,16 @@ public sealed class ExpeditionTests
                 gems++;
                 continue;
             }
+            if(m.name=="Basalt crown" && m.transform.root.name=="05 Shattered Pass" &&
+                Mathf.Abs(p.z-120) is >=8 and <10)
+            {
+                // A supported pivot alone permits a hollow, visibly floating overhang.
+                var foot=m.sharedMesh.vertices.Select(v=>m.transform.TransformPoint(v)).Where(v=>v.y< -10).ToArray();
+                Assert.GreaterOrEqual(foot.Length,10,label);
+                Assert.IsTrue(foot.Any(v=>v.x<p.x-1) && foot.Any(v=>v.x>p.x+1) &&
+                    foot.Any(v=>Mathf.Abs(v.z-120)<8),label);
+                rims++;
+            }
             if(p.z>112 && p.z<128)
             {
                 Assert.AreEqual("Basalt crown",m.name,label);
@@ -79,6 +89,7 @@ public sealed class ExpeditionTests
             Assert.LessOrEqual(bounds.min.y,support+.025f,label);
             if(m.name=="Quill spruce") trees++;
         }
+        Assert.AreEqual(56,rims);
         Assert.AreEqual(16,columns);
         Assert.Greater(gems,0);
         Assert.Greater(trees,80);

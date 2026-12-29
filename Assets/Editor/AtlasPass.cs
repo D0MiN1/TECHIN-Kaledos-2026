@@ -12,11 +12,8 @@ internal static partial class Atlas
     const float RiftFloor=-10;
     static float RiftInset(float column)=>2+Sin(column);
 
-    static void Pass()
+    static StorybookMesh RiftMesh(bool placeQuartz)
     {
-        Begin("05 Shattered Pass");
-        Floor(0,107,110,10,new Color(.81f,.81f,.96f));
-        Floor(0,136,110,16,new Color(.66f,.69f,.92f));
         var ravine=new StorybookMesh();
         for(int i=-18;i<18;i++)
         {
@@ -28,11 +25,21 @@ internal static partial class Atlas
                 Vector3 Bed(int n)=>P(n*3,RiftFloor-1,z-s*RiftInset(n));
                 ravine.Face(rock,Vector3.back*s,White,Lip(i),Lip(i+1),Bed(i+1),Bed(i));
                 ravine.PaintLast(White,new Color(.85f,.85f,.95f),new Color(.25f,.31f,.52f),new Color(.18f,.21f,.31f));
-                if(i%2==0) Prop("Rime quartz",x,z-s*1.43f,1.53f+.52f*Sin(x),x*19,top-Height(z-s*1.43f)-4);
+                if(placeQuartz && i%2==0) Prop("Rime quartz",x,z-s*1.43f,1.53f+.52f*Sin(x),x*19,top-Height(z-s*1.43f)-4);
             }
             ravine.Face(ice,Vector3.up,new Color(.25f,.37f,.55f),P(x,RiftFloor,111),P(x+3,RiftFloor,111),P(x+3,RiftFloor,129),P(x,RiftFloor,129));
         }
+        return ravine;
+    }
+
+    static void Pass()
+    {
+        Begin("05 Shattered Pass");
+        Floor(0,107,110,10,new Color(.81f,.81f,.96f));
+        Floor(0,136,110,16,new Color(.66f,.69f,.92f));
+        var ravine=RiftMesh(true);
         Render(Group("Rift"),ravine,"Basalt rift");
+        WinterFinish.FinishRift();
         Rim(108,-53,-23); Rim(108,24,54);
         Rim(111,-52,-12,4); Rim(111,11,53,4);
         Rim(111,-4,4,3);

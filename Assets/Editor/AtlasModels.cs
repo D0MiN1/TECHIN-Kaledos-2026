@@ -47,7 +47,7 @@ internal static partial class Atlas
         b.Beam(snow,P(0,2.319f,0),P(0,2.581f,0),.218f,.03f,8);
     }
 
-    internal static StorybookMesh CliffMesh(bool cave)
+    internal static StorybookMesh CliffMesh(bool cave,bool rim=false)
     {
         var b=new StorybookMesh();
         Vector3[] Stratum(float y,float scale,float shift)
@@ -61,7 +61,19 @@ internal static partial class Atlas
             return ring;
         }
         var ledge=Stratum(.77f,.81f,.087f);
-        b.Shell(rock,new[]{(Stratum(-.18f,1.105f,0),new Color(.49f,.56f,.76f)),
+        var foot=Stratum(-.18f,1.105f,0);
+        // Share every point of the open rim with a continuous rock face below it.
+        // Leave the walkable top and its collision box unchanged.
+        if(rim)
+        {
+            Vector3[] Lower(float y,float scale,float shift)
+                =>Array.ConvertAll(foot,p=>P(p.x*scale+shift,y+p.y,p.z*scale));
+            b.Shell(rock,new[]{(Lower(-9.5f,1.34f,-.1f),new Color(.27f,.32f,.54f)),
+                (Lower(-1.36f,1.13f,-.035f),new Color(.44f,.49f,.72f)),
+                (Lower(-.51f,.98f,.025f),new Color(.58f,.63f,.83f)),
+                (foot,new Color(.49f,.56f,.76f))});
+        }
+        b.Shell(rock,new[]{(foot,new Color(.49f,.56f,.76f)),
             (Stratum(.198f,1.008f,-.017f),new Color(.616f,.69f,.905f)),
             (Stratum(.32f,.978f,-.04f),cave?new Color(.46f,.68f,.84f):new Color(.82f,.86f,1)),
             (Stratum(.592f,.887f,.053f),cave?new Color(.3f,.62f,.77f):new Color(.694f,.748f,.946f)),

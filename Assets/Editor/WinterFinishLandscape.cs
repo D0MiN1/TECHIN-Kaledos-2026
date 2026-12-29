@@ -22,7 +22,7 @@ internal sealed partial class WinterFinish
         work.Apply("World/Atlas/06 Observatory shelf 2",1184,()=>work.Powder(167,27,-.32f,0xe0e4fc));
         work.Apply("World/Atlas/07 Hollow Aurora shelf 1",2664,work.Faults);
         work.Apply("World/Atlas/Aurora vault",9180,work.Vault);
-        work.Apply("World/Atlas/Basalt rift",432,work.Rift);
+        FinishRift();
         work.Apply("World/Atlas/East skyline",4326,()=>work.Peaks(1));
         work.Apply("World/Atlas/Geode fan",690,work.Geode);
         work.Apply("World/Atlas/Hairline fractures",105,work.Fractures);
@@ -131,18 +131,29 @@ internal sealed partial class WinterFinish
         }
     }
 
+    internal static void FinishRift()
+    {
+        var work=new WinterFinish();
+        const string path="World/Atlas/Basalt rift";
+        work.Apply(path,432,work.Rift);
+        AssetDatabase.SaveAssetIfDirty(AssetDatabase.LoadAssetAtPath<Mesh>("Assets/"+path+".asset"));
+    }
+
     void Rift()
     {
+        // Irregular flutes merge into the bank above and reach below the frozen river.
         foreach(int s in Both)
         for(int i=-13;i<14;i++)
         {
-            var p=P(i*3.72f,(s<0?0:6)-.28f,120+s*7.9f);
-            var basePoint=p+P(.21f,-3.96f-1.32f*Cos(i*2),-s*1.4f);
-            Bar(0,p,basePoint,.84f,.47f,0x8194ce,5);
+            float x=i*3.72f+.42f*Sin(i*3.15f+s);
+            float lip=s<0?0:6;
+            var p=P(x,lip-.42f,120+s*7.98f);
+            var basePoint=P(x+.46f*Cos(i*2),-10.65f,120+s*(6.08f+.53f*Sin(i*1.52f)));
+            Bar(0,p,basePoint,.76f,1.53f+.3f*Cos(i*4),0x8194ce,7);
             for(int j=0;j<3;j++)
             {
-                var tip=p+P(.36f*j-.4f,-.1f,-s*(.87f-.14f*j));
-                Bar(1,tip,tip+P(-.06f,-1.8f-.83f*Sin(i+j*4),-.19f*s),.206f,.015f,Ice,5);
+                var tip=p+P(.28f*j-.27f,.03f,-s*(.51f-.09f*j));
+                Bar(1,tip,tip+P(-.06f,-1.8f-.83f*Sin(i+j*4),-.49f*s),.206f,.015f,Ice,5);
             }
         }
     }
