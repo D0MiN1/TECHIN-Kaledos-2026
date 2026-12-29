@@ -5,6 +5,7 @@ public sealed class CaveBats : TrailStop
 {
     public override int Number => 10;
     Transform swarm,lantern;
+    Vector3 lampRest;
     Light lightSource;
     public float Charge { get; private set; }
     public bool Guarding => swarm.gameObject.activeSelf;
@@ -28,7 +29,11 @@ public sealed class CaveBats : TrailStop
         lantern=Part("Cave lantern",0,.66f,-4,.56f,.92f,.56f,Gold);
         // Cage, cap and loop move with the oil lamp, including during a restored run.
         lantern.GetComponent<Renderer>().enabled=false;
-        world.Figure(lantern,"Storm lamp");
+        var lamp=world.Figure(lantern,"Storm lamp").GetComponent<Renderer>();
+        // Sit the foot on the ice trail, even if the lantern mesh or its pivot changes.
+        float surface=center.y+(world.Route ? .019f : 0);
+        lampRest=lantern.position+Vector3.up*(surface-lamp.bounds.min.y);
+        lantern.position=lampRest;
         lightSource=lantern.gameObject.AddComponent<Light>();
         lightSource.enabled=false; lightSource.color=Gold; lightSource.range=5; lightSource.intensity=4;
         TrailAction.Attach(lantern,"Paimti žibintą · 8 s","Take lantern · 8 s",()=>{
@@ -45,7 +50,7 @@ public sealed class CaveBats : TrailStop
         lantern.GetComponent<TrailAction>().enabled=!lit;
         var actor=Player.transform;
         lantern.position=lit ? actor.position+actor.right*.47f+actor.forward*.19f+Vector3.up*.91f
-            :center+new Vector3(0,.66f,-4);
+            :lampRest;
     }
     public override void Tick(float dt)
     {
