@@ -78,15 +78,15 @@ Miestelyje paimk degtukų ir malkų. Perskaityk laišką, pakalbėk su laiškane
 |---|---|---|---|---|
 | [Miestelis](01-Village.png) | gate, ember | Laiškas ir laužas. Žarijos šukė pasirodo įžiebus ugnį. | 05 | 832473d |
 | [Miškas](02-Forest.png) | split-stone, fox-track | Rytuose perskilęs akmuo, vakaruose eglių seka. Paskambink miško varpu. | 01, 04, 11, 15, 18 | fc8af81 |
-| [Ežeras](03-Lake.png) | blue-ice, hoarfrost | Brasta abiem kryptimis, sala ir ilgesnė vakarinė pakrantė. | 01, 06, 13 | e9eefec |
+| [Ežeras](LakeStart.png) | blue-ice, hoarfrost | Du pėdsakų takai į salą ir atskiras maršrutas vakarine pakrante. | 01, 06, 13 | 71586b3 |
 | [Dirbtuvės](04-Workshop.png) | old-dial, postmark | Mėnulio diskas atveria archyvą. Antrą šukę atskleidžia dirbtuvių varpas. | 03, 07, 19, 20 | 7131c52 |
-| [Perėjos](05-Pass.png) | deep-snow, moon | Medinis ir ledinis tiltas, šukės abipus tarpeklio viršutinės aikštelės. | 02, 08 | 93b0381 |
+| [Perėjos](PassFixed.png) | deep-snow, moon | Medinis ir ledinis tiltas, šukės abipus tarpeklio viršutinės aikštelės. | 02, 08 | 4cd7416 |
 | [Kalnas](06-Summit.png) | north | Sniego senis, observatorijos griuvėsiai ir pastogė. | 01, 12, 16, 17 | b8f1fe5 |
 | [Ola](07-Lair.png) | hearth | Nubaidyk šikšnosparnius, ieškok vakarinės nišos. Pristatyk dovaną. Su 12 šukių įžiebk kelrodį šiaurėje. | 09, 10, 14, 16, 21 | 27c535f |
 
 ## Kelio užuominos
 
-- Prie ežero eik žaliais pėdsakais nuo pietinio kranto. Kairysis **Alt** sulėtina žingsnį. Už varpus taip pat gauni kelionės taškų. Padovanok jų pingvinams ir suskambink ežero varpu, kad jie parodytų kelią iki salos.
+- Prie šiaurinio arba pietinio ežero žibinto rask pirmą pėdsaką. Sek visais šešiais pėdsakais iki salos. Ten virš auksinės žvaigždės pasirodys [Mėlyno ledo šukė](IslandVisit.png). Kairysis **Alt** sulėtina žingsnį. Grįžk tuo pačiu taku arba tęsk kelionę į kitą krantą. Šerkšno šukės ieškok vakaruose. Paskambink ežero varpu ir skirk dalį taškų pingvinams, kad jie parodytų kelią.
 - Ties dirbtuvių kaminais krenta anglys. Prieš tiltus žvilgtelk aukštyn. Už tiltų nuo pietų pusės peršok abi pusnis. Pirmam šuoliui palik vietos įsibėgėti.
 - Už šikšnosparnių stebėk, kur slenka rūkas. Aukso spalvos žymės ant olos grindų įspėja apie krentančias raides.
 
@@ -104,7 +104,7 @@ Septyni numeruoti „prefab“ failai yra **Assets/World/Atlas**. Jų šaknys tu
 
 Pagrindinėje scenoje laikyk **M**, kad atvertum kelionės atlasą. Žydras rombas rodo veikėją. Skaičius šalia vietovės pavadinimo rodo, kiek ten liko šukių. Užsidegusi auksinė žvaigždė žymi jau pažadintą varpą. Punktyras atsiranda atrakinus keltuvą.
 
-Paspaudus **Q**, šviesos banga ir kibirkščių virtinė parodo kryptį link artimiausios pasirodžiusios ir dar nepaimtos šukės tame regione. Aidas rodo kryptį tiesia linija. Aplink uolas ar vartus kelią reikia rasti pačiam. Surinkus dvylika šukių aidas nukreipia link kelrodžio. Žemėlapis ir aidas nepakeičia užduočių sąlygų.
+Paspaudus **Q**, šviesos banga ir kibirkščių virtinė parodo kryptį link artimiausios pasirodžiusios ir dar nepaimtos šukės tame regione. Kai tikslas yra ežero sala, aidas nukreipia link tako pradžios. Ant plono ledo sek pėdsakus. Surinkus dvylika šukių aidas nukreipia link kelrodžio. Žemėlapis ir aidas nepakeičia užduočių sąlygų.
 
 Ieškok trijų varpų, kad patektum į miestelį. Kiekvieną pirmą kartą palietus sąveikos klavišu **E**, grįžta iki 24 sveikatos taškų, atrakinama užuomina ir aido laukimas sutrumpėja 3 sekundėmis. Nuo 18 sekundžių jis sutrumpėja iki 9. Žygio įraše saugomi atskiri varpų įvykiai. [Trukdžių registre](../CHALLENGES.md) aprašyti visi 21 trukdis ir 12 šukių misija.
 

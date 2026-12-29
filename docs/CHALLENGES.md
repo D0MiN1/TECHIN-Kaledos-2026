@@ -96,7 +96,7 @@ Auksinės dalys renkamos sąveikos klavišu bet kuria tvarka. Kiekviena turi ats
 
 > Grinčas palieka pėdsakus ant ledo. Užduotis: saugu eiti tik žaliais Grinčo pėdsakais, o kitur ledas lūžta.
 
-Saugus takas vingiuoja per brastą. Nukrypus atsiveria eketė, veikėjas grįžta į krantą.
+„MainWorld“ scenoje žaliais pėdsakais pasiek salą nuo šiaurinio arba pietinio kranto. Nukrypus atsiveria eketė, veikėjas grįžta į krantą. „StoryTrial“ scenoje išliko ankstesnė 11 pėdsakų brasta.
 
 **Patikra** `FrostTracksTests` praėjo.
 
@@ -322,3 +322,11 @@ Per etapą sėkmingai atlikti 33 skirtingi tiksliniai testai. Lentelėje nurodyt
 - 06 · `fde1d38` priartina 11 pėdsakų prie ledo, virš įtrūkimų. Praėjo `VerifyFrostTracks` ir `ReverseCrossingReturnsToTheCorrectShoreAndPersists`.
 - 10 · `4a0999f` žibinto apačią sulygiuoja su olos taku prieš paėmimą ir išsekus šviesai. Praėjo `VerifyCaveBats` ir `LampRevealsAMistBypassAndOnlyEasesTheLoadWhileLit`.
 - Po `ad67f47` reljefo pataisų praėjo `SceneryMeetsTheGorgeWallsRiverbedAndSnowShelves`, `WalkBothBranchesAndBothSlopes`, `LoadedWalkOnDriftAndBridge` ir `MelodyOpensBothEndsOfTheForestTrail`. Testų papildymai `9f09f93`.
+
+## 2026-12-29 · Užšalusio ežero sala ir Ledo perėjos
+
+- 06 · `71586b3` pakeičia ankstesnį „MainWorld“ taką. [Nuo abiejų krantų](World/LakeStart.png) iki salos veda po šešis prislopintos žalios spalvos pėdsakus. Užtenka vieno tako. Nukrypus nuo jo ledas lūžta, o veikėjas grįžta į pradinį krantą. [Mėlyno ledo šukė](World/IslandVisit.png) pasirodo saloje tik įveikus taką. Šukės ID ir bendras 12 šukių skaičius nepasikeitė.
+- `IslandCrossingFromEitherShorePersistsAndRevealsOneShard` praėjo iš abiejų pusių. Patikrintas grąžinimas į krantą, tarpinių žingsnių atkūrimas, judėjimas su „CharacterController“, šukės paėmimas ir išėjimas priešingu taku. Taip pat praėjo `VerifyFrostTracks`, `EchoFollowsTheCutInsteadOfTheCliff` ir `RestoreWorldThenLightCaveBeacon`.
+- `4cd7416` pratęsia [abiejų tarpeklio kraštų](World/PassFixed.png) uolų sienas iki dugno. Praėjo `SceneryMeetsTheGorgeWallsRiverbedAndSnowShelves` su 56 kraštinių uolų patikra ir `WalkBothBranchesAndBothSlopes` su abiem tiltais.
+
+Iš viso praėjo 7 iš 7 tikslinių testų. Kampanijos integracijos testas atkuria žygį ir tikrina pergalę su 12 šukių, perkeldamas veikėją tarp užduočių. Vaizdai užfiksuoti „Unity Game View“ su bandymui nustatyta kamera ir išjungtu HUD.
