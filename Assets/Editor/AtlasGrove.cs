@@ -79,6 +79,7 @@ internal static partial class Atlas
                     if(j<sections && j%2==0 && i!=1 && i!=15)
                     {
                         var tree=Prop("Quill spruce",p.x,p.z,.72f+.29f*Sin(seed),seed*47,h+.17f);
+                        SeatArchSpruce(tree);
                         // No overhead collision from the high canopy of a tree on a ledge.
                         tree.GetComponent<Collider>().enabled=false;
                     }

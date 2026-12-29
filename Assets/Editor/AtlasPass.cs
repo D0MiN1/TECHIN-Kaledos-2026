@@ -9,6 +9,9 @@ using Object = UnityEngine.Object;
 
 internal static partial class Atlas
 {
+    const float RiftFloor=-10;
+    static float RiftInset(float column)=>2+Sin(column);
+
     static void Pass()
     {
         Begin("05 Shattered Pass");
@@ -22,12 +25,12 @@ internal static partial class Atlas
             {
                 float z=120+s*8,top=s>0?6:0;
                 Vector3 Lip(int n)=>P(n*3,top-.03f,z);
-                Vector3 Bed(int n)=>P(n*3,-11,z-s*(2+Sin(n)));
+                Vector3 Bed(int n)=>P(n*3,RiftFloor-1,z-s*RiftInset(n));
                 ravine.Face(rock,Vector3.back*s,White,Lip(i),Lip(i+1),Bed(i+1),Bed(i));
                 ravine.PaintLast(White,new Color(.85f,.85f,.95f),new Color(.25f,.31f,.52f),new Color(.18f,.21f,.31f));
                 if(i%2==0) Prop("Rime quartz",x,z-s*1.43f,1.53f+.52f*Sin(x),x*19,top-Height(z-s*1.43f)-4);
             }
-            ravine.Face(ice,Vector3.up,new Color(.25f,.37f,.55f),P(x,-10,111),P(x+3,-10,111),P(x+3,-10,129),P(x,-10,129));
+            ravine.Face(ice,Vector3.up,new Color(.25f,.37f,.55f),P(x,RiftFloor,111),P(x+3,RiftFloor,111),P(x+3,RiftFloor,129),P(x,RiftFloor,129));
         }
         Render(Group("Rift"),ravine,"Basalt rift");
         Rim(108,-53,-23); Rim(108,24,54);
@@ -68,7 +71,6 @@ internal static partial class Atlas
         Directions("bridges",1,106,"Kairėje medinis tiltas, dešinėje – užrakintas ledo takas. Vartus atidaro miestelio raktas. Viršuje – keltuvas namo.","Timber bridge to the left. The village key opens the ice route to the right. Ride the lift home from the far side.");
         Prop("Portcullis",8,111).name="Pass shutter";
         Prop("Aurora quartz",10,111,.59f);
-        for(int i=0;i<4;i++) Prop("Split rail",-1+i*.43f,112+i*.82f,1,64+i*19,-.4f-i*.93f);
         Shard("deep-snow",-13,134);
         Shard("moon",13,134);
         Mark(8,0,137); Drift(-7,134); Camp("Relay",7,139,true);
