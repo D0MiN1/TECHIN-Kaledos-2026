@@ -316,3 +316,9 @@ Numeriai nurodo anksčiau užregistruotus oficialius trukdžius. Toliau aprašyt
 | 21 | Spalvotos žymės rodo smūgių zonas. Kai po varveklio, anglies ir rūko pašaukiamas šuo, jau galima įteikti seną nuotrauką. | WardenRelentsOnlyForPhotograph, RestoreWorldThenLightCaveBeacon | cdee42a |
 
 Per etapą sėkmingai atlikti 33 skirtingi tiksliniai testai. Lentelėje nurodytos atitinkamų mechanikų patikros. Jos nevertina garso ar meninės kokybės. Nauji „ExpeditionTests“ ir vartų patikra įkelti su `08160c9`. Maršruto testai atskirais ruožais naudoja „CharacterController“. Kampanijos integracijos testas perkelia veikėją tarp užduočių, atkuria žygį su 8 šukėmis ir baigia jį su 12 šukių bei pristatyta dovana. Ankstesnio ištisinio „Hardcore“ žygio šioje versijoje nekartojome.
+
+## 2026-12-29 · Atramos ir takų paviršiai
+
+- 06 · `fde1d38` priartina 11 pėdsakų prie ledo, virš įtrūkimų. Praėjo `VerifyFrostTracks` ir `ReverseCrossingReturnsToTheCorrectShoreAndPersists`.
+- 10 · `4a0999f` žibinto apačią sulygiuoja su olos taku prieš paėmimą ir išsekus šviesai. Praėjo `VerifyCaveBats` ir `LampRevealsAMistBypassAndOnlyEasesTheLoadWhileLit`.
+- Po `ad67f47` reljefo pataisų praėjo `SceneryMeetsTheGorgeWallsRiverbedAndSnowShelves`, `WalkBothBranchesAndBothSlopes`, `LoadedWalkOnDriftAndBridge` ir `MelodyOpensBothEndsOfTheForestTrail`. Testų papildymai `9f09f93`.

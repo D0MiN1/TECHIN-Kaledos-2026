@@ -127,3 +127,11 @@ Laikrodyje rasta [nuotrauka](docs/World/EpilogueClock.png) vėl pasirodo [ant d�
 Keturios originalios iliustracijos sukurtos su „OpenAI ImageGen“. Jos sudėtos į vieną `WinterMemories.png` tekstūrą. Tekstas, puslapių žymos ir žvaigždės animacija piešiami atskirai „Unity“. [Angliškas puslapis](docs/World/EpilogueEnglish.png) naudoja tą patį maketą.
 
 Kadrai užfiksuoti „MainWorld“ scenos „Game View“ lange, 1477 × 637. Epilogo peržiūrai redaktoriuje tiesiogiai parinkta pergalės būsena. Dėžutės kadrui priartinta kamera ir išjungtas HUD. Pergalės sąlygas atskirai tikrina `RestoreWorldThenLightCaveBeacon`.
+
+## Ledo perėjų tarpeklis
+
+[Prieš](docs/World/GorgeBefore.png) ir [po](docs/World/GorgeAfter.png) užfiksuota „Unity Game View“ iš to paties taško tarp tiltų. [Medinio tilto vaizdas](docs/World/GorgeBridge.png) rodo uolų papėdes ir sienose įaugusius kristalus. Peržiūrai kamera pastatyta rankiniu būdu, HUD išjungtas.
+
+Aukštis tarp krantų kinta tik ant tiltų. Šešiolika uolų remiasi į dugną ties −10 m, o kristalų padėtį lemia sienos nuolydis. Toliau už miestelio medžiai ir sniegas stovi ant metru žemesnės aikštelės. Prie šiaurinės giraitės arkos eglė pastumta ant apsnigtos atbrailos.
+
+„TECHIN/World/Ground trail scenery“ atnaujina šių trijų teritorijų dekoracijas. Įrankis naudoja bendrą „Gorge spire“ modelį ir išsaugo esamas nuorodas. Po reljefo pakeitimų paleisk `SceneryMeetsTheGorgeWallsRiverbedAndSnowShelves`. Patikra naudoja laikinus „MeshCollider“ tik bandymo scenoje.
