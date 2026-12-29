@@ -18,14 +18,15 @@ public sealed class FrostTracks : TrailStop
             float x=1.35f*Mathf.Sin(i*.55f);
             steps[i]=new Vector3(x,0,i-5);
             // The dark edge keeps each alternating boot print distinct on bright ice.
-            var foot=world.Group("Frost print",center+steps[i]+Vector3.up*.061f);
+            // The MainWorld ford sits at 43 mm with etched cracks at 46 mm.
+            var foot=world.Group("Frost print",center+steps[i]+Vector3.up*(world.Route ? .048f : .022f));
             float turn=Mathf.Atan(.74f*Mathf.Cos(i*.55f))*Mathf.Rad2Deg;
             foot.localRotation=Quaternion.Euler(0,turn+(i%2==0?-9:9),0);
             void Stamp(string name,float z,float width,float depth)
             {
                 var border=world.Figure(foot,"Print border",new Vector3(0,0,z));
                 border.localScale=new Vector3(width+.065f,1,depth+.065f);
-                var tread=world.Figure(foot,name+" tread",new Vector3(0,.015f,z));
+                var tread=world.Figure(foot,name+" tread",new Vector3(0,.002f,z));
                 tread.name=name;
                 tread.localScale=new Vector3(width,.023f,depth);
                 Tint(tread,new Color(.23f,1,.54f));
