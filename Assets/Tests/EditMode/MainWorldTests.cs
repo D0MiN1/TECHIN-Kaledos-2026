@@ -446,12 +446,14 @@ public class MainWorldTests
             }
             Assert.IsTrue(puzzle.Open);
             Use("fox-track");
-            for(int j=0;j<=10;j++)
+            var center=s.Trail.Station(6);
+            foreach(var print in Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude)
+                .Where(t=>t.name=="Frost print" && t.position.z<center.z).OrderBy(t=>t.position.z))
             {
-                Place(-28+1.35f*Mathf.Sin(j*.55f),75+j);
+                Place(print.position.x,print.position.z);
                 Stop(6).Tick(.3f);
             }
-            Place(-28,86); Stop(6).Tick(.1f);
+            Place(center.x,center.z-.9f,.43f); Stop(6).Tick(.1f);
             Use("blue-ice"); Use("hoarfrost");
             Use("archive"); Use("dial");
             Assert.IsFalse(((KeyGate)Stop(5)).Locked);

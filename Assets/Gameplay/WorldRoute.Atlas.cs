@@ -54,7 +54,7 @@ public sealed partial class WorldRoute
             float dx=Mathf.Sin((i+.5f)*Mathf.PI/12)*67;
             Line(new Vector2(131-dx,391+i*5),new Vector2(131+dx,391+i*5),4,new Color(.16f,.41f,.59f));
         }
-        Chain(Gold,3,Pin(0,-10),Pin(1,20),Pin(-2,36),Pin(0,53),Pin(-26,60),Pin(-28,80),Pin(-17,102),Pin(0,107));
+        Chain(Gold,3,Pin(0,-10),Pin(1,20),Pin(-2,36),Pin(0,53),Pin(-26,60),Pin(-28,72),Pin(-28,88),Pin(-17,102),Pin(0,107));
         Chain(Gold,2,Pin(1,20),Pin(-15,23),Pin(-16,34),Pin(-2,36));
         bool grove=story.HasEvent("challenge-15.completed");
         Chain(grove?Mint:Muted,2,Pin(-16,34),Pin(-13,46),Pin(-19,48),Pin(-32,45),Pin(-34,57),Pin(-37,63));
@@ -82,6 +82,10 @@ public sealed partial class WorldRoute
             WinterUI.Fill(new Rect(p.x-95,p.y-13,190,26),Ink);
             Text(p.x-95,p.y-13,190,26,player.T(lt[i],en[i])+"   ·   "+remaining[i],Middle,i==region?Gold:Snow);
         }
+        var isle=Pin(stations[6].position);
+        Gem(isle,14,Ink);
+        Gem(isle,11,Snow);
+        if(story.HasEvent("challenge-06.completed") && !story.HasShard("blue-ice")) Star(isle,8,Gold);
         for(int i=0;i<bells.Length;i++) Star(Pin(bells[i].position),10,story.HasEvent(BellEvents[i])?Gold:Muted);
         if(!story.HasEvent("challenge-19.completed"))
         {
@@ -119,7 +123,10 @@ public sealed partial class WorldRoute
         Text(552,587,320,64,player.T("J   Žurnalas      I   Krepšys\nAtleisk M, kad užvertum atlasą.","J   Journal      I   Inventory\nRelease M to close the atlas."),Copy,Muted);
         GUI.matrix=old;
     }
-    string Hint()=>region==2 && !story.HasEvent("echo.brass") ?
+    string Hint()=>region==2 && !story.HasEvent("challenge-06.completed") ?
+        player.T("Sek žaliais pėdsakais iki salos. Takai prasideda šiaurėje ir pietuose prie žibintų.",
+            "Follow the green tracks to the island. Start at the lanterns to the north or south.") :
+        region==2 && !story.HasEvent("echo.brass") ?
         player.T("Į rytus nuo pietinio kranto rogių vėžės veda po kalnagūbriu tiesiai į dirbtuves.",
             "Sled tracks on the south shore lead east, under the ridge to the workshop.") :
         region==3 && !story.HasEvent("echo.lake") ?

@@ -45,7 +45,7 @@ internal static partial class Atlas
             if(i%4==0) ford.Face(rock,Vector3.up,White,V(a,.99f),V(a+.028f,.99f),V(a+.16f,.66f));
         }
         Render(Group("Thin ice",-28,80),ford,"Hairline fractures");
-        Directions("fishing",-26,70,"Žaliais pėdsakais eik iš pietų į šiaurę. Prie vakarų varpo tyko pingvinai. Sutaupyk taškų dovanai.","Follow green tracks from south to north. Penguins guard the west bell. Save points for a gift.");
+        Directions("fishing",-26,70,FishingLt,FishingEn);
         Mark(6,-28,80); Mark(13,-35,92);
         Crag(-37,81,2.4f,1.2f,2); Grove(-37,81,1.42f,3);
         Crag(-19,76,2,1.25f,2); Prop("Quill spruce",-19,76,.88f);
@@ -53,10 +53,11 @@ internal static partial class Atlas
         Hut(-40,68,1.26f,17); Hut(-12,89,1.22f,-35);
         Lamp(-30,73); Lamp(-27,87);
         Camp("Fisher's hearth",-37,65,true); Cache("medkit",-35.4f,68,1,"medkit.03 Mirror Lake.-380.680"); Cache("wood",-14,85,6);
-        Shard("blue-ice",-28,87);
+        Shard("blue-ice",-28,80);
         Shard("hoarfrost",-39,83);
         Grove(-9,68,3,7); Grove(-38,99,4,10); Grove(-7,95,2,6);
         Drift(-44,80);
+        ShapeIslet(root);
         End();
     }
 }

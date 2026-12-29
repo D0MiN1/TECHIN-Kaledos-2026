@@ -77,7 +77,7 @@ public sealed partial class WorldRoute
         string text=i switch
         {
             0=>player.T("Už varpo keturios eglės saugo taką prie ežero. Pakartok jų melodiją. Rytuose, tarp uolų, nušvito šukė.","Four firs beyond the bell guard a path to the lake. Echo their song. A shard glows in the split rock to the east."),
-            1=>player.T("Žvejo žurnale trūksta tos pačios žiemos puslapio. Šukė pasirodė prie salos. Padovanok taškų pingvinams, jie parodys kelią.","The fishing log is missing that winter’s page. A shard glows by the island. Give the penguins points to show you the way."),
+            1=>player.T("Žvejo žurnale trūksta tos pačios žiemos puslapio. Šerkšno šukė sužibo vakaruose. Padovanok taškų pingvinams, jie parodys kelią.","The fishing log is missing that winter’s page. The Hoarfrost shard glows to the west. Give the penguins points to show you the way."),
             _=>player.T("Ant varpo – pusmėnulio antspaudas. Šukė nušvito į vakarus nuo čia, prie dirbtuvių arkos.","A crescent is stamped into the bronze. A shard shines west of here, by the workshop arch.")
         };
         var gate=story.Trail.Gate;
@@ -189,7 +189,7 @@ public sealed partial class WorldRoute
         if(!story.HasEvent("challenge-15.completed"))
             Consider(stations[15],"Klausykis eglių melodijos.","Listen for the singing firs.");
         if(!story.HasEvent("challenge-06.completed"))
-            Consider(stations[6],"Brasta tarp krantų. Lipk tik ant žalių pėdsakų.","At the ford step only on the green tracks.");
+            Consider(stations[6],"Žali pėdsakai veda į salą nuo šiaurinio ir pietinio krantų.","Green tracks lead to the island from the north and south shores.");
         if(!story.HasEvent("letter"))
             Find("letter","Pietuose ieškok raudonos laiškų dėžutės.","Find the red postbox to the south.");
         else if(!story.HasEvent("dial"))
@@ -231,19 +231,31 @@ public sealed partial class WorldRoute
     {
         nextTrace=.16f;
         bendCount=0;
+        var destination=Bearing.position;
+        // The hound can cross thin ice. For the player route to the nearest trailhead first.
+        if(IslandBearing)
+        {
+            var d=transform.position-stations[6].position;
+            float bank=FrostTracks.FordLength+.55f;
+            float x=Mathf.Abs(d.z)<FrostTracks.FordLength?Mathf.Sign(d.x)*(FrostTracks.FordWidth+.6f):0;
+            destination=stations[6].position+new Vector3(x,0,Mathf.Sign(d.z)*bank);
+        }
         if(!HoundCourse.Project(transform.position,out var start) ||
-           !HoundCourse.Project(Bearing.position,out var end) ||
+           !HoundCourse.Project(destination,out var end) ||
            !NavMesh.CalculatePath(start,end,NavMesh.AllAreas,trailPath) ||
            trailPath.status!=NavMeshPathStatus.PathComplete) return;
         bendCount=trailPath.GetCornersNonAlloc(bends);
     }
+
+    bool IslandBearing=>Bearing && (Bearing.position-stations[6].position).sqrMagnitude<.5f;
 
     public Vector3 EchoPoint(float metres)
     {
         var p=transform.position;
         // An echo through the middle of the ford or an active fog bank is unsafe.
         // Leave the actual crossing to the visible tracks and the lantern.
-        if(Bearing==stations[6] && Mathf.Abs(p.x-Bearing.position.x)<5.5f && Mathf.Abs(p.z-Bearing.position.z)<6)
+        if(IslandBearing && Mathf.Abs(p.x-stations[6].position.x)<FrostTracks.FordWidth &&
+            Mathf.Abs(p.z-stations[6].position.z)<FrostTracks.FordLength)
             return p;
         if(p.z>191 && p.z<200.5f && Bearing.position.z>=201)
         {

@@ -133,8 +133,8 @@ MonoBehaviour:
     shards: 0
     events:
     - challenge-05.completed
-  - lt: "Pereik led\u0105 \u017Ealiais p\u0117dsakais"
-    en: Cross on green footprints
+  - lt: "\u017Daliais p\u0117dsakais pasiek sal\u0105"
+    en: Follow the green tracks to the island
     optional: 0
     shards: 0
     events:

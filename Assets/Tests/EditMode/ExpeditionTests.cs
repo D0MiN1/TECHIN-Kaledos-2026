@@ -95,36 +95,77 @@ public sealed class ExpeditionTests
         Assert.Greater(trees,80);
     }
 
-    [Test]
-    public void ReverseCrossingReturnsToTheCorrectShoreAndPersists()
+    [TestCase(1)]
+    [TestCase(-1)]
+    public void IslandCrossingFromEitherShorePersistsAndRevealsOneShard(int direction)
     {
         var ford=Stop<FrostTracks>();
+        var motor=story.GetComponent<CharacterController>();
+        var center=Trail.Station(6);
+        var shard=Map.shards.Single(n=>n.storyNode=="blue-ice");
+        Assert.AreEqual(12,Map.shards.Length);
+        Assert.IsFalse(shard.isActiveAndEnabled);
         var prints=Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude)
-            .Where(t=>t.name=="Frost print").ToArray();
-        Assert.AreEqual(11,prints.Length);
+            .Where(t=>t.name=="Frost print").OrderBy(t=>direction*t.position.z).ToArray();
+        Assert.AreEqual(12,prints.Length);
+        var tint=new MaterialPropertyBlock();
         foreach(var print in prints)
         {
-            float gap=print.position.y-Trail.Station(6).y-.043f;
+            float gap=print.position.y-center.y-.043f;
             Assert.That(gap,Is.InRange(.0031f,.007f));
-            Assert.That(print.Find("Sole").localPosition.y,Is.InRange(.001f,.004f));
+            var sole=print.Find("Sole");
+            Assert.That(sole.localPosition.y,Is.InRange(.001f,.004f));
+            sole.GetComponent<Renderer>().GetPropertyBlock(tint);
+            var color=tint.GetColor("_BaseColor");
+            Assert.That(color.g,Is.InRange(.68f,.9f));
+            Assert.Greater(color.g,color.b);
         }
-        void Step(float x,float z)
+        // Skipping the trail cannot unlock the reward. A fall sends us to the starting bank.
+        Place(prints[0].position); ford.Tick(.02f);
+        Place(center+Vector3.up*.43f); ford.Tick(.02f);
+        Assert.IsFalse(shard.isActiveAndEnabled);
+        Place(prints[0].position); ford.Tick(.02f);
+        Place(center+new Vector3(-4,0,-direction*2)); ford.Tick(.02f);
+        Assert.Less(direction*(story.transform.position.z-center.z),-FrostTracks.FordLength);
+        Assert.AreEqual("0",ford.Capture());
+
+        void Walk(Vector3 to)
         {
-            Place(Trail.Station(6)+new Vector3(x,0,z));
-            ford.Tick(.12f);
+            for(int j=0;j<90;j++)
+            {
+                var dir=Vector3.ProjectOnPlane(to-story.transform.position,Vector3.up);
+                if(dir.magnitude<.10f) return;
+                motor.Move(dir.normalized*.09f-Vector3.up*.067f);
+                ford.Tick(.02f);
+            }
+            Assert.Fail($"Blocked on the way to {to} at {story.transform.position}");
         }
-        Step(1.35f*Mathf.Sin(5.5f),5);
-        Step(-4,2);
-        Assert.Greater(story.transform.position.z,85);
-        Assert.IsFalse(story.HasEvent("challenge-06.completed"));
-        for(int i=10;i>=0;i--)
+        for(int i=0;i<6;i++)
         {
-            Step(1.35f*Mathf.Sin(.55f*i),i-5);
-            if(i==6) ford.Restore(ford.Capture());
+            Walk(prints[i].position);
+            if(i==2)
+            {
+                var saved=ford.Capture();
+                ford.Restore("0");
+                ford.Restore(saved);
+                Assert.AreEqual((direction*3).ToString(),ford.Capture());
+            }
         }
-        Step(0,-5.7f);
+        Assert.IsFalse(shard.isActiveAndEnabled);
+        Walk(center-Vector3.forward*direction*.8f);
         Assert.IsTrue(story.HasEvent("challenge-06.completed"));
-        Assert.IsTrue(GameObject.Find("blue-ice"));
+        Assert.IsTrue(shard.isActiveAndEnabled);
+        Assert.Greater(story.transform.position.y,.37f);
+        var ground=GameObject.Find("Starling Isle").GetComponent<MeshCollider>();
+        Assert.IsTrue(ground.Raycast(new Ray(center+Vector3.up*2,Vector3.down),out var hit,3));
+        Assert.Less(Vector3.Distance(hit.point,shard.transform.position),.02f);
+        Assert.AreSame(shard,ProximityTarget.Nearest(story.transform,WorldTarget.Active,player.Supplies.Winter.InteractionRange));
+        shard.Interact(player);
+        Assert.IsTrue(story.HasShard("blue-ice"));
+        for(int i=6;i<prints.Length;i++) Walk(prints[i].position);
+        Walk(center+Vector3.forward*direction*8.3f);
+        Map.RevealRewards();
+        Assert.IsFalse(shard.isActiveAndEnabled);
     }
 
     [Test]

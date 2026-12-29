@@ -152,6 +152,12 @@ internal static partial class Atlas
                 lt="Išklausyk laiškanešį prie varpinės", en="Speak to the courier by the bell tower",
                 events=new[]{"courier"}, optional=true });
         }
+        var tracks=quests.Find(q=>q.events!=null && Array.IndexOf(q.events,"challenge-06.completed")>=0);
+        if(tracks!=null)
+        {
+            tracks.lt="Žaliais pėdsakais pasiek salą";
+            tracks.en="Follow the green tracks to the island";
+        }
         var mist=quests.Find(q=>q.events!=null && Array.IndexOf(q.events,"challenge-09.completed")>=0);
         if(mist!=null)
         {
