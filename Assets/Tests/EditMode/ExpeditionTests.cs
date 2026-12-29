@@ -34,9 +34,69 @@ public sealed class ExpeditionTests
     }
 
     [Test]
+    public void SceneryMeetsTheGorgeWallsRiverbedAndSnowShelves()
+    {
+        // Only add colliders for the duration of this play-mode test. The moraine and gorge
+        // are render meshes and must not catch the player or interfere with a fall.
+        var meshes=Object.FindObjectsByType<MeshFilter>(FindObjectsInactive.Exclude);
+        MeshCollider Probe(string mesh)
+        {
+            var surface=meshes.Single(m=>m.sharedMesh && m.sharedMesh.name==mesh);
+            var probe=surface.gameObject.AddComponent<MeshCollider>();
+            probe.sharedMesh=surface.sharedMesh;
+            return probe;
+        }
+        var gorge=Probe("Basalt rift");
+        var bank=Probe("Frostwood moraine");
+        Physics.SyncTransforms();
+        int columns=0,gems=0,trees=0;
+        foreach(var m in meshes)
+        {
+            if(m.name is not ("Quill spruce" or "Wind pillow" or "Snowcap boulder" or "Basalt crown"
+                or "Rime quartz" or "Rose hip spray" or "Split rail")) continue;
+            var p=m.transform.position;
+            var bounds=m.GetComponent<Renderer>().bounds;
+            string label=$"{m.name} at {p}";
+            if(m.name=="Rime quartz" && m.transform.root.name=="05 Shattered Pass")
+            {
+                var ray=new Ray(new Vector3(p.x,p.y,120),Vector3.forward*Mathf.Sign(p.z-120));
+                Assert.IsTrue(gorge.Raycast(ray,out var face,10),label);
+                Assert.GreaterOrEqual(Mathf.Abs(p.z-120),face.distance-.01f,label);
+                gems++;
+                continue;
+            }
+            if(p.z>112 && p.z<128)
+            {
+                Assert.AreEqual("Basalt crown",m.name,label);
+                Assert.IsTrue(gorge.Raycast(new Ray(p+Vector3.up*25,Vector3.down),out var bed,35),label);
+                Assert.Less(bounds.min.y,bed.point.y,label);
+                Assert.Greater(bounds.max.y,bed.point.y,label);
+                columns++;
+                continue;
+            }
+            var hits=Physics.RaycastAll(p+Vector3.up*20,Vector3.down,45);
+            var support=hits.Where(h=>h.collider==bank || h.collider.name=="Shelf").Max(h=>h.point.y);
+            Assert.LessOrEqual(bounds.min.y,support+.025f,label);
+            if(m.name=="Quill spruce") trees++;
+        }
+        Assert.AreEqual(16,columns);
+        Assert.Greater(gems,0);
+        Assert.Greater(trees,80);
+    }
+
+    [Test]
     public void ReverseCrossingReturnsToTheCorrectShoreAndPersists()
     {
         var ford=Stop<FrostTracks>();
+        var prints=Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude)
+            .Where(t=>t.name=="Frost print").ToArray();
+        Assert.AreEqual(11,prints.Length);
+        foreach(var print in prints)
+        {
+            float gap=print.position.y-Trail.Station(6).y-.043f;
+            Assert.That(gap,Is.InRange(.0031f,.007f));
+            Assert.That(print.Find("Sole").localPosition.y,Is.InRange(.001f,.004f));
+        }
         void Step(float x,float z)
         {
             Place(Trail.Station(6)+new Vector3(x,0,z));
@@ -193,6 +253,9 @@ public sealed class ExpeditionTests
         gift.Tick(17);
         float speed=gift.SpeedFactor;
         var bats=Trail.Bats;
+        var lamp=bats.Lantern.Find("Storm lamp").GetComponent<Renderer>();
+        float ground=Trail.Station(10).y+.019f;
+        Assert.AreEqual(ground,lamp.bounds.min.y,.005f);
         Place(Trail.Station(10)-Vector3.forward*4.5f);
         bats.Lantern.GetComponent<TrailAction>().Interact(player);
         Assert.AreEqual(8,bats.Charge);
@@ -215,6 +278,7 @@ public sealed class ExpeditionTests
         }
         Assert.IsTrue(story.HasEvent("challenge-09.completed"));
         bats.Tick(8); gift.Tick(.01f); mist.Tick(.01f);
+        Assert.AreEqual(ground,lamp.bounds.min.y,.005f);
         Assert.AreEqual(speed,gift.SpeedFactor);
         Assert.IsFalse(sparks[0].gameObject.activeSelf);
         var laugh=Stop<FallingLaughter>();
