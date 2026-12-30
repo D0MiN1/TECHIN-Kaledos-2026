@@ -50,6 +50,76 @@ public class LastTrailTests
         Assert.AreEqual(JourneyState.GameOver,story.State);
     }
 
+    [TestCase(0f,140.35f,false)]
+    [TestCase(6.5f,148f,false)]
+    [TestCase(0f,156.5f,true)]
+    public void LaunchedOrnamentsFinishTheirRunAfterExit(float x,float z,bool summit)
+    {
+        var slide=Stop<OrnamentSlide>();
+        Place(new Vector3(5,6,142));
+        slide.Tick(1.95f);
+        var all=Object.FindObjectsByType<Transform>(FindObjectsInactive.Include);
+        var balls=all.Where(t=>t.name=="Solstice bauble").ToArray();
+        Assert.AreEqual(3,balls.Length);
+        Assert.IsTrue(balls.All(b=>b.gameObject.activeSelf));
+        Place(new Vector3(x,summit?11:6,z));
+        var last=balls.Select(b=>b.position.z).ToArray();
+        slide.Tick(.08f);
+        Assert.AreEqual(summit,story.HasEvent("challenge-17.completed"));
+        Assert.IsTrue(balls.All(b=>b.gameObject.activeSelf));
+        story.Pause(true);
+        var paused=balls.Select(b=>b.position).ToArray();
+        slide.Tick(1);
+        CollectionAssert.AreEqual(paused,balls.Select(b=>b.position).ToArray());
+        story.Pause(false);
+        for(int frame=0;frame<100;frame++)
+        {
+            for(int i=0;i<balls.Length;i++)
+            {
+                var b=balls[i];
+                if(b.gameObject.activeSelf)
+                    Assert.Less(b.position.z,last[i],"An ornament stopped or restarted at the summit");
+                else if(last[i]>141)
+                {
+                    Assert.That(b.position.z,Is.InRange(140.8f,141f));
+                    Assert.IsTrue(all.Any(t=>t.name=="Enamel chip" && t.gameObject.activeSelf));
+                }
+                last[i]=b.position.z;
+            }
+            slide.Tick(.05f);
+        }
+        foreach(var t in all.Where(t=>t.name is "Solstice bauble" or "Slide chevron" or "Snow plume" or "Enamel chip"))
+            Assert.IsFalse(t.gameObject.activeSelf,t.name);
+        Assert.AreEqual(JourneyState.Playing,story.State);
+        Place(new Vector3(5,6,142));
+        slide.Tick(.2f);
+        Assert.AreEqual(!summit,balls.Any(b=>b.gameObject.activeSelf),"Only unfinished slopes restart");
+    }
+
+    [Test]
+    public void ReturningToSlopeKeepsTheSameRollingOrnament()
+    {
+        var slide=Stop<OrnamentSlide>();
+        Place(new Vector3(5,6,142));
+        slide.Tick(.35f);
+        var ball=GameObject.Find("Solstice bauble").transform;
+        var start=ball.position;
+        var rotation=ball.rotation;
+        Place(new Vector3(0,6,140.35f));
+        slide.Tick(.95f);
+        Assert.IsTrue(ball.gameObject.activeSelf);
+        Assert.Less(ball.position.z,start.z);
+        Assert.Greater(Quaternion.Angle(rotation,ball.rotation),1);
+        Assert.Greater(slide.Deflections,0,"The outcrop still deflects the ball after exit");
+        Assert.AreEqual(1,Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude).Count(t=>t.name=="Solstice bauble"));
+        var outside=ball.position;
+        Place(new Vector3(5,6,142));
+        slide.Tick(.04f);
+        Assert.Less(ball.position.z,outside.z);
+        Assert.Less(Vector3.Distance(ball.position,outside),.5f);
+        Assert.IsFalse(story.HasEvent("challenge-17.completed"));
+    }
+
     [Test]
     public void HoundTracksStealsAndReturnsBoot()
     {
