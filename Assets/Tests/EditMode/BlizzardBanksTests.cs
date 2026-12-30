@@ -70,7 +70,7 @@ public class BlizzardBanksTests : TrailFixture
     }
 
     [UnityTest]
-    public IEnumerator CrosswindBuildsBeforeArrivalAndClearsAfterTwoJumps()
+    public IEnumerator CrosswindClearsAfterTwoJumpsWithoutAwardingAShard()
     {
         UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/MainWorld.unity");
         yield return new EnterPlayMode();
@@ -108,7 +108,9 @@ public class BlizzardBanksTests : TrailFixture
         stop.Tick(1.1f);
         Assert.IsFalse(stop.Blocked);
         Assert.IsEmpty(Banks());
-        Assert.IsTrue(trail.Route.shards.Single(t=>t.storyNode=="deep-snow").isActiveAndEnabled);
+        Assert.IsFalse(trail.Route.shards.Single(t=>t.storyNode=="deep-snow").isActiveAndEnabled);
+        Assert.IsFalse(story.Collect("deep-snow"));
+        Assert.Zero(story.Count);
         yield return new ExitPlayMode();
     }
 }

@@ -296,7 +296,7 @@ public sealed partial class MarketAdventure : MonoBehaviour
                         "echo.brass"=>T("dirbtuvių varpas","workshop bell"),
                         "challenge-05.completed"=>T("atrakink miestelį","unlock the village"),
                         "challenge-06.completed"=>T("pėdsakais pasiek salą","follow the tracks to the island"),
-                        "challenge-08.completed"=>T("įveik pūgos pusnis","cross the blizzard banks"),
+                        "challenge-19.completed"=>T("pataisyk dirbtuvių laikrodį","repair the workshop clock"),
                         "challenge-10.completed"=>Story.Trail.Route?
                             T("11 šukių, žibintas ir nuotrauka","11 shards, lantern and photograph"):
                             T("nubaidyk šikšnosparnius","drive away the bats"),

@@ -211,8 +211,6 @@ public sealed partial class WorldRoute
         {
             foreach(var n in shards)
                 if(n && n.isActiveAndEnabled) Consider(n.transform,"","");
-            if(!story.HasEvent("challenge-08.completed"))
-                Consider(stations[8],"Nuo tiltų peršok abi pusnis.","Jump both banks from the bridge side.");
             if(!Bearing && !story.HasEvent("challenge-12.completed"))
                 Consider(stations[12],"Sargas laukia viršukalnėje.","Meet the keeper on the summit.");
             if(!Bearing && !story.HasEvent("challenge-10.completed"))

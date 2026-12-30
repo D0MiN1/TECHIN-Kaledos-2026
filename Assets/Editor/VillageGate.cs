@@ -105,11 +105,16 @@ internal static partial class Atlas
             shard.requiredEvent=shard.id switch {
                 "split-stone"=>"echo.wood", "hoarfrost"=>"echo.lake", "postmark"=>"echo.brass",
                 "gate"=>"letter", "ember"=>"stove", "blue-ice"=>"challenge-06.completed",
-                "fox-track"=>"challenge-15.completed", "deep-snow"=>"challenge-08.completed",
+                "fox-track"=>"challenge-15.completed", "deep-snow"=>"challenge-19.completed",
                 "north"=>"challenge-12.completed", "hearth"=>"challenge-10.completed",
                 "moon"=>"archive", "old-dial"=>"dial", _=>throw new System.ArgumentException(shard.id)
             };
         }
+        // Keep the old internal ID so existing collections survive the new reward condition.
+        var clockShard=book.Find("deep-snow");
+        clockShard.lt="Laikrodžio šukė";
+        clockShard.en="Clockwork shard";
+        book.quests.Single(q=>q.events.Contains("challenge-08.completed")).optional=true;
         MarkShardRequirements(book);
         var quest=book.quests.Single(q=>q.events.Contains("challenge-05.completed"));
         quest.lt="Surink tris rakto dalis prie varpų ir atrakink miestelį";

@@ -25,6 +25,8 @@ public class MainWorldTests
         var mandatory=book.quests.Where(q=>!q.optional).SelectMany(q=>q.events).ToArray();
         CollectionAssert.Contains(mandatory,"letter");
         CollectionAssert.DoesNotContain(mandatory,"courier");
+        CollectionAssert.DoesNotContain(mandatory,"challenge-08.completed");
+        Assert.AreEqual("challenge-19.completed",book.Find("deep-snow").requiredEvent);
         Assert.AreEqual(1,book.quests.Count(q=>q.optional && q.events.Contains("courier")));
         foreach(var shard in book.shards)
         {
@@ -490,7 +492,9 @@ public class MainWorldTests
             yield return null;
             Assert.IsTrue(((MemoryForest)Stop(15)).Open);
             Assert.IsFalse(s.Trail.Gate.Locked);
-            Assert.IsFalse(s.Trail.Route.shards.Single(n=>n.storyNode=="deep-snow").isActiveAndEnabled);
+            Assert.IsTrue(s.Trail.Route.shards.Single(n=>n.storyNode=="deep-snow").isActiveAndEnabled);
+            Use("moon"); Use("deep-snow");
+            Assert.AreEqual(10,s.Count,"Both pass shards are available before jumping");
             Place(0,141,6); Stop(8).Tick(.1f);
             Assert.IsFalse(s.HasEvent("challenge-08.completed"),"Coming from the summit is not a jump");
             Place(0,133,6); Stop(8).Tick(.1f);
@@ -502,7 +506,7 @@ public class MainWorldTests
                 Place(0,crest+1,6); Stop(8).Tick(.1f);
             }
             Assert.IsTrue(s.HasEvent("challenge-08.completed"));
-            Use("moon"); Use("deep-snow");
+            Assert.IsFalse(s.Trail.Route.shards.Single(n=>n.storyNode=="deep-snow").isActiveAndEnabled);
             Place(-8,139,6); UseTarget(s.Trail.Route.crossings[1].GetComponent<TrailAction>());
             Assert.AreEqual(0,WorldRoute.Region(s.transform.position));
             UseTarget(s.Trail.Route.crossings[0].GetComponent<TrailAction>());

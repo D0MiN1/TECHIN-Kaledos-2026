@@ -34,9 +34,9 @@ MonoBehaviour:
     en: Fox Track shard
     requiredEvent: challenge-15.completed
   - id: deep-snow
-    lt: "Pusnies \u0161uk\u0117"
-    en: Snowdrift shard
-    requiredEvent: challenge-08.completed
+    lt: "Laikrod\u017Eio \u0161uk\u0117"
+    en: Clockwork shard
+    requiredEvent: challenge-19.completed
   - id: postmark
     lt: "Pa\u0161to \u017Eenklo \u0161uk\u0117"
     en: Postmark shard
@@ -147,7 +147,7 @@ MonoBehaviour:
     - challenge-07.completed
   - lt: "Per\u0161ok p\u016Bgos supustyt\u0105 keli\u0105"
     en: Jump over the blizzard banks
-    optional: 0
+    optional: 1
     shards: 0
     events:
     - challenge-08.completed
