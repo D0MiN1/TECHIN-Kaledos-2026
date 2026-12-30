@@ -31,6 +31,10 @@ public sealed class MemoryForest : TrailStop
             Tint(lights[i],Slate);
         }
         var stand=world.Figure(null,"Carillon",center+new Vector3(0,0,-3));
+        var column=stand.gameObject.AddComponent<CapsuleCollider>();
+        column.radius=.29f;
+        column.height=1.48f;
+        column.center=Vector3.up*.74f;
         replay=TrailAction.Attach(stand,"Pakartoti melodiją","Replay melody",Replay);
         replay.focusOffset=Vector3.up*1.14f;
     }
