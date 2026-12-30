@@ -15,6 +15,11 @@ public sealed class SnowKeeper : TrailStop
         keeper.GetComponent<Renderer>().enabled=false;
         figure=world.Group("Winter sentry",center);
         world.Figure(figure,"Bell keeper");
+        // When the snow barrier clears, the sentry still occupies the place he slides to.
+        var body=figure.gameObject.AddComponent<CapsuleCollider>();
+        body.center=new Vector3(0,1.39f,-.08f);
+        body.height=2.78f;
+        body.radius=.78f;
         for(int side=-1;side<=1;side+=2)
         {
             var arm=world.Figure(figure,"Mittens",new Vector3(side*.637f,1.203f,0));

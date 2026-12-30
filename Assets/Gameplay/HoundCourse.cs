@@ -26,7 +26,7 @@ internal sealed class HoundCourse : System.IDisposable
         {
             var c=sources[i].component;
             if(!c) continue;
-            if(c is CharacterController || c.name=="Blizzard bank") { sources.RemoveAt(i); continue; }
+            if(c is CharacterController || c.name is "Blizzard bank" or "Winter sentry") { sources.RemoveAt(i); continue; }
             if(c is not BoxCollider box || c.name is not ("West leaf" or "East leaf" or "Three seals"
                 or "Swarm" or "Snow keeper" or "Archive hatch" or "Pass shutter" or "Enchanted hedge")) continue;
             sources.RemoveAt(i);
