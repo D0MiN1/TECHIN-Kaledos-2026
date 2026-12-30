@@ -57,6 +57,8 @@ public sealed class WinterSession
 
     public void RefreshWeather() => view.Apply(Balance.Forecast(Sky),Inside);
 
+    internal void BlowPowder(Vector3 point) => view.BlowPowder(point);
+
     public void Tick(float dt)
     {
         elapsed += dt;

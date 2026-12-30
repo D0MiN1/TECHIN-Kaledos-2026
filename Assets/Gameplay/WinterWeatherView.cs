@@ -60,6 +60,18 @@ public sealed class WinterWeatherView
         if (inside) snow.Clear();
     }
 
+    // The existing world-space snow emitter already supplies the current crosswind.
+    // Offset its downward velocity so loose grains skim the ridge for a moment.
+    internal void BlowPowder(Vector3 point)
+    {
+        var grain=new ParticleSystem.EmitParams
+        {
+            position=point, velocity=new Vector3(.65f,2.52f,0),
+            startSize=.043f, startLifetime=.46f
+        };
+        snow.Emit(grain,1);
+    }
+
     public void Dispose()
     {
         RenderSettings.fog = originalFog;
