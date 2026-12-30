@@ -78,6 +78,7 @@ internal static partial class Atlas
         }
         bool village=region.name=="01 Starlight Square";
         if(!village && region.name!="05 Shattered Pass") return;
+        if(!village) ClearBridgeApproaches(region);
         Mesh spire=null,wall=null;
         foreach(Transform t in region)
         {
@@ -103,7 +104,7 @@ internal static partial class Atlas
                     wall=AtlasMesh("Rift escarpment",CliffMesh(false,true));
                     AssetDatabase.SaveAssetIfDirty(wall);
                 }
-                t.GetComponent<MeshFilter>().sharedMesh=wall;
+                FitEscarpment(t,wall);
                 continue;
             }
 
@@ -115,7 +116,7 @@ internal static partial class Atlas
                     // Keep the summit at the authored elevation and bury the open foot in the riverbed.
                     var scale=t.localScale;
                     if(!spire) spire=GorgeSpire();
-                    t.GetComponent<MeshFilter>().sharedMesh=spire;
+                    FitEscarpment(t,spire);
                     scale.y+=p.y-RiftFloor;
                     t.localScale=scale;
                     t.localPosition=P(p.x,RiftFloor,p.z);

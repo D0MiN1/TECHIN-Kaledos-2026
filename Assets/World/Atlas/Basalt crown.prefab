@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 7771090832799710657}
   - component: {fileID: 1739141897579125805}
   - component: {fileID: 4858349695388340951}
-  - component: {fileID: 2446179261000053172}
+  - component: {fileID: 1565965460425190234}
   m_Layer: 0
   m_Name: Basalt crown
   m_TagString: Untagged
@@ -92,8 +92,8 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &2446179261000053172
-BoxCollider:
+--- !u!64 &1565965460425190234
+MeshCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -110,6 +110,7 @@ BoxCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1.63, y: 0.96, z: 1.55}
-  m_Center: {x: 0, y: 0.48, z: 0}
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300000, guid: f0560ed1604a8234499044863c07c1c0, type: 2}

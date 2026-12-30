@@ -102,6 +102,22 @@ internal static partial class Atlas
     }
     internal static void FitPropCollision(Transform t)
     {
+        if(t.name is "Basalt crown" or "Cavern basalt" or "Snowcap boulder" or "Rime quartz" or "Aurora quartz")
+        {
+            FitTerrain(t);
+            return;
+        }
+        if(t.name=="Split rail")
+        {
+            FitBoxes(t,(P(.04f,.59f,0),P(2.31f,1.2f,.256f)));
+            return;
+        }
+        if(t.name=="Wayfarer lantern")
+        {
+            FitBoxes(t,(P(-.06f,1.22f,0),P(.28f,2.44f,.27f)),
+                (P(.5f,1.85f,0),P(.37f,.59f,.37f)),(P(.25f,2.45f,0),P(.88f,.18f,.18f)));
+            return;
+        }
         if(t.GetComponent<Collider>()) return;
         switch(t.name)
         {
@@ -115,7 +131,12 @@ internal static partial class Atlas
             case "Post": Solid(t,P(0,.75f,0),P(.27f,1.5f,.28f)); break;
             case "Trail vane": Solid(t,P(0,1.15f,0),P(.22f,2.3f,.22f)); break;
             case "Clockwork": Solid(t,P(0,.89f,0),P(.77f,1.78f,.51f)); break;
-            case "Rime quartz": case "Aurora quartz": Solid(t,P(0,.77f,0),P(.78f,1.54f,.54f)); break;
+            case "Post rider":
+                var body=t.gameObject.AddComponent<CapsuleCollider>();
+                body.center=Vector3.up*.92f;
+                body.radius=.36f;
+                body.height=1.84f;
+                break;
         }
     }
 

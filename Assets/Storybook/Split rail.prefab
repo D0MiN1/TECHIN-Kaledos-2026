@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 325284947452251931}
   - component: {fileID: 333748634691455084}
   - component: {fileID: 8517219207533453556}
-  - component: {fileID: 3618128082132946768}
+  - component: {fileID: 489838359651341755}
   m_Layer: 0
   m_Name: Split rail
   m_TagString: Untagged
@@ -93,7 +93,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &3618128082132946768
+--- !u!65 &489838359651341755
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -112,5 +112,5 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.15, y: 1.1, z: 0.18}
-  m_Center: {x: 0, y: 0.55, z: 0}
+  m_Size: {x: 2.31, y: 1.2, z: 0.256}
+  m_Center: {x: 0.04, y: 0.59, z: 0}

@@ -63,7 +63,7 @@ internal static partial class Atlas
         var ledge=Stratum(.77f,.81f,.087f);
         var foot=Stratum(-.18f,1.105f,0);
         // Share every point of the open rim with a continuous rock face below it.
-        // Leave the walkable top and its collision box unchanged.
+        // Preserve the walkable top while extending the physical face.
         if(rim)
         {
             Vector3[] Lower(float y,float scale,float shift)
@@ -233,7 +233,7 @@ internal static partial class Atlas
         foreach(bool cave in new[]{true,false})
         {
             var name=cave?"Cavern basalt":"Basalt crown";
-            Model(name,CliffMesh(cave),P(1.63f,.96f,1.55f));
+            Model(name,CliffMesh(cave),default);
         }
         foreach(bool green in new[]{true,false})
             Model(green?"Aurora quartz":"Rime quartz",b=>Quartz(b,green));

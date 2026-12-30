@@ -215,7 +215,7 @@ internal static partial class StorybookGrove
         return b;
     }
     static GameObject Stone(bool bank) =>
-        Asset(bank?"Wind pillow":"Snowcap boulder",StoneMesh(bank),g=>{if(bank) Atlas.FitPropCollision(g.transform); else ColliderBox(g,P(0,.27f,0),P(1.7f,.65f,1));});
+        Asset(bank?"Wind pillow":"Snowcap boulder",StoneMesh(bank),g=>Atlas.FitPropCollision(g.transform));
 
     static GameObject Fence()
     {
@@ -228,7 +228,7 @@ internal static partial class StorybookGrove
         }
         for(int i=0;i<2;i++){float y=.38f+i*.53f;b.Beam(wood,P(-1.06f,y,0),P(1.08f,y+.08f,0),.095f,.08f);}
         b.Beam(snow,P(-1.03f,1.0f,0),P(1.05f,1.07f,0),.062f,.054f);
-        return Asset("Split rail",b,g=>ColliderBox(g,P(0,.55f,0),P(2.15f,1.1f,.18f)));
+        return Asset("Split rail",b,g=>Atlas.FitPropCollision(g.transform));
     }
 
     static StorybookMesh LanternMesh()
@@ -256,7 +256,7 @@ internal static partial class StorybookGrove
     }
     static GameObject Lantern()
     {
-        return Asset("Wayfarer lantern",LanternMesh(),g=>ColliderBox(g,P(0,1.1f,0),P(.23f,2.2f,.23f)));
+        return Asset("Wayfarer lantern",LanternMesh(),g=>Atlas.FitPropCollision(g.transform));
     }
 
     [MenuItem("TECHIN/Art/Refresh waystar")]
