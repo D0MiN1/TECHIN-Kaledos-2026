@@ -15,7 +15,8 @@ public class EchoTests
         yield return null;
         var s=Object.FindAnyObjectByType<StoryCampaign>();
         s.Begin();
-        yield return null;
+        int frame=Time.frameCount;
+        yield return new WaitUntil(()=>Time.frameCount>=frame+2);
         var route=s.Trail.Route;
         var player=s.GetComponent<MarketAdventure>();
         for(int i=0;i<2;i++)

@@ -127,10 +127,10 @@ public class LastTrailTests
         story.Record("challenge-10.completed");
         Stop<CaveBats>().Restore("0");
         Physics.SyncTransforms();
-        // Carved gates update on the next navigation frame.
+        // Editor test ticks may run several times before a navigation frame.
         story.Pause(true);
-        yield return null;
-        yield return null;
+        int frame=Time.frameCount;
+        yield return new WaitUntil(()=>Time.frameCount>=frame+3);
         story.Pause(false);
         Place(new Vector3(-9,11,203));
         bool bridge=false;

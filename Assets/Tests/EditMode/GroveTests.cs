@@ -56,8 +56,8 @@ public class GroveTests
         Assert.IsTrue(stars.isActiveAndEnabled);
         puzzle.Tick(1.45f);
         Physics.SyncTransforms();
-        yield return null;
-        yield return null;
+        int frame=Time.frameCount;
+        yield return new WaitUntil(()=>Time.frameCount>=frame+3);
         Assert.IsTrue(Connected(-13,45));
         Assert.IsTrue(Connected(-34,59));
         void Walk(float x,float z)

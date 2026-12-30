@@ -235,15 +235,22 @@ public class MainWorldTests
             Assert.AreEqual(y+(label=="lake" || label=="ice"?6:label=="summit"?5:0),s.transform.position.y,.55f,label);
         }
         Path("first bell",0,(-15.3f,23.2f),(-15.5f,28),(-16,32.45f));
-        Path("road",0,(0,-9),(0,17),(3,24),(0,30),(-2,36),(-2,40),(2,46),(0,53));
-        Path("lake",0,(0,53),(-10,55),(-18,53),(-26,60),(-36,63),(-44,73),(-44,87),(-37,95),(-17,102),(-8,107),(-8,131));
-        Path("workshop",0,(0,53),(10,55),(18,53),(26,60),(21,66),(12,74),(10,78),(7,85),(9,97),(17,102),(8,106));
+        // Stop beside the signpost, not inside it. Both branches start at this same fork.
+        Path("road",0,(0,-9),(0,17),(3,24),(0,30),(-2,36),(-2,40),(2,46),(.82f,53));
+        Path("lake",0,(.82f,53),(.82f,54),(-10,55),(-18,53),(-26,60),(-36,63),(-44,73),(-44,87),(-37,95),(-17,102),(-8,107),(-8,131));
+        Path("workshop",0,(.82f,53),(10,55),(18,53),(26,60),(21,66),(12,74),(10,78),(7,85),(9,97),(17,102),(8,106));
         Path("sled road",0,(-26,72),(-18,73),(-7,72),(7,72),(15,71),(20,71.3f));
         Path("south runner",0,(-6,71.22f),(6,71.22f));
         Path("north runner",0,(6,72.78f),(-6,72.78f));
         Path("ice",0,(8,112),(8,131));
-        Path("summit",6,(0,142),(0,156),(0,161));
-        Path("cave",11,(0,163),(0,183),(0,185));
+        Path("summit",6,(0,142),(0,156),(0,160.5f));
+        var keeper=s.Trail.stops.OfType<SnowKeeper>().Single();
+        keeper.Tick(.02f);
+        Assert.IsTrue(keeper.Asking,"The sentry must be reachable from the summit slope");
+        keeper.Answer(25);
+        keeper.Tick(1);
+        Physics.SyncTransforms();
+        Path("cave",11,(0,160.5f),(0,163),(0,183),(0,185));
         Path("vault",11,(0,188),(0,194),(-3,197),(0,199),(2,204),(0,210),(0,216));
         var beacon=GameObject.Find("beacon").GetComponent<SupplyTarget>();
         Assert.IsTrue(ProximityTarget.Reachable(s.transform,beacon,beacon.Range));
@@ -266,8 +273,8 @@ public class MainWorldTests
         Assert.Less(Vector3.Distance(Vector3.right,rig.GroundDirection(Vector2.up)),.001f);
         rig.yaw=0;
         s.Trail.Move(new Vector3(8,.42f,5));
-        yield return null;
-        yield return null;
+        int entryFrame=Time.frameCount;
+        yield return new WaitUntil(()=>Time.frameCount>=entryFrame+2);
         var player=s.GetComponent<MarketAdventure>();
         player.Supplies.Winter.Simulate(.6f);
         Assert.IsTrue(player.Supplies.Winter.Inside);
@@ -277,8 +284,8 @@ public class MainWorldTests
         {
             rig.yaw=angle;
             rig.pitch=20;
-            yield return null;
-            yield return null;
+            int frame=Time.frameCount;
+            yield return new WaitUntil(()=>Time.frameCount>=frame+2);
             var head=s.transform.position+Vector3.up*1.45f;
             Assert.Less(Vector3.Distance(head,rig.transform.position),rig.distance+.01f);
             Assert.IsFalse(Physics.Linecast(head,rig.transform.position,~0,QueryTriggerInteraction.Ignore),"Wall at "+angle);
@@ -433,7 +440,7 @@ public class MainWorldTests
             Assert.IsTrue(route.shards.First(n=>n.storyNode=="ember").isActiveAndEnabled);
             Use("ember"); Use("split-stone");
             var puzzle=(MemoryForest)Stop(15);
-            Place(-13,40);
+            Place(-13,41);
             for(int len=3;len<=5;len++)
             {
                 puzzle.Tick(6);
@@ -477,9 +484,10 @@ public class MainWorldTests
             yield return null; yield return null;
             s=Object.FindAnyObjectByType<StoryCampaign>(); p=s.GetComponent<MarketAdventure>();
             s.saveKey=slot;
-            Assert.IsTrue(s.LoadCheckpoint()); yield return null;
+            Assert.IsTrue(s.LoadCheckpoint());
             Assert.AreEqual(8,s.Count);
-            Assert.IsTrue(s.Trail.Route.seals.All(t=>!t.activeSelf));
+            Assert.IsTrue(s.Trail.Route.seals.All(t=>!t.activeSelf),"A restored passage should open before the next frame");
+            yield return null;
             Assert.IsTrue(((MemoryForest)Stop(15)).Open);
             Assert.IsFalse(s.Trail.Gate.Locked);
             Assert.IsFalse(s.Trail.Route.shards.Single(n=>n.storyNode=="deep-snow").isActiveAndEnabled);
@@ -548,12 +556,27 @@ public class MainWorldTests
                 foreach(var (key,expected) in new[]{(Key.RightArrow,1),(Key.Enter,2),(Key.RightArrow,3),
                     (Key.LeftArrow,2),(Key.Escape,3),(Key.R,0)})
                 {
-                    InputSystem.QueueStateEvent(keyboard,new KeyboardState(key));
-                    int frame=Time.frameCount;
-                    yield return new WaitUntil(()=>Time.frameCount>=frame+2);
-                    InputSystem.QueueStateEvent(keyboard,new KeyboardState());
-                    yield return null;
-                    Assert.AreEqual(expected,p.EpiloguePage,key.ToString());
+                    // Deliver each transition in the player input buffer, after editor events have drained.
+                    int ticks=0;
+                    bool pressed=false;
+                    _=keyboard[key].wasPressedThisFrame;
+                    void SendKey()
+                    {
+                        if(InputState.currentUpdateType!=InputUpdateType.Dynamic || ticks>=2) return;
+                        InputState.Change(keyboard,ticks++==0?new KeyboardState(key):new KeyboardState());
+                        keyboard.MakeCurrent();
+                        if(ticks==1) pressed=keyboard[key].wasPressedThisFrame;
+                    }
+                    InputSystem.onAfterUpdate+=SendKey;
+                    try
+                    {
+                        float timeout=Time.realtimeSinceStartup+3;
+                        while(ticks<2 && Time.realtimeSinceStartup<timeout) yield return null;
+                        Assert.AreEqual(2,ticks,"Missing player input update");
+                        Assert.IsTrue(pressed,$"Missing {key} transition, device enabled={keyboard.enabled}");
+                        Assert.AreEqual(expected,p.EpiloguePage,$"{key}, active={p.isActiveAndEnabled}, keepsake={p.ReadingKeepsake}, current={Keyboard.current==keyboard}");
+                    }
+                    finally { InputSystem.onAfterUpdate-=SendKey; }
                 }
             }
             finally { InputSystem.RemoveDevice(keyboard); }

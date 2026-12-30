@@ -69,7 +69,9 @@ public sealed class WorkshopDialTests
             float minutes=winter.Vitals.MinutesLeft;
             Use(sun);
             Assert.IsTrue(wrong.Turning);
-            Assert.AreEqual(minutes-story.book.searchSeconds*winter.Balance.gameMinutesPerSecond*winter.Rules.clock,
+            // The first attempt happens before repairing the clock (challenge 19).
+            Assert.AreEqual(2,winter.ClockScale);
+            Assert.AreEqual(minutes-story.book.searchSeconds*winter.Balance.gameMinutesPerSecond*winter.Rules.clock*winter.ClockScale,
                 winter.Vitals.MinutesLeft,.001f);
             minutes=winter.Vitals.MinutesLeft;
             Use(sun);

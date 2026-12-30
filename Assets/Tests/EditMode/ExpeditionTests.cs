@@ -34,6 +34,166 @@ public sealed class ExpeditionTests
     }
 
     [Test]
+    public void WorldCollisionAuditCoversEveryAreaAndEveryShard()
+    {
+        Physics.SyncTransforms();
+        var actor=story.GetComponent<CharacterController>();
+        var all=Object.FindObjectsByType<Collider>(FindObjectsInactive.Exclude);
+        var solids=all.Where(c=>c.enabled && !c.isTrigger && c!=actor).ToArray();
+        foreach(var c in solids)
+        {
+            var size=c.bounds.size;
+            Assert.Greater(Mathf.Min(size.x,size.y,size.z),.001f,c.name);
+            if(c is MeshCollider face)
+            {
+                Assert.IsTrue(face.sharedMesh,c.name);
+                if(c.TryGetComponent<MeshFilter>(out var filter))
+                    Assert.AreSame(filter.sharedMesh,face.sharedMesh,c.name);
+            }
+        }
+        // Check the visuals too. Counting existing colliders alone misses missing shapes.
+        var terrain=new int[7];
+        foreach(var filter in Object.FindObjectsByType<MeshFilter>(FindObjectsInactive.Exclude))
+        {
+            if(!filter.sharedMesh || filter.name=="Ink edge") continue;
+            var t=filter.transform;
+            switch(filter.sharedMesh.name)
+            {
+                case "Basalt crown": case "Rift escarpment": case "Gorge spire":
+                case "Snowcap boulder": case "Cavern basalt": case "Rime quartz": case "Aurora quartz":
+                    Assert.IsTrue(t.TryGetComponent<MeshCollider>(out var face) && face.enabled && !face.isTrigger,
+                        $"{filter.name} at {t.position}");
+                    terrain[WorldRoute.Region(t.position)]++;
+                    break;
+                case "Quill spruce" when t.position.y>1 && t.parent.name=="Foxglove hollow":
+                    // These trunks are on top of the inaccessible moraine.
+                    break;
+                case "Quill spruce": case "Split rail": case "Wayfarer lantern": case "Trail vane":
+                case "Post rider": case "Carillon": case "Turned vane": case "Bell tower":
+                case "West leaf": case "East leaf": case "Pilgrim bell":
+                    Assert.IsTrue(t.GetComponents<Collider>().Any(c=>c.enabled && !c.isTrigger),
+                        $"{filter.name} at {t.position}");
+                    break;
+            }
+        }
+        Assert.That(terrain,Has.All.GreaterThan(0));
+        void Clear(Vector3 feet,string label)
+        {
+            var hits=Physics.OverlapCapsule(feet+Vector3.up*.39f,feet+Vector3.up*1.45f,
+                actor.radius-.01f,~0,QueryTriggerInteraction.Ignore);
+            foreach(var hit in hits)
+                if(hit!=actor) Assert.Fail($"{label} at {feet} overlaps {hit.name} at {hit.transform.position}");
+        }
+        Clear(Trail.StartPoint,"Camp");
+        foreach(var lift in Map.crossings) Clear(lift.position-Vector3.forward*1.6f,lift.name);
+        Assert.AreEqual(12,Map.shards.Length);
+        foreach(var shard in Map.shards) Clear(shard.transform.position,shard.name);
+        Debug.Log($"World collision audit: {all.Length} colliders, {solids.Length} active solids excluding the player, "+
+            $"{all.Count(c=>c.enabled && c.isTrigger)} triggers, {terrain.Sum()} fitted rocks across seven regions.");
+    }
+
+    [UnityTest]
+    public IEnumerator ActiveTargetsHaveClearStandingRoomAndLineOfSight()
+    {
+        // Include targets created by the first playable frame, including the music boxes.
+        int frame=Time.frameCount;
+        yield return new WaitUntil(()=>Time.frameCount>=frame+2);
+        var motor=story.GetComponent<CharacterController>();
+        var targets=WorldTarget.Active.Where(n=>n && n.isActiveAndEnabled).ToArray();
+        var origin=motor.transform.position;
+        Physics.SyncTransforms();
+        bool CanUse(WorldTarget node)
+        {
+            for(int i=0;i<24;i++)
+            {
+                var outwards=Quaternion.Euler(0,i*15,0)*Vector3.forward;
+                for(float r=.82f;r<2.6f;r+=.4f)
+                {
+                    var from=node.Point+Vector3.up*2+outwards*r;
+                    var floor=Physics.RaycastAll(from,Vector3.down,5,~0,QueryTriggerInteraction.Ignore)
+                        .Where(h=>h.normal.y>.65f && h.collider.name is "Shelf" or "Starling Isle" or
+                            "Gilt gable refuge" or "Santa's workshop").OrderBy(h=>h.distance).FirstOrDefault();
+                    if(!floor.collider) continue;
+                    var p=floor.point+Vector3.up*.045f;
+                    var hits=Physics.OverlapCapsule(p+Vector3.up*.35f,p+Vector3.up*1.45f,
+                        motor.radius-.01f,~0,QueryTriggerInteraction.Ignore);
+                    if(hits.Any(c=>c!=motor)) continue;
+                    motor.transform.position=p;
+                    if(ProximityTarget.Nearest(motor.transform,WorldTarget.Active,player.Supplies.Winter.InteractionRange)==node)
+                        return true;
+                }
+            }
+            return false;
+        }
+        try
+        {
+            Assert.IsNotEmpty(targets);
+            var blocked=targets.Where(n=>!CanUse(n)).Select(n=>$"{n.name} at {n.Point}").ToArray();
+            CollectionAssert.IsEmpty(blocked);
+            Debug.Log($"World collision audit: {targets.Length} active interaction targets with standing room.");
+        }
+        finally { motor.transform.position=origin; Physics.SyncTransforms(); }
+    }
+
+    [UnityTest]
+    public IEnumerator BridgeDecksHaveClearLanesAndSolidRailsInBothDirections()
+    {
+        foreach(string key in new[]{"echo.wood","echo.lake","echo.brass"}) story.Record(key);
+        Trail.Gate.Unlock();
+        Assert.IsFalse(Map.seals.Single(seal=>seal.name=="Pass shutter").activeSelf);
+        Trail.Gate.Tick(2);
+        yield return null;
+        var motor=story.GetComponent<CharacterController>();
+        // At the narrowest approach the player must fit on both sides of the centre line.
+        foreach(int side in new[]{-1,1})
+        foreach(int direction in new[]{1,-1})
+        {
+            float x=8*side+direction*(side<0?.95f:.72f);
+            Place(new Vector3(x,direction>0?0:6,direction>0?107:132));
+            float goal=direction>0?132:107;
+            for(int i=0;i<350 && direction*(goal-story.transform.position.z)>.1f;i++)
+            {
+                motor.Move(Vector3.forward*(direction*.1f)+Vector3.down*.06f);
+                var p=story.transform.position;
+                Assert.Less(Mathf.Abs(p.x-x),.12f,$"Lane {x} obstructed at {p}");
+                Assert.Greater(p.y,-.2f);
+            }
+            Assert.That(story.transform.position.z,Is.EqualTo(goal).Within(.15f));
+            Place(new Vector3(8*side,3,120));
+            for(int i=0;i<40;i++) motor.Move(Vector3.right*(direction*.11f)-Vector3.up*.04f);
+            Assert.That(Mathf.Abs(story.transform.position.x-8*side),Is.InRange(.8f,side<0?1.8f:1.35f));
+        }
+    }
+
+    [Test]
+    public void SolidTrailPropsStillRespondAtContact()
+    {
+        var motor=story.GetComponent<CharacterController>();
+        void Approach(Vector3 p,TrailStop stop)
+        {
+            Place(p-Vector3.forward*1.9f);
+            for(int i=0;i<30;i++)
+            {
+                motor.Move(Vector3.forward*.09f-Vector3.up*.04f);
+                stop.Tick(.02f);
+            }
+            Assert.Less(story.transform.position.z,p.z-.34f);
+        }
+        Approach(Trail.Station(4),Stop<TwistedSign>());
+        Assert.IsTrue(Trail.Reversed);
+        Approach(Trail.Station(15)-Vector3.forward*3,Stop<MemoryForest>());
+        Assert.AreEqual("Carillon",ProximityTarget.Nearest(story.transform,WorldTarget.Active,2.8f).name);
+        var keeper=Stop<SnowKeeper>();
+        Approach(Trail.Station(12),keeper);
+        Assert.IsTrue(keeper.Asking);
+        keeper.Answer(25);
+        keeper.Tick(1);
+        Physics.SyncTransforms();
+        for(int i=0;i<36;i++) motor.Move(Vector3.forward*.1f-Vector3.up*.04f);
+        Assert.Greater(story.transform.position.z,Trail.Station(12).z+1);
+    }
+
+    [Test]
     public void SceneryMeetsTheGorgeWallsRiverbedAndSnowShelves()
     {
         // Only add colliders for the duration of this play-mode test. The moraine and gorge
