@@ -116,7 +116,7 @@ Vietoje šukės lieka anglis. Raštelyje užsimenama apie berniukui prieš 50 me
 
 > Grinčas sukėlė pūgą, kuri užpusto kelią. Užduotis: pūgos metu ant kelio atsiranda sniego kauburiai, kuriuos reikia peršokti.
 
-Artėjant nuo bet kurio tilto vėjas per maždaug 2,6 sekundės iš kairės į dešinę supusto dvi pusnis. Antra pusnis pradeda kilti kiek vėliau. Kiekvienos atkarpos kliūties aukštis priklauso nuo susikaupusio sniego. Po stovinčiu veikėju sniegas nekyla. Abi pusnis peršok tarpo klavišu eidamas kalno link. Po antro šuolio pasirodo šukė, o vėjas per maždaug 1,7 sekundės nupučia sniegą. Viršutinės trukdžio užuominos pašalintos. Pagalba liko žemėlapyje ir paspaudus Q.
+Artėjant nuo bet kurio tilto vėjas per maždaug 2,6 sekundės iš kairės į dešinę supusto dvi pusnis. Antra pusnis pradeda kilti kiek vėliau. Kiekvienos atkarpos kliūties aukštis priklauso nuo susikaupusio sniego. Po stovinčiu veikėju sniegas nekyla. Abi pusnis peršok tarpo klavišu eidamas kalno link. Po antro šuolio vėjas per maždaug 1,7 sekundės nupučia sniegą. Viršutinės trukdžio užuominos pašalintos. Pagalba liko žemėlapyje ir paspaudus Q.
 
 2026-12-30 · `56c4097` · Praėjo `VerifyBlizzardBanks`, `SnowLeavesRoomForStandingTravellerThenSettles`, `CrosswindBuildsBeforeArrivalAndClearsAfterTwoJumps` ir `RestoreWorldThenLightCaveBeacon`. Šuolių testas naudoja nustatytas veikėjo pozicijas virš keterų. Sniego augimas tikrintas ir „MainWorld“ kameros kadruose.
 
@@ -346,3 +346,9 @@ Iš viso praėjo 7 iš 7 tikslinių testų. Kampanijos integracijos testas atkur
 - `de88b8a` priderina uolų, tvorų, žibintų ir paštininko kolizijas, atlaisvina tiltų prieigas ir pašto laiptus. `c3c24b2` užtvaras pašalina iškart atrakinus kelią arba atkūrus išsaugotą žaidimą.
 
 Per keturis „Unity“ paleidimus praėjo 24 skirtingi tiksliniai testai, skaičiuojant paskutinį kiekvieno rezultatą. Testų pakeitimai įkelti su `21deafa`. „MainWorld“ scenoje aptikti 1 752 aktyvių objektų kolizijų komponentai. Patikrinta 618 uolų septyniose teritorijose, vieta prie 12 šukių ir galimybė pasiekti 58 aktyvius sąveikos taikinius. „CharacterController“ testai abiem kryptimis patikrino abu tiltus ir 12 namų įėjimus. Testai pradeda atskirus ruožus nustatytose vietose. Kampanijos patikra perkelia veikėją tarp užduočių ir pasiekia pergalę su 12 šukių.
+
+## 2026-12-30 · Perėjų šukė ir laikrodis
+
+- 08 · `3ed5466` palieka abu šuolius kaip papildomą užduotį. Pusnys nebeatrakina šukės. Praėjo `CrosswindClearsAfterTwoJumpsWithoutAwardingAShard` ir `JournalSeparatesTheOptionalCourierFromShardRequirements`.
+- 19 · Laikrodžio taisymas atskleidžia Laikrodžio šukę į vakarus nuo viršutinės keltuvo stotelės. Išsaugotas ankstesnis ID `deep-snow`. Jau surinkta šukė lieka įraše. `e0487e5` didina bazinį greitį nuo 0,28 iki 0,35 žaidimo minutės per sekundę. Praėjo `RepairRunningClockAndKeepPhoto` ir `DeadlineStillEndsTheJourneyOnce`.
+- `ca26801` prideda [žvaigždės įžiebimą](World/GuidingStar.mp4). Praėjo `RestoreWorldThenLightCaveBeacon`. Integracijos testas atkuria žygį su 8 šukėmis, patikrina abi perėjų šukes prieš šuolius, pasiekia pergalę su 12 šukių ir patikrina epilogo kameros perjungimą. Testas perkelia žaidėją tarp užduočių. Vaizdo įrašui atskirai paleista epilogo scena „MainWorld“ pasaulyje.

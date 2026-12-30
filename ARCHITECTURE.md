@@ -1,6 +1,6 @@
 # Architektūra
 Techin.Gameplay yra vykdymo C# modulis, naudojantis Unity Input System ir 3D Physics. ExplorerController valdo CharacterController, greitėjimą, šlaitus, pasukimą ir kritimo atstatymą. MainWorld naudoja ThirdPersonCamera, perspektyvinę projekciją ir sferinę kliūčių patikrą LateUpdate. Animator judėjimą sieja su faktiniu greičiu. Kameros yaw taip pat lemia judėjimo bazę.
-ProximityTarget atrenka pasiekiamą MarketVendor pagal atstumą ir tiesioginį matomumą. MarketAdventure valdo dialogą, inventorių, gebėjimus, d20 atlygį ir LT/EN sąsają. Esami PlayerPrefs raktai TECHIN.WinterMarket.v1 ir TECHIN.Language išlaikyti. Grafikos profiliai yra ProjectSettings ir Assets/Settings.
+ProximityTarget atrenka pasiekiamą MarketVendor pagal atstumą ir tiesioginį matomumą. MarketAdventure valdo dialogą, inventorių, d20 atlygį ir LT/EN sąsają. Esami PlayerPrefs raktai TECHIN.WinterMarket.v1 ir TECHIN.Language išlaikyti. Grafikos profiliai yra ProjectSettings ir Assets/Settings.
 Assets/Tests/EditMode tikrina kameros bazę, sąveikos atstumą, sienas ir prototipo turinį. IsometricLab yra izoliuota bandymų scena su tikru valdikliu, kiosku, siena ir 15° rampa.
 
 ExplorerInput skaito klaviatūrą ir analoginę pultelio svirtį. ExplorerController naudoja ExplorerCamera.GroundDirection ir valdo CharacterController kapsulę. Keičiant projekciją galima priskirti kitą ExplorerCamera komponentą. Kamera valdo žymeklį, o perspektyvinis režimas gali naudoti Perspective Fov. IsometricCamera naudoja ortografinį dydį. MarketAdventure.BlocksInput sustabdo veikėjo ir kameros įvestį meniu metu.
@@ -28,9 +28,9 @@ Pirmą teritoriją sudaro atskiras `Assets/World/VillageTrail.prefab` ir žaidž
 
 `WaystarStory` yra konfigūruojamas šukių ir užduočių katalogas. Šukės ID susieja įrašą su scenos objektu. Reikalaujamas įvykis atrakina šukę. Užduoties duomenys jungia šukių skaičių ir įvykių sąrašą. Laiškai, liudytojo pokalbis, krosnelė ir diskas registruoja įvykius per esamą E sąveiką. Žurnalas prieinamas pauzės meniu. `StoryCampaign` aktyvus istorijos scenoje. Pergalę patvirtina kelrodis po dvylikto unikalaus radinio.
 
-Laikrodį valdo `WinterVitals.MinutesLeft`, `WinterBalance.gameMinutesPerSecond` ir sudėtingumo daugiklis. `WaystarStory.trialMinutes` nustato pradinį laiką iki vidurnakčio, o `searchSeconds` nustato šukės paieškos kainą simuliacijos sekundėmis. Skaitymas, pokalbiai, inventorius ir pauzė stabdo laikrodį. Laukimas bandymų scenoje pasuka laikrodį iki vidurnakčio.
+Laikrodį valdo `WinterVitals.MinutesLeft`, `WinterBalance.gameMinutesPerSecond` ir sudėtingumo daugiklis. Bazinis tempas yra 0,35 žaidimo minutės per sekundę. Iki laikrodžio pataisymo taikomas dvigubas daugiklis. `WaystarStory.trialMinutes` nustato pradinį laiką iki vidurnakčio, o `searchSeconds` nustato šukės paieškos kainą simuliacijos sekundėmis. Skaitymas, pokalbiai, inventorius ir pauzė stabdo laikrodį. Laukimas bandymų scenoje pasuka laikrodį iki vidurnakčio.
 
-Istorijos meniu leidžia ranka įrašyti vieną kontrolinį tašką. Jame saugomi unikalūs radiniai, istorijos įvykiai, inventorius, veikėjo padėtis, sveikata, likęs laikas, orai, sunkumas ir užregistruotų scenos objektų būsenos. Istorijos įrašas turi atskirą raktą nuo turgaus gebėjimų. Norint tęsti, pradiniame istorijos lange pasirenkamas išsaugotas žygis.
+Istorijos meniu leidžia ranka įrašyti vieną kontrolinį tašką. Jame saugomi unikalūs radiniai, istorijos įvykiai, inventorius, veikėjo padėtis, sveikata, likęs laikas, orai, sunkumas ir užregistruotų scenos objektų būsenos. Istorijos įrašas turi atskirą raktą nuo turgaus dovanų. Norint tęsti, pradiniame istorijos lange pasirenkamas išsaugotas žygis.
 
 ## Grinčo trukdžių infrastruktūra
 

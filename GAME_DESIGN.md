@@ -3,7 +3,7 @@ Originalus vieno žaidėjo trečiojo asmens 3D žiemos nuotykis. Galutinis pavad
 
 Grinčas sudaužė Kalėdų Senelio kelrodę žvaigždę į 12 šukių. Jas reikia surinkti iki Kūčių vidurnakčio. Šukių ieškoma užšalusiuose ežeruose, užburtame eglių miške, prie griūvančių ledo tiltų ir Grinčo oloje ant Ledinio kalno. Kalėdų Senelis slepia paslaptį apie įvykį prieš 50 metų.
 
-Aikštė yra išbandymų ir pokalbių centras. Aštuoni prekeiviai siūlo d20 patikras, dovanas ir gebėjimų taškus. Dovanos ir šukės yra atskiri progreso tipai. WASD seka ekrano kryptis. Shift leidžia bėgti be laiko ribos. E pradeda pokalbį su artimiausiu matomu prekeiviu. Pelės ratukas keičia mastelį.
+Aikštė yra išbandymų ir pokalbių centras. Aštuoni prekeiviai siūlo d20 metimus ir dovanas. Dovanos ir šukės yra atskiri progreso tipai. WASD seka ekrano kryptis. Shift leidžia bėgti be laiko ribos. E pradeda pokalbį su artimiausiu matomu prekeiviu. Pelės ratukas keičia mastelį.
 
 Keliautojo būklę rodo sveikata. Pavojai sužeidžia, vaistinėlės ir pirmąkart suskambę varpai gydo. Pūga gali paslėpti taką arba užpustyti kelią. Istorijos, nuotykio ir sunkus režimai keičia laiką iki vidurnakčio bei surenkamų malkų kiekį.
 
@@ -41,6 +41,6 @@ Ant netikros šukės raštelio likusi anglies dėmė ir muzikos dėžutėje mini
 
 Prieš 50 metų, išklausęs elfų skundus, Kalėdų Senelis uždraudė Grinčui lankytis dirbtuvėse. Supainiojęs sąrašus išsiuntė jam anglį. Neatplėštą laišką rado po daugelio metų ir iš gėdos nedrįso atsiprašyti. Grinčas išsaugojo žvaigždės šukes, nes norėjo, kad kas nors aplankytų ir jį.
 
-Įžiebus kelrodį atsiverčia keturi epilogo puslapiai. Kalėdų Senelis pats užkopia į Ledinį kalną, atsiprašo ir pakviečia Grinčą įstatyti paskutinę šukę. Žvaigždė sužimba žaliu atspindžiu. Elniai randa kelią į visus namus, o rogėse abu draugai vėl sėdi kartu.
+Įžiebus kelrodį atsiverčia keturi epilogo puslapiai. Kalėdų Senelis pats užkopia į Ledinį kalną, atsiprašo ir pakviečia Grinčą įstatyti paskutinę šukę. Pasirinkus „Sujungti šukes“ kamera 7,6 sekundės rodo miestelį. Dvylika šukių pakyla virš stogų, susijungia ir žvaigždė sužimba žaliu atspindžiu. Tada atsiverčia paskutinis puslapis. Elniai randa kelią į visus namus, o rogėse abu draugai vėl sėdi kartu.
 
 Laikas sustoja skaitant. Dėžutę galima praleisti – laiškas pakartojamas pirmame epilogo puslapyje. Perskaitytą laišką žurnale saugo ankstesnė įvykio žyma `warden.letter`. Įrašų formatas ir pergalės sąlygos išlieka tokie patys.

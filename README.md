@@ -2,11 +2,17 @@
 Atmospheric 3D winter adventure developed with Unity and URP for the TECHIN Christmas Vibe Coding 2026 challenge.
 
 ## Paleidimas
-Atidaryti projektą su Unity 6000.6.11f1. Pagrindinis pasaulis yra **Assets/Scenes/MainWorld.unity**. Paspausk Play. [Pagrindiniame meniu](docs/World/TitleBells.png) spausk Enter. Žygis prasideda [medžiotojų stovykloje](docs/World/HuntersCamp.png), priešais pirmąjį varpą. Prie trijų varpų rink rakto dalis su E, tada grįžk ir atrakink vartus. Q parodo kryptį, J rodo šukių pasirodymo sąlygas. Laikyk M, kad pamatytum žemėlapį. [Teritorijos, maršrutai ir ekrano nuotraukos](docs/World/README.md). WASD judėti pagal kamerą, kairysis Alt eiti lėtai, Shift sprintuoti, tarpas šokti, kairysis Ctrl pritūpti, pelė dairytis, C grąžinti kamerą, ratukas priartinti, E sąveikauti, I inventorius, K gebėjimai, Esc meniu.
+Atidaryti projektą su Unity 6000.6.11f1. Pagrindinis pasaulis yra **Assets/Scenes/MainWorld.unity**. Paspausk Play. [Pagrindiniame meniu](docs/World/TitleBells.png) spausk Enter. Žygis prasideda [medžiotojų stovykloje](docs/World/HuntersCamp.png), priešais pirmąjį varpą. Prie trijų varpų rink rakto dalis su E, tada grįžk ir atrakink vartus. Q parodo kryptį, J rodo šukių pasirodymo sąlygas. Laikyk M, kad pamatytum žemėlapį. [Teritorijos, maršrutai ir ekrano nuotraukos](docs/World/README.md). WASD judėti pagal kamerą, kairysis Alt eiti lėtai, Shift sprintuoti, tarpas šokti, kairysis Ctrl pritūpti, pelė dairytis, C grąžinti kamerą, ratukas priartinti, E sąveikauti, Tab arba I inventorius, Esc meniu.
 
-Nuotrauką iki jos perdavimo ir perskaitytą olos laišką galima peržiūrėti žurnale (**J**). Įžiebus kelrodį epilogo puslapius vartyk rodyklėmis **←** ir **→** arba spausk **Enter**. **Esc** perkelia į paskutinį puslapį. Jame **R** grąžina į pirmą puslapį, o **Enter** ir **Esc** grąžina į pagrindinį meniu.
+Nuotrauką iki jos perdavimo ir perskaitytą olos laišką galima peržiūrėti žurnale (**J**). Įžiebus kelrodį epilogo puslapius vartyk rodyklėmis **←** ir **→** arba spausk **Enter**. Trečiame puslapyje pasirink **Sujungti šukes**, kad pamatytum [žvaigždės įžiebimą virš miestelio](docs/World/GuidingStar.mp4). **Esc** skaitymo metu perkelia į paskutinį puslapį, o animacijos metu leidžia ją praleisti. Jame **R** grąžina į pirmą puslapį, o **Enter** ir **Esc** grąžina į pagrindinį meniu.
 
 Naudojamas URP 17.6.0, Windows x64 ir Unity Input System. Projekto taisyklės AGENTS.md. Istorija ir darbų seka GAME_DESIGN.md ir ROADMAP.md. Veikiant redaktoriui testus vykdyti su Unity Test Runner (EditMode) arba Pipeline komanda unity command test run --mode EditMode. Atskirame projekto checkout galima naudoti unity test --mode EditMode.
+
+[Septynios inventoriaus piktogramos](docs/World/InventoryIcons.png) atitinka daiktų užimamą plotą. Paspaudus **Tab** antrą kartą krepšys užsiveria.
+
+## Laikrodis ir šukės
+
+Pataisęs laikrodį senose dirbtuvėse rasi nuotrauką ir atskleisi Laikrodžio šukę į vakarus nuo viršutinės keltuvo stotelės. Peršokti dvi pusnis galima kaip papildomą užduotį. Kelrodei žvaigždei atkurti vis dar reikia 12 šukių.
 
 ## Sveikata
 
@@ -19,7 +25,7 @@ Atverkite `Assets/Scenes/IsometricLab.unity`, spauskite **Play** ir pasirinkite 
 Užlipkite šešiais laipteliais ir nuo aikštelės peršokite tarpą. Žemame praėjime atleiskite pritūpimą po sąrama. Veikėjas atsistos išėjęs į atvirą vietą. Pelės ratukas keičia izometrinės kameros mastelį. Kameros Inspector nustatymai **Mouse Sensitivity** ir **Smooth Camera** keičia priartinimo jautrumą ir sekimo bei mastelio glodinimą.
 ## Atsargos ir sąveika
 
-Bandymų scenoje „SampleScene“ prie veikėjo pradžios yra atsargų skrynia, degtukai, malkų krūva, laužavietė, vartai su svirtimi, laiškas ir viena žvaigždės šukė. Priartėkite ir spauskite E pagal užuominą. Klavišu I atversite krepšį, Esc grąžins į aikštę. Skrynioje galima perkelti po vieną daiktą abiem kryptimis.
+Bandymų scenoje „SampleScene“ prie veikėjo pradžios yra atsargų skrynia, degtukai, malkų krūva, laužavietė, vartai su svirtimi, laiškas ir viena žvaigždės šukė. Priartėkite ir spauskite E pagal užuominą. Klavišu Tab atversite krepšį, Esc grąžins į aikštę. Skrynioje galima perkelti po vieną daiktą abiem kryptimis.
 
 Krepšyje yra 16 vietų ir telpa 18 kg. Kirvis leidžia surinkti po dvi malkas. Laužui užkurti reikia vienų malkų ir degtuko. Žibintui įjungti reikia baterijos. Vaistinėlę galima naudoti tik susižeidus. Šukės lieka krepšyje ir skaičiuojamos iki 12.
 Inventoriaus tinklelis: krepšys 4 × 4, skrynia 8 × 4. Spustelėkite ikoną, kad pamatytumėte daikto veiksmus. Tempkite visą krūvelę pele; R pasuka daiktą 90°. Žalia vieta tinka, raudona užimta arba per maža. Skrynioje vieną vienetą galima perkelti atskiru mygtuku.
@@ -36,6 +42,6 @@ Pergalei reikia 12 skirtingų šukių ir sąveikos su auksiniu kelrodžiu prie v
 
 ## 09 · Meniu, nustatymai ir žygio įrašai
 
-Pirmoji scena kūrimo nustatymuose yra `MainWorld`. Laikinas pavadinimas „Kelrodės šukės“. Pasirink **Naujas žaidimas** arba **Tęsti**. Žaidime **Esc** atveria pauzę ir rankinį išsaugojimą, **J** – užduotis bei šukių sąlygas, **I** – inventorių. Sąveikai galima pasirinkti E, F arba R. Grįžus į meniu tęsiama nuo paskutinio išsaugoto taško.
+Pirmoji scena kūrimo nustatymuose yra `MainWorld`. Laikinas pavadinimas „Kelrodės šukės“. Pasirink **Naujas žaidimas** arba **Tęsti**. Žaidime **Esc** atveria pauzę ir rankinį išsaugojimą, **J** – užduotis bei šukių sąlygas, **Tab** – inventorių. Sąveikai galima pasirinkti E, F arba R. Grįžus į meniu tęsiama nuo paskutinio išsaugoto taško.
 
 Nustatymuose spausk reikšmę, kad pasirinktum kitą variantą. **Taikyti** įrašo nuostatas, **Atšaukti** atmeta pakeitimus. Pakeitus raišką ar lango režimą, pasirinkimą patvirtink per 15 sekundžių. V-Sync perduoda kadrų dažnio valdymą ekranui. Glotninimui ir švytėjimui reikia įjungtų vaizdo efektų. MainWorld kameros kryptį keisk pele arba dešiniąja svirtimi, atstumą ratuku arba pultelio kryžmės viršumi ir apačia. C arba R3 grąžina kamerą už nugaros. Nustatymuose reguliuojami jautrumas ir FOV.

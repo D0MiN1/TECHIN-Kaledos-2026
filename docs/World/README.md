@@ -1,6 +1,6 @@
 # Kelrodės žvaigždės kelias
 
-Atverk **Assets/Scenes/MainWorld.unity** ir pasirink **Play → Naujas žygis**. Laikyk **M**, kad matytum savo vietą bei likusių šukių skaičių. **J** rodo sąlygas, **E** leidžia sąveikauti, **I** atveria krepšį, **Esc** leidžia išsaugoti žygį. Pradinė kryptis **W** veda į šiaurę prie pirmo varpo. Pasukus kamerą žemėlapio brūkšnys rodo žvilgsnio kryptį. **C** grąžina kamerą už veikėjo.
+Atverk **Assets/Scenes/MainWorld.unity** ir pasirink **Play → Naujas žygis**. Laikyk **M**, kad matytum savo vietą bei likusių šukių skaičių. **J** rodo sąlygas, **E** leidžia sąveikauti, **Tab** atveria krepšį, **Esc** leidžia išsaugoti žygį. Pradinė kryptis **W** veda į šiaurę prie pirmo varpo. Pasukus kamerą žemėlapio brūkšnys rodo žvilgsnio kryptį. **C** grąžina kamerą už veikėjo.
 
 ## Pradžia miške
 
@@ -8,7 +8,7 @@ Iš [pagrindinio meniu](TitleBells.png) pateksi į [medžiotojų stovyklą](Hunt
 
 Šukė pasirodo tik atlikus jos užduotį. **J** rodo sąlygą. **Q** veda prie jau pasirodžiusios vietinės šukės arba prie kito varpo ir galiausiai vartų. Žemėlapyje skaičiuojamos ir dar nepasirodžiusios šukės.
 
-[Smūgis](Impact.png) trumpai nudažo ekraną raudonai. Likus [30 % sveikatos ar mažiau](LowHealth.png), kraštai lieka raudoni. Atverk krepšį su **I** ir panaudok vaistinėlę.
+[Smūgis](Impact.png) trumpai nudažo ekraną raudonai. Likus [30 % sveikatos ar mažiau](LowHealth.png), kraštai lieka raudoni. Atverk krepšį su **Tab** ir panaudok vaistinėlę.
 
 ## Du nauji takai
 
@@ -87,7 +87,7 @@ Miestelyje paimk degtukų ir malkų. Perskaityk laišką, pakalbėk su laiškane
 ## Kelio užuominos
 
 - Prie šiaurinio arba pietinio ežero žibinto rask pirmą pėdsaką. Sek visais šešiais pėdsakais iki salos. Ten virš auksinės žvaigždės pasirodys [Mėlyno ledo šukė](IslandVisit.png). Kairysis **Alt** sulėtina žingsnį. Grįžk tuo pačiu taku arba tęsk kelionę į kitą krantą. Šerkšno šukės ieškok vakaruose. Paskambink ežero varpu ir skirk dalį taškų pingvinams, kad jie parodytų kelią.
-- Ties dirbtuvių kaminais krenta anglys. Prieš tiltus žvilgtelk aukštyn. Už tiltų nuo pietų pusės peršok abi pusnis. Pirmam šuoliui palik vietos įsibėgėti.
+- Ties dirbtuvių kaminais krenta anglys. Prieš tiltus žvilgtelk aukštyn. Pataisius dirbtuvių laikrodį, Laikrodžio šukė pasirodo į vakarus nuo keltuvo. Už tiltų nuo pietų pusės galima peršokti abi pusnis ir įvykdyti papildomą užduotį.
 - Už šikšnosparnių stebėk, kur slenka rūkas. Aukso spalvos žymės ant olos grindų įspėja apie krentančias raides.
 
 ## Kaip redaguoti
