@@ -19,6 +19,8 @@ public sealed class InventoryTests
         {
             Assert.IsTrue(ids.Add(item.id));
             Assert.IsNotNull(item.icon, item.id);
+            Assert.AreEqual(item.width*item.icon.height,item.height*item.icon.width,item.id+" aspect ratio");
+            Assert.GreaterOrEqual(item.icon.width,128*item.width,item.id+" tile resolution");
             Assert.Greater(item.grams, 0);
             Assert.Greater(item.stackLimit, 0);
         }
