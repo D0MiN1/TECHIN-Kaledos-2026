@@ -120,7 +120,7 @@ public sealed partial class WorldRoute
         Text(582,520,298,26,player.T("Pažadintas varpas","Awakened bell"),Copy,Gold);
         Gem(new Vector2(561,565),10,story.Trail.Gate.Locked?Rose:Gold);
         Text(582,552,298,26,player.T("Miestelio vartai","Village gate"),Copy,Snow);
-        Text(552,587,320,64,player.T("J   Žurnalas      I   Krepšys\nAtleisk M, kad užvertum atlasą.","J   Journal      I   Inventory\nRelease M to close the atlas."),Copy,Muted);
+        Text(552,587,320,64,player.T("J   Žurnalas      Tab   Krepšys\nAtleisk M, kad užvertum atlasą.","J   Journal      Tab   Inventory\nRelease M to close the atlas."),Copy,Muted);
         GUI.matrix=old;
     }
     string Hint()=>region==2 && !story.HasEvent("challenge-06.completed") ?

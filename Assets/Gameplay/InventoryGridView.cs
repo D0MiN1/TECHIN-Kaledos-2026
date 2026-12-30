@@ -40,8 +40,8 @@ public sealed class InventoryGridView
             WinterUI.Fill(new Rect(24,322,width-48,1), Slate);
             if (selected != null) Details(player, bag, chest);
             GUI.Label(new Rect(24,423,width-48,32),string.IsNullOrEmpty(notice)
-                ? player.T("Tempk daiktą pele   ·   R pasukti   ·   Esc uždaryti",
-                           "Drag to place   ·   R to rotate   ·   Esc to close") : notice, WinterUI.Body);
+                ? player.T("Tempk daiktą pele   ·   R pasukti   ·   Tab uždaryti",
+                           "Drag to place   ·   R to rotate   ·   Tab to close") : notice, WinterUI.Body);
             if (dragging && selected != null) Ghost(player, bag, chest);
             return close;
         }

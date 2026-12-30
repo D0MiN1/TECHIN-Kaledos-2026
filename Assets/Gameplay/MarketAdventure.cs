@@ -4,9 +4,8 @@ using UnityEngine.InputSystem;
 [DefaultExecutionOrder(-50)]
 public sealed partial class MarketAdventure : MonoBehaviour
 {
-    private enum Page { World, Menu, Bag, Skills, Talk, Chest, Letter, Journal, Keepsake }
+    private enum Page { World, Menu, Bag, Talk, Chest, Letter, Journal, Keepsake }
     private const string SaveKey = "TECHIN.WinterMarket.v1";
-    private static readonly string[] EnglishSkills = { "Perception", "Dexterity", "Persuasion" };
     private static readonly string[] EnglishShops = { "Bakery", "Woodwork", "Wool Shop", "Tea House", "Candle Studio", "Toy Stall", "Tree Ornaments", "Christmas Post" };
     private static readonly string[] EnglishItems = { "Cinnamon gingerbread", "Wooden horse", "Wool scarf", "Winter tea", "Beeswax candle", "Spinning top", "Tree star", "Holiday postcard" };
     private static readonly string[] EnglishRequests = { "Can you find the cinnamon gingerbread?", "Could you fix this wooden horse’s wheel?", "Will you help me negotiate a scarf order?", "Can you spot the star anise among the spices?", "Can you centre this candle wick?", "Could you persuade a customer to try the spinning top?", "Can you spot the cracked ornament?", "Can you tie this parcel securely for its journey?" };
@@ -14,7 +13,6 @@ public sealed partial class MarketAdventure : MonoBehaviour
     public string T(string lt, string en) => English ? en : lt;
     private string Shop(int id) => T(MarketVendor.Shops[id], EnglishShops[id]);
     private string Item(int id) => T(MarketVendor.Items[id], EnglishItems[id]);
-    private string Skill(int id) => T(SkillNames[id], EnglishSkills[id]);
     private const string LanguageKey = "TECHIN.Language";
     private void SetLanguage(bool english)
     {
@@ -34,13 +32,10 @@ public sealed partial class MarketAdventure : MonoBehaviour
         }
     }
 
-    private static readonly string[] SkillNames = { "Pastabumas", "Vikrumas", "Įtaiga" };
     [System.Serializable]
     private class Progress
     {
         public int completed;
-        public int[] ranks = { 1, 1, 1 };
-        public int points;
     }
 
     private Progress progress;
@@ -70,6 +65,7 @@ public sealed partial class MarketAdventure : MonoBehaviour
     private Vector2 scroll;
     private readonly WinterHud winterHud = new();
     private void Start() => InitializeMenus();
+    public bool InventoryOpen => page is Page.Bag or Page.Chest;
     public bool BlocksMovement => page != Page.World || Supplies.Winter.Vitals.Ended || (Story && Story.State != JourneyState.Playing);
     private int resumeFrame = -1;
     public bool BlocksInput => BlocksMovement || resumeFrame == Time.frameCount;
@@ -82,7 +78,7 @@ public sealed partial class MarketAdventure : MonoBehaviour
         English = PlayerPrefs.GetInt(LanguageKey, 0) == 1;
         RefreshSigns();
         progress = JsonUtility.FromJson<Progress>(PlayerPrefs.GetString(SaveKey, "{}"));
-        if (progress == null || progress.ranks == null || progress.ranks.Length != 3)
+        if (progress == null)
             progress = new Progress();
     }
 
@@ -101,8 +97,11 @@ public sealed partial class MarketAdventure : MonoBehaviour
         var kb = Keyboard.current;
         if (kb == null) return;
         if (kb.escapeKey.wasPressedThisFrame) { Switch(page == Page.World ? Page.Menu : Page.World); return; }
-        if (kb.iKey.wasPressedThisFrame) { Switch(page == Page.Bag ? Page.World : Page.Bag); return; }
-        if (kb.kKey.wasPressedThisFrame) { Switch(page == Page.Skills ? Page.World : Page.Skills); return; }
+        if (kb.tabKey.wasPressedThisFrame || kb.iKey.wasPressedThisFrame)
+        {
+            Switch(InventoryOpen ? Page.World : Page.Bag);
+            return;
+        }
         if (page != Page.World) return;
 
         var lens=Camera.main;
@@ -144,17 +143,14 @@ public sealed partial class MarketAdventure : MonoBehaviour
     {
         int id = speaker.stallId;
         if (Completed(id) || !string.IsNullOrEmpty(result)) return;
-        int skill = MarketVendor.Skills[id];
         int die = Random.Range(1, 21);
         rollDie.Start(die);
-        int bonus = progress.ranks[skill];
-        bool success = die + bonus >= speaker.Difficulty;
-        result = T("Metimas", "Roll") + $"   {die} + {bonus} = {die + bonus}    /    DC {speaker.Difficulty}\n";
+        bool success = die >= speaker.Difficulty;
+        result = T("Metimas", "Roll") + $"   {die}    /    DC {speaker.Difficulty}\n";
         if (!success) { result += T("Nepavyko. Pasikalbėk dar kartą ir bandyk iš naujo.", "Missed the target. Speak to me again to retry."); return; }
         progress.completed |= 1 << id;
-        progress.points++;
         Save();
-        result += T("Pavyko! Gavai: ", "Success! You received: ") + Item(id) + T(". Taip pat pelnei gebėjimo tašką.", ". You also earned a skill point.");
+        result += T("Pavyko! Gavai: ", "Success! You received: ") + Item(id) + ".";
     }
 
     static void RestartScene()
@@ -227,7 +223,7 @@ public sealed partial class MarketAdventure : MonoBehaviour
 
         Rect screen = new Rect(0, 0, Screen.width, Screen.height);
         WinterUI.Fill(screen, new Color(.02f,.04f,.05f,.52f));
-        if (page == Page.Bag || page == Page.Chest)
+        if (InventoryOpen)
         {
             var storage = page == Page.Chest && chest && ProximityTarget.Reachable(transform, chest, chest.Range)
                 ? chest.Storage : null;
@@ -244,7 +240,7 @@ public sealed partial class MarketAdventure : MonoBehaviour
         string title = page == Page.Journal ? T("Žygio žurnalas","Journey journal") : page == Page.Menu ? (Story && Story.Trail && Story.Trail.Route ? Story.Trail.Route.AreaName : T("Pauzė","Paused")) :
             page == Page.Bag ? T("Inventorius","Inventory") :
             page == Page.Chest ? T("Skrynia", "Chest") : page == Page.Letter ? (dialogue ? T("Laiškanešys","Courier") : T("Laiškas", "Letter")) :
-            page == Page.Skills ? T("Gebėjimai","Skills") : MarketVendor.Names[speaker.stallId];
+            MarketVendor.Names[speaker.stallId];
         GUILayout.Label(title, WinterUI.Title);
         scroll = GUILayout.BeginScrollView(scroll);
         if (page == Page.Menu)
@@ -267,8 +263,7 @@ public sealed partial class MarketAdventure : MonoBehaviour
                 if (GUILayout.Button(label, winter.Mode == mode ? WinterUI.Selected : WinterUI.Button)) winter.Mode = mode;
             }
             GUILayout.EndHorizontal();
-            if (Action(T("Inventorius     [I]","Inventory     [I]"))) Switch(Page.Bag);
-            if (Action(T("Gebėjimai     [K]","Skills     [K]"))) Switch(Page.Skills);
+            if (Action(T("Inventorius     [Tab]","Inventory     [Tab]"))) Switch(Page.Bag);
             GUILayout.Space(8);
             GUILayout.Label(T("KALBA  /  LANGUAGE","LANGUAGE  /  KALBA"), WinterUI.Kicker);
             GUILayout.BeginHorizontal();
@@ -310,19 +305,6 @@ public sealed partial class MarketAdventure : MonoBehaviour
         {
             Body(letter);
         }
-        else if (page == Page.Skills)
-        {
-            Body(T("Laisvi taškai: ","Available points: ") + progress.points);
-            Body(T("Patikra pavyksta, kai d20 ir gebėjimo priedo suma pasiekia sunkumą.","Meet or exceed the difficulty with a d20 roll plus your skill bonus."));
-            for(int i=0;i<3;i++)
-            {
-                GUILayout.BeginHorizontal();
-                Body(Skill(i) + "     +" + progress.ranks[i]);
-                if(progress.points>0 && Action(T("Kelti +1","Upgrade +1")))
-                { progress.ranks[i]++; progress.points--; Save(); }
-                GUILayout.EndHorizontal();
-            }
-        }
         else
         {
             int id = speaker.stallId;
@@ -335,9 +317,8 @@ public sealed partial class MarketAdventure : MonoBehaviour
             else if (Completed(id)) Body(T("Ačiū už pagalbą! Mano dovana jau tavo krepšyje.","Thanks for your help! My gift is already in your bag."));
             else
             {
-                int skill = MarketVendor.Skills[id];
                 Body(T(MarketVendor.Requests[id], EnglishRequests[id]));
-                Body(Skill(skill) + "   +" + progress.ranks[skill] + "     /     " + T("Sunkumas ","Difficulty ") + speaker.Difficulty);
+                Body(T("Sunkumas ","Difficulty ") + speaker.Difficulty);
                 Body(T("Atlygis: ","Reward: ") + Item(id));
                 if (Action(T("Ridenti d20","Roll d20"))) Roll();
             }
