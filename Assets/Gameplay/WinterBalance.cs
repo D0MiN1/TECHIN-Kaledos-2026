@@ -33,7 +33,7 @@ public sealed class WinterBalance : ScriptableObject
         blizzard = new(9,150,22,45), wind = new(12,0,70,55), fog = new(1,0,26,60);
     [Range(.01f,1)] public float health = 1, medicine = .45f;
     [Min(1)] public int ignitionWood = 1, ignitionMatches = 1, handGather = 1, axeGather = 2;
-    [Min(.01f)] public float gameMinutesPerSecond = .28f;
+    [Min(.01f)] public float gameMinutesPerSecond = .35f;
     [Range(1,1440)] public int minutesToMidnight = 240;
     [Range(.1f,2)] public float tickSeconds = .5f;
 

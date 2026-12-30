@@ -257,6 +257,7 @@ public class LastTrailTests
     public IEnumerator RepairRunningClockAndKeepPhoto()
     {
         var winter=player.Supplies.Winter;
+        Assert.AreEqual(.35f,winter.Balance.gameMinutesPerSecond,.0001f);
         float rate=winter.Balance.gameMinutesPerSecond*winter.Rules.clock;
         float start=winter.Vitals.MinutesLeft;
         winter.Simulate(3);

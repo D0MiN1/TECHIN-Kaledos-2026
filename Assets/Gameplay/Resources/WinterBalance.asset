@@ -54,7 +54,7 @@ MonoBehaviour:
   handGather: 1
   axeGather: 2
   medicine: 0.45
-  gameMinutesPerSecond: 0.28
+  gameMinutesPerSecond: 0.35
   minutesToMidnight: 240
   tickSeconds: 0.5
   interactionSightFactor: 0.15
