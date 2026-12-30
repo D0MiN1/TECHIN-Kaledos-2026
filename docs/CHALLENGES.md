@@ -116,7 +116,9 @@ Vietoje šukės lieka anglis. Raštelyje užsimenama apie berniukui prieš 50 me
 
 > Grinčas sukėlė pūgą, kuri užpusto kelią. Užduotis: pūgos metu ant kelio atsiranda sniego kauburiai, kuriuos reikia peršokti.
 
-Įžengus į ruožą prasideda pūga. Dvi pusnys su fizinėmis kliūtimis laikosi, kol siaučia pūga. Šok tarpo klavišu.
+Artėjant nuo bet kurio tilto vėjas per maždaug 2,6 sekundės iš kairės į dešinę supusto dvi pusnis. Antra pusnis pradeda kilti kiek vėliau. Kiekvienos atkarpos kliūties aukštis priklauso nuo susikaupusio sniego. Po stovinčiu veikėju sniegas nekyla. Abi pusnis peršok tarpo klavišu eidamas kalno link. Po antro šuolio pasirodo šukė, o vėjas per maždaug 1,7 sekundės nupučia sniegą. Viršutinės trukdžio užuominos pašalintos. Pagalba liko žemėlapyje ir paspaudus Q.
+
+2026-12-30 · `56c4097` · Praėjo `VerifyBlizzardBanks`, `SnowLeavesRoomForStandingTravellerThenSettles`, `CrosswindBuildsBeforeArrivalAndClearsAfterTwoJumps` ir `RestoreWorldThenLightCaveBeacon`. Šuolių testas naudoja nustatytas veikėjo pozicijas virš keterų. Sniego augimas tikrintas ir „MainWorld“ kameros kadruose.
 
 **Patikra** `BlizzardBanksTests` praėjo.
 
