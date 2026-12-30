@@ -330,3 +330,13 @@ Per etapą sėkmingai atlikti 33 skirtingi tiksliniai testai. Lentelėje nurodyt
 - `4cd7416` pratęsia [abiejų tarpeklio kraštų](World/PassFixed.png) uolų sienas iki dugno. Praėjo `SceneryMeetsTheGorgeWallsRiverbedAndSnowShelves` su 56 kraštinių uolų patikra ir `WalkBothBranchesAndBothSlopes` su abiem tiltais.
 
 Iš viso praėjo 7 iš 7 tikslinių testų. Kampanijos integracijos testas atkuria žygį ir tikrina pergalę su 12 šukių, perkeldamas veikėją tarp užduočių. Vaizdai užfiksuoti „Unity Game View“ su bandymui nustatyta kamera ir išjungtu HUD.
+
+## 2026-12-30 · Pasaulio kolizijos
+
+- 04 · `1e5c1b9` sutvirtina rodyklės stulpą. Valdymas apsiverčia prisilietus prie jo krašto. Praėjo `VerifyTwistedSign` ir `SolidTrailPropsStillRespondAtContact`.
+- 10 · `b6d4c8b` pritaiko olos angą ir skliautą prie matomų uolų. Praėjo `VerifyCaveBats` ir `WalkBothBranchesAndBothSlopes`.
+- 12 · `039f0bb` perkelia sargo kolizijos kapsulę kartu su juo. Atsakius į mįslę keliu gali eiti veikėjas ir šuo. Praėjo `VerifySnowKeeper` ir `HoundPursuesBeyondTheForestWithoutWarping`.
+- 15 · `f0bf071` prideda tvirtą melodijos kartojimo varpų pagrindą. Praėjo `SolidTrailPropsStillRespondAtContact` ir `MelodyOpensBothEndsOfTheForestTrail`.
+- `de88b8a` priderina uolų, tvorų, žibintų ir paštininko kolizijas, atlaisvina tiltų prieigas ir pašto laiptus. `c3c24b2` užtvaras pašalina iškart atrakinus kelią arba atkūrus išsaugotą žaidimą.
+
+Per keturis „Unity“ paleidimus praėjo 24 skirtingi tiksliniai testai, skaičiuojant paskutinį kiekvieno rezultatą. Testų pakeitimai įkelti su `21deafa`. „MainWorld“ scenoje aptikti 1 752 aktyvių objektų kolizijų komponentai. Patikrinta 618 uolų septyniose teritorijose, vieta prie 12 šukių ir galimybė pasiekti 58 aktyvius sąveikos taikinius. „CharacterController“ testai abiem kryptimis patikrino abu tiltus ir 12 namų įėjimus. Testai pradeda atskirus ruožus nustatytose vietose. Kampanijos patikra perkelia veikėją tarp užduočių ir pasiekia pergalę su 12 šukių.
