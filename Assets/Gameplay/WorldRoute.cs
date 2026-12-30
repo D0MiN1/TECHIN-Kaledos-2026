@@ -23,6 +23,10 @@ public sealed partial class WorldRoute : MonoBehaviour
 
     public void RevealRewards(string eventId=null)
     {
+        // Unlock the physical passage on the same event as its reward. Loading
+        // a checkpoint calls this method before restoring the player's capsule.
+        for(int i=0;i<seals.Length;i++)
+            if(seals[i].activeSelf && story.HasEvent(keys[i])) seals[i].SetActive(false);
         foreach(var n in shards)
         {
             var entry=story.book.Find(n.storyNode);
@@ -104,8 +108,6 @@ public sealed partial class WorldRoute : MonoBehaviour
                 player.Notify(player.T("Medžiotojų stovykla · Skambink varpu priekyje. Q rodo kryptį.","Hunters’ camp · Ring the bell ahead. Q shows the way."));
             // The HUD already names the area. Keep active challenge warnings visible.
         }
-        for(int i=0;i<seals.Length;i++)
-            if(seals[i].activeSelf && story.HasEvent(keys[i])) seals[i].SetActive(false);
 
     }
 }
