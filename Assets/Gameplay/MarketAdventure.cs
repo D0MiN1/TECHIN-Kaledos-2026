@@ -56,6 +56,7 @@ public sealed partial class MarketAdventure : MonoBehaviour
     private readonly MarketDie rollDie = new MarketDie();
     private void OnDestroy()
     {
+        EndReunion();
         if(night) Destroy(night);
         if(guidingStar) Destroy(guidingStar);
         winterHud.Dispose();
@@ -171,6 +172,7 @@ public sealed partial class MarketAdventure : MonoBehaviour
     {
         WinterUI.Prepare();
         var winter = Supplies.Winter;
+        if(Rekindling) { DrawReunion(); return; }
         if(ReadingStory) { StorySpread(); return; }
         if(Story && Story.State==JourneyState.NewGame && Story.Trail && Story.Trail.Route)
         {

@@ -25,8 +25,41 @@ public sealed partial class MarketAdventure
         TurnTo(0);
     }
 
-    void TurnTo(int index)
+    StarRekindling reunion;
+    public bool Rekindling => reunion!=null;
+    internal float StarLight => reunion?.Light ?? 0;
+
+    void EndReunion()
     {
+        if(reunion==null) return;
+        reunion.Dispose();
+        reunion=null;
+        turnedAt=Time.unscaledTime;
+    }
+
+    void DrawReunion()
+    {
+        float fade=Min(reunion.Age/.38f,(StarRekindling.Duration-reunion.Age)/.55f);
+        if(fade<1) WinterUI.Fill(new Rect(0,0,Screen.width,Screen.height),
+            new Color(.009f,.025f,.075f,1-SmoothStep(0,1,fade)));
+        if(reunion.Age>.45f && Event.current.type==EventType.MouseDown)
+        {
+            Event.current.Use();
+            EndReunion();
+        }
+    }
+
+    void TurnTo(int index,bool skip=false)
+    {
+        EndReunion();
+        if(!skip && EpiloguePage==WinterStory.Pages-2 && index==WinterStory.Pages-1)
+        {
+            var lens=Camera.main;
+            var sky=Resources.Load<Shader>("RekindledSky");
+            var glass=Resources.Load<Shader>("StarGlass");
+            if(lens && sky && glass && sky.isSupported && glass.isSupported)
+                reunion=new StarRekindling(lens,sky,glass);
+        }
         chapter=Clamp(index,0,WinterStory.Pages-1);
         turnedAt=Time.unscaledTime;
     }
@@ -44,6 +77,16 @@ public sealed partial class MarketAdventure
         bool back=kb?.escapeKey.wasPressedThisFrame==true || pad?.buttonEast.wasPressedThisFrame==true;
         bool confirm=kb?.enterKey.wasPressedThisFrame==true || kb?.numpadEnterKey.wasPressedThisFrame==true ||
             pad?.buttonSouth.wasPressedThisFrame==true;
+        if(Rekindling)
+        {
+            if(kb?.leftArrowKey.wasPressedThisFrame==true || pad?.dpad.left.wasPressedThisFrame==true)
+                TurnTo(chapter-1);
+            else if(back || confirm || kb?.rightArrowKey.wasPressedThisFrame==true ||
+                pad?.dpad.right.wasPressedThisFrame==true || reunion.Age>=StarRekindling.Duration)
+                EndReunion();
+            else reunion.Sample(reunion.Age+Time.unscaledDeltaTime);
+            return;
+        }
         if(ReadingKeepsake)
         {
             if(back || confirm || kb?.jKey.wasPressedThisFrame==true) CloseStory();
@@ -55,7 +98,7 @@ public sealed partial class MarketAdventure
         {
             if(confirm || kb?.rightArrowKey.wasPressedThisFrame==true || pad?.dpad.right.wasPressedThisFrame==true)
                 TurnTo(chapter+1);
-            else if(back) TurnTo(WinterStory.Pages-1);
+            else if(back) TurnTo(WinterStory.Pages-1,true);
         }
         else if(kb?.rKey.wasPressedThisFrame==true || pad?.buttonWest.wasPressedThisFrame==true)
             TurnTo(0);
@@ -203,7 +246,7 @@ public sealed partial class MarketAdventure
         float top=oy+(vertical?0:16)*unit;
         float bottom=oy+height*unit;
         smallCaps.fontSize=Max(10,RoundToInt(14*unit));
-        if(Event.current.type==EventType.Repaint) Illustration(new Rect(left,top,side,side),spread.picture,age,accent);
+        if(Event.current.type==EventType.Repaint) Illustration(new Rect(left,top,side,side),spread.picture,last?5:age,accent);
 
         string label=ending?T("KŪČIŲ NAKTIS","CHRISTMAS EVE"):print?T("SENOS DIRBTUVĖS","OLD WORKSHOP"):T("GRINČO OLA","THE CAVE");
         Folio.Star(new Vector2(x+10*unit,y+16*unit),10*unit,accent);
@@ -248,7 +291,7 @@ public sealed partial class MarketAdventure
             last?T("Skaityti vėl","Read again"):T("Praleisti","Skip"),false,accent);
         if(!ending) Folio.Text(x,bar,column*.52f,53*unit,T("ESC    Uždaryti","ESC    Close"),smallCaps,Folio.Muted);
         if(previous) TurnTo(chapter-1);
-        else if(jump) TurnTo(last?0:WinterStory.Pages-1);
+        else if(jump) TurnTo(last?0:WinterStory.Pages-1,true);
         else if(advance)
         {
             if(!ending || last) CloseStory();

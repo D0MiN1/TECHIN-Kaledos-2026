@@ -25,6 +25,7 @@ public sealed class ToonVillage : MonoBehaviour
         float time=1-Mathf.Clamp01(winter.Vitals.MinutesLeft/Mathf.Max(1,player.Story.book.trialMinutes));
         float night=previewNight<0 ? Mathf.SmoothStep(.25f,1,time) : previewNight;
         if(player.Story.State==JourneyState.NewGame) night=.92f;
+        if(player.Rekindling) night=1-.29f*player.StarLight;
         float wind=Mathf.Clamp01(winter.Balance.Forecast(winter.Sky).wind*.1f);
         float cloud=winter.Sky switch { WinterSky.Blizzard=>1,WinterSky.Fog=>.8f,WinterSky.Snow=>.18f,_=>0 };
         var settings=GameOptions.Current;
@@ -40,7 +41,13 @@ public sealed class ToonVillage : MonoBehaviour
         key.intensity=Mathf.Lerp(1.42f,.78f,night);
         var air=Color.Lerp(duskFog,nightFog,night);
         if(WorldRoute.Region(transform.position)==6) air=new Color(.14f,.34f,.45f);
-        RenderSettings.fogColor=Color.Lerp(air,new Color(.51f,.64f,.78f),cloud*.46f);
+        if(player.Rekindling)
+        {
+            key.color=Color.Lerp(key.color,new Color(1,.93f,.68f),player.StarLight);
+            key.intensity+=.48f*player.StarLight;
+            RenderSettings.fogColor=Color.Lerp(new Color(.115f,.16f,.32f),new Color(.21f,.54f,.56f),player.StarLight);
+        }
+        else RenderSettings.fogColor=Color.Lerp(air,new Color(.51f,.64f,.78f),cloud*.46f);
     }
     void OnDisable()
     {

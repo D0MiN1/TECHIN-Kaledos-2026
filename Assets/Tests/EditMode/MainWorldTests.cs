@@ -554,6 +554,8 @@ public class MainWorldTests
             Assert.AreEqual(0,p.EpiloguePage);
             Assert.IsFalse(s.Finish());
             float remaining=p.Supplies.Winter.Vitals.MinutesLeft;
+            var oldSky=RenderSettings.skybox;
+            var oldView=Camera.main.transform.position;
             var keyboard=InputSystem.AddDevice<Keyboard>();
             try
             {
@@ -578,6 +580,19 @@ public class MainWorldTests
                         while(ticks<2 && Time.realtimeSinceStartup<timeout) yield return null;
                         Assert.AreEqual(2,ticks,"Missing player input update");
                         Assert.IsTrue(pressed,$"Missing {key} transition, device enabled={keyboard.enabled}");
+                        bool joined=key==Key.RightArrow && expected==WinterStory.Pages-1;
+                        Assert.AreEqual(joined,p.Rekindling,key.ToString());
+                        if(joined)
+                        {
+                            Assert.AreNotSame(oldSky,RenderSettings.skybox);
+                            Assert.AreEqual(0,WorldRoute.Region(Camera.main.transform.position),"Camera must frame the village");
+                            Assert.AreEqual(6,WorldRoute.Region(s.transform.position),"Keep the traveller at the cave beacon");
+                        }
+                        else
+                        {
+                            Assert.AreSame(oldSky,RenderSettings.skybox);
+                            Assert.Less(Vector3.Distance(oldView,Camera.main.transform.position),.01f);
+                        }
                         Assert.AreEqual(expected,p.EpiloguePage,$"{key}, active={p.isActiveAndEnabled}, keepsake={p.ReadingKeepsake}, current={Keyboard.current==keyboard}");
                     }
                     finally { InputSystem.onAfterUpdate-=SendKey; }
