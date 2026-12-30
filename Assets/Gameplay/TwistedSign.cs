@@ -5,20 +5,24 @@ public sealed class TwistedSign : TrailStop
 {
     public override int Number => 4;
     bool touching;
+    float touchDistanceSquared;
     public float Remaining { get; private set; }
     protected override void Build()
     {
-        var post=world.Group("Post",center+Vector3.up*1.04f);
-        var trigger=post.gameObject.AddComponent<CapsuleCollider>();
-        trigger.radius=.095f;
-        trigger.height=2.08f;
-        trigger.isTrigger=true;
-        post.gameObject.AddComponent<CameraObstacle>();
-        world.Figure(null,"Turned vane",center);
+        var post=world.Figure(null,"Turned vane",center);
+        var pole=post.gameObject.AddComponent<CapsuleCollider>();
+        pole.center=Vector3.up*1.04f;
+        pole.radius=.095f;
+        pole.height=2.08f;
+        var body=Player.GetComponent<CharacterController>();
+        // Register contact on the outside of the pole, including the controller skin.
+        float reach=body.radius+body.skinWidth+pole.radius+.025f;
+        touchDistanceSquared=reach*reach;
     }
     public override void Tick(float dt)
     {
-        bool contact=Local.sqrMagnitude<.48f*.48f;
+        var p=Local;
+        bool contact=p.y>-.5f && p.y<2.08f && p.x*p.x+p.z*p.z<touchDistanceSquared;
         if(contact && !touching)
         {
             Enter(); Remaining=4;
