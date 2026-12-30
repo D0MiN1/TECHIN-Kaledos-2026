@@ -158,6 +158,13 @@ public sealed class ChallengeTrail : MonoBehaviour
     public void Move(Vector3 p) => GetComponent<ExplorerController>().RestorePosition(p+Vector3.up*.08f,Quaternion.identity);
     public Transform Box(string name,Vector3 position,Vector3 size,Color color,bool solid=false,PrimitiveType shape=PrimitiveType.Cube)
     {
+        if(Route && name is "Basalt" or "Cave arch")
+        {
+            // The cave mouth uses the very same fitted rock surface as the surrounding cliffs.
+            var stone=Instantiate(Route.boulder,position-Vector3.up*size.y*.46f,Quaternion.identity,land);
+            stone.localScale=new Vector3(size.x*.57f,size.y*1.1f,size.z*.59f);
+            return stone;
+        }
         var go=GameObject.CreatePrimitive(shape);
         go.name=name;
         if(!solid && shape==PrimitiveType.Cube && size.sqrMagnitude<12)
@@ -168,17 +175,6 @@ public sealed class ChallengeTrail : MonoBehaviour
         if(!solid) { var c=go.GetComponent<Collider>(); c.enabled=false; Destroy(c); }
         go.GetComponent<Renderer>().sharedMaterial=material;
         Tint(go.transform,color);
-        if(Route)
-        {
-            if(name=="Basalt" || name=="Cave arch" || name=="Frozen ford")
-                go.GetComponent<Renderer>().enabled=false;
-            if(name=="Basalt" || name=="Cave arch")
-            {
-                var stone=Instantiate(Route.boulder,position-Vector3.up*size.y*.46f,Quaternion.identity,land);
-                stone.localScale=new Vector3(size.x*.57f,size.y*1.1f,size.z*.59f);
-                stone.GetComponent<Collider>().enabled=false;
-            }
-        }
         return go.transform;
     }
     static MaterialPropertyBlock ink;
