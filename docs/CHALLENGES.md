@@ -223,7 +223,11 @@ Išliko visi 16 paskelbtų trukdžių. Pradinė [medžiotojų stovykla](World/Hu
 
 Gauta 2026-12-22. „17 Grinčo trukdis: Žaisliukų lavina. Kartu su sniegu nuo kalno rieda dideli eglutės žaisliukai. Užduotis: žaisliukai atšoka nuo kliūčių į šalis, o pataikęs į veikėją žaisliukas sudūžta ir atima vieną gyvybę.“
 
-Kalno šlaitu rieda trys žaisliukai. Atšokę nuo dviejų akmenų jie keičia kryptį. Žaidėjas turi vieną gyvybę, todėl tiesioginis smūgis užbaigia bandymą. Perėjus šlaitą iki viršaus lavina sustoja. Commit `4dd5d35`. Praėjo `OrnamentsBounceShatterAndCostOneLife`.
+Kalno šlaitu rieda trys žaisliukai. Atšokę nuo dviejų akmenų jie keičia kryptį. Žaidėjas turi vieną gyvybę, todėl tiesioginis smūgis užbaigia bandymą. Pradinė versija `4dd5d35`.
+
+2026-12-30 · `7a1f35f` · Pasitraukus žemyn, išėjus į šoną ar įveikus šlaitą nauji žaisliukai nebepaleidžiami. Jau riedantys toliau atšoka nuo akmenų, lygumoje sulėtėja ir sudūžta papėdėje. Grįžus į neįveiktą ruožą judantys žaisliukai išlaiko savo trajektorijas. Už ruožo ribų veikėjas saugus.
+
+Praėjo trys `LaunchedOrnamentsFinishTheirRunAfterExit` atvejai, `ReturningToSlopeKeepsTheSameRollingOrnament` ir `OrnamentsBounceShatterAndCostOneLife`. „MainWorld“ kameros kadruose patikrinta, kaip trys žaisliukai baigia riedėti veikėjui stovint už apatinės ribos.
 
 ## 18 · Grinčo šuo (challenge-18)
 
