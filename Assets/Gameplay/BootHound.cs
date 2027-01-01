@@ -8,7 +8,7 @@ public sealed class BootHound : TrailStop
     protected override Vector3 Location=>world.StartPoint+new Vector3(-2.2f,0,-2.8f);
     readonly Queue<Vector3> tracks=new(48);
     readonly Transform[] legs=new Transform[4];
-    Transform dog,head,tail,boot,sock,stolen;
+    Transform dog,head,tail,boot,sock,stolen,badge,coat;
     TrailAction recover;
     Vector3 last,escape;
     float gait,summoned,searchTime;
@@ -31,7 +31,8 @@ public sealed class BootHound : TrailStop
         last=world.StartPoint;
         if(!HoundCourse.Project(center,out var den)) den=world.StartPoint;
         dog=world.Group("Bramble",den);
-        world.Figure(dog,"Russet coat");
+        coat=world.Figure(dog,"Russet coat");
+        badge=world.Figure(coat,"Bramble badge",new Vector3(0,.622f,.642f));
         head=world.Figure(dog,"Bramble head",new Vector3(0,.847f,.374f));
         tail=world.Figure(dog,"Brush",new Vector3(0,.574f,-.41f));
         for(int i=0;i<4;i++) legs[i]=world.Figure(dog,i<2?"Forepaw":"Hindpaw",
@@ -215,8 +216,13 @@ public sealed class BootHound : TrailStop
     void Pose(float stride)
     {
         float beat=Mathf.Sin(2*gait-.65f)*stride;
-        head.localPosition=new Vector3(0,.847f+.034f*beat,.374f);
-        head.localRotation=Quaternion.Euler(5*beat,0,(1-stride)*8*Mathf.Sin(Time.time*2.7f));
+        float look=Mathf.Sin(Time.time*2.7f);
+        float sniff=Searching?.5f+.5f*Mathf.Sin(Time.time*7):0;
+        coat.localPosition=Vector3.up*(.031f*beat+.009f*(1-stride)*look);
+        badge.localRotation=Quaternion.Euler(-14-12*beat,0,12*Mathf.Sin(gait)*stride+4*look);
+        head.localPosition=new Vector3(0,.847f+.034f*beat-.129f*sniff,.374f+.051f*sniff);
+        head.localRotation=Quaternion.Euler(5*beat+22*sniff-(Missing?8:0),sniff*22*look,(1-stride)*8*look);
+        if(Missing) stolen.localRotation=Quaternion.Euler(12*beat,90,35+11*look);
         for(int i=0;i<4;i++) legs[i].localRotation=Quaternion.Euler(
             (i==0 || i==3?1:-1)*Mathf.Sin(gait)*34*stride,0,0);
     }
