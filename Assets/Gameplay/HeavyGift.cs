@@ -8,6 +8,7 @@ public sealed class HeavyGift : TrailStop
     protected override int Anchor=>12;
     GiftChallenge rules;
     Transform parcel;
+    readonly Transform[] studs=new Transform[5];
     SupplyTarget beacon;
     float elapsed, pulse;
     string statusLt,statusEn;
@@ -27,6 +28,11 @@ public sealed class HeavyGift : TrailStop
         var waist=actor.Find("Waist");
         parcel=Object.Instantiate(rules.parcel,waist ? waist : actor,false);
         parcel.name="Keeper's parcel";
+        // The carried prop must not push the traveller or intercept a pickup ray.
+        if(parcel.TryGetComponent<Collider>(out var packing)) packing.enabled=false;
+        var harness=world.Figure(parcel,"Parcel harness");
+        for(int i=0;i<studs.Length;i++)
+            studs[i]=world.Figure(harness,"Weight stud",new Vector3((i-2)*.113f,.27f,.395f));
         parcel.gameObject.SetActive(false);
     }
     public void Handoff()
@@ -47,10 +53,19 @@ public sealed class HeavyGift : TrailStop
             ? new Vector3(0,.15f-.07f*load,.58f+.09f*load)
             : Vector3.up*(.92f-.14f*load)+parcel.parent.InverseTransformDirection(-Player.transform.forward)*(.4f+.09f*load);
         parcel.localScale=Vector3.one*(.77f+.37f*load);
+        Stamp(load);
         pulse=.45f;
         int speed=Mathf.RoundToInt(SpeedFactor*100);
         statusLt=lit?$"Žibintas  ·  {Kg} kg  ·  {speed}%":$"Dovana   {Kg} kg    ·    Greitis   {speed}%";
         statusEn=lit?$"Lamplight  ·  {Kg} kg  ·  {speed}%":$"Gift   {Kg} kg    ·    Speed   {speed}%";
+    }
+    void Stamp(float load)
+    {
+        for(int i=0;i<studs.Length;i++)
+        {
+            bool heavy=i+1<=Mathf.RoundToInt(load*studs.Length);
+            ChallengeTrail.Tint(studs[i],heavy?(lit?new Color(.44f,2,1.9f):new Color(2,.68f,.41f)):new Color(.13f,.15f,.23f));
+        }
     }
     public override void Tick(float dt)
     {
@@ -65,7 +80,10 @@ public sealed class HeavyGift : TrailStop
         if(pulse>0)
         {
             pulse=Mathf.Max(0,pulse-dt);
-            parcel.localRotation=Quaternion.Euler(0,0,Mathf.Sin(pulse*28)*pulse*26);
+            float sway=Mathf.Sin(pulse*28)*pulse;
+            parcel.localRotation=Quaternion.Euler(sway*9,0,sway*26);
+            float bounce=Mathf.Sin(pulse/.45f*Mathf.PI);
+            foreach(var stud in studs) stud.localScale=Vector3.one*(1+.26f*bounce);
         }
     }
     public bool Deliver(SupplyTarget target)
@@ -80,6 +98,8 @@ public sealed class HeavyGift : TrailStop
     {
         Carrying=false;
         Delivered=true;
+        Stamp(1);
+        foreach(var stud in studs) stud.localScale=Vector3.one;
         parcel.SetParent(beacon.transform,false);
         parcel.localPosition=new Vector3(.69f,.04f,0);
         parcel.localRotation=Quaternion.Euler(0,22,0);
