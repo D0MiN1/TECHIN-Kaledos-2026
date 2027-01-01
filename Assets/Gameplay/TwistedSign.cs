@@ -5,11 +5,13 @@ public sealed class TwistedSign : TrailStop
 {
     public override int Number => 4;
     bool touching;
+    Transform compass,post;
     float touchDistanceSquared;
     public float Remaining { get; private set; }
     protected override void Build()
     {
-        var post=world.Figure(null,"Turned vane",center);
+        post=world.Figure(null,"Turned vane",center);
+        compass=world.Figure(post,"Double compass",Vector3.up*2.28f);
         var pole=post.gameObject.AddComponent<CapsuleCollider>();
         pole.center=Vector3.up*1.04f;
         pole.radius=.095f;
@@ -35,6 +37,15 @@ public sealed class TwistedSign : TrailStop
         {
             Remaining=Mathf.Max(0,Remaining-dt);
             if(Remaining==0) Complete();
+        }
+        if(Remaining>0 || world.Reversed || Near)
+        {
+            float spin=1-Remaining*.25f;
+            float twist=360*Mathf.SmoothStep(0,1,spin*2);
+            post.localRotation=Quaternion.Euler(0,twist,0);
+            compass.localRotation=Quaternion.Euler(0,-twist-720*spin,0);
+            float pulse=Mathf.Sin(spin*8*Mathf.PI);
+            Tint(compass,Remaining>0?Color.Lerp(Green,Color.white,.5f+.45f*pulse):Color.white);
         }
         touching=contact;
         world.Reversed=Remaining>0;
