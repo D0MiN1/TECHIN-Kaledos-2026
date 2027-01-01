@@ -6,6 +6,7 @@ public sealed class KeyGate : TrailStop
     public override int Number => 5;
     readonly Transform[] pieces=new Transform[3];
     Transform gate;
+    readonly Transform[] wheels=new Transform[3];
     float opening;
     public bool Locked => gate.gameObject.activeSelf && opening<=0;
     public bool HasPiece(int i) => Story.HasEvent(ids[i]) ||
@@ -17,7 +18,11 @@ public sealed class KeyGate : TrailStop
         if(world.Route)
         {
             gate=world.Route.stations[Number];
-            for(int i=0;i<3;i++) pieces[i]=world.Route.bells[i].Find("Bell key");
+            for(int i=0;i<3;i++)
+            {
+                pieces[i]=world.Route.bells[i].Find("Bell key");
+                wheels[i]=world.Figure(gate.GetChild(i),"Seal escapement",Vector3.forward*.078f);
+            }
             var latch=TrailAction.Attach(gate,"Atrakinti miestelį","Unlock village",Unlock);
             latch.focusOffset=new Vector3(0,1.42f,.48f);
             Sync();
@@ -80,6 +85,7 @@ public sealed class KeyGate : TrailStop
             bool taken=HasPiece(i);
             pieces[i].gameObject.SetActive(!taken);
             Tint(gate.GetChild(i),taken?Green:Gold);
+            if(wheels[i]) Tint(wheels[i],taken?new Color(.72f,1.3f,.93f):new Color(.65f,.58f,.57f));
         }
         gate.gameObject.SetActive(world.Route ? !Story.HasEvent("challenge-05.completed") : Count<3);
     }
@@ -91,6 +97,12 @@ public sealed class KeyGate : TrailStop
         opening+=dt;
         for(int i=1;i<3;i++)
             if(before<i*.17f && opening>=i*.17f) world.Player.GetComponent<WinterSound>()?.TreeNote(i);
+        for(int i=0;i<3;i++)
+        {
+            float turn=Mathf.SmoothStep(0,1,(opening-.17f*i)*2.28f);
+            wheels[i].localRotation=Quaternion.Euler(0,0,(i==1?-1:1)*180*turn);
+            wheels[i].localPosition=Vector3.forward*(.078f+.112f*Mathf.Sin(Mathf.PI*turn));
+        }
         gate.localPosition=Vector3.up*(4.1f*Mathf.SmoothStep(0,1,opening/1.12f));
         if(opening<1.12f) return;
         gate.gameObject.SetActive(false);

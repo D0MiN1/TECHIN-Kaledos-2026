@@ -20,8 +20,9 @@ public class PassCheckpointTests
             void Use(Vector3 position)
             {
                 story.Trail.Move(position);
+                Physics.SyncTransforms();
                 var target=ProximityTarget.Nearest(story.transform,WorldTarget.Active,2);
-                Assert.IsInstanceOf<TrailAction>(target);
+                Assert.IsInstanceOf<TrailAction>(target, $"Missing target at {position}");
                 target.Interact(story.GetComponent<MarketAdventure>());
             }
             Use(new Vector3(-2,0,-5));
@@ -43,6 +44,7 @@ public class PassCheckpointTests
             Assert.IsTrue(story.HasEvent("key.west"));
             var gate=(KeyGate)story.Trail.stops.Find(s=>s.Number==5);
             Assert.IsTrue(gate.Locked);
+            Assert.IsFalse(gate.HasPiece(2));
             Use(ChallengeTrail.Center(5)+new Vector3(3,0,-2));
             Use(ChallengeTrail.Center(5)+new Vector3(0,0,1));
             Assert.IsFalse(gate.Locked);
