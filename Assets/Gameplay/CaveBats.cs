@@ -11,21 +11,35 @@ public sealed class CaveBats : TrailStop
     public bool Guarding => swarm.gameObject.activeSelf;
     float clock, scatter;
     public Transform Lantern=>lantern;
-    readonly Transform[] bats=new Transform[5];
+    const float EscapeTime=1.48f;
+    public static readonly Vector3 Wrist=new(.233f,.134f,-.044f);
+    static readonly Vector3[] Roost={
+        new(-1.16f,1.04f,.22f), new(-.76f,2.11f,.56f), new(0,1.51f,-.54f),
+        new(.72f,2.16f,.48f), new(1.19f,.99f,.12f)
+    };
+    readonly Transform[] bats=new Transform[Roost.Length];
     protected override void Build()
     {
         foreach(int side in new[]{-1,1})
             Part("Basalt",side*3.5f,1.8f,0,3,3.6f,7,Slate,true);
         Part("Cave arch",0,3.45f,0,4,.6f,1.25f,Slate);
-        swarm=Part("Swarm",0,1.3f,0,4,2.6f,.15f,Dark,true);
-        swarm.GetComponent<Renderer>().enabled=false;
-        for(int i=0;i<5;i++)
+        swarm=world.Group("Swarm",center+Vector3.up*1.3f);
+        swarm.gameObject.AddComponent<BoxCollider>().size=new Vector3(4,2.6f,.15f);
+        // Keep the eye glints and ear folds legible under the unlit arch.
+        var bounce=new MaterialPropertyBlock();
+        bounce.SetFloat("_Glow",.29f);
+        for(int i=0;i<bats.Length;i++)
         {
-            var bat=bats[i]=world.Figure(null,"Pipistrelle",center+new Vector3(i*.72f-1.44f,1,0));
-            bat.SetParent(swarm,true);
+            var bat=bats[i]=world.Figure(null,"Pipistrelle",center+Roost[i]);
+            bat.GetComponent<Renderer>().SetPropertyBlock(bounce);
             for(int side=-1;side<=1;side+=2)
-                world.Figure(bat,"Scalloped wing",Vector3.right*(side*.09f)).localScale=new Vector3(side,1,1);
+            {
+                var wing=world.Figure(bat,"Scalloped wing",new Vector3(side*.095f,.015f,.011f));
+                wing.localScale=new Vector3(side,1,1);
+                world.Figure(wing,"Night pinion",Wrist);
+            }
         }
+        Fly();
         lantern=Part("Cave lantern",0,.66f,-4,.56f,.92f,.56f,Gold);
         // Cage, cap and loop move with the oil lamp, including during a restored run.
         lantern.GetComponent<Renderer>().enabled=false;
@@ -59,29 +73,55 @@ public sealed class CaveBats : TrailStop
             Charge=Mathf.Max(0,Charge-dt);
             SetLamp();
         }
-        if(!Near && scatter<=0) return;
         if(!Guarding && scatter<=0) return;
+        var p=Local;
+        if(scatter<=0 && (Mathf.Abs(p.z)>18 || Mathf.Abs(p.x)>12)) return;
         clock+=dt;
-        if(Guarding && Charge>0 && Mathf.Abs(Local.x)<2.65f && Mathf.Abs(Local.z)<2.4f)
+        if(Guarding && Charge>0 && Mathf.Abs(p.x)<2.65f && Mathf.Abs(p.z)<2.4f)
         {
-            // Release the passage immediately. The visible flock peels out to both sides.
-            foreach(var bat in bats) bat.SetParent(swarm.parent,true);
+            // Keep the flock on unit transforms. Only the invisible gate is solid.
             swarm.gameObject.SetActive(false);
-            scatter=.82f;
+            scatter=EscapeTime;
             Complete();
         }
         scatter=Mathf.Max(0,scatter-dt);
-        float flight=Guarding?0:1-scatter/.82f;
+        Fly();
+    }
+
+    void Fly()
+    {
         for(int i=0;i<bats.Length;i++)
         {
             var bat=bats[i];
-            if(flight>=1) { bat.gameObject.SetActive(false); continue; }
-            bat.position=center+new Vector3(i*.72f-1.44f+(i<2?-1:1)*flight*3,
-                1.3f+.55f*Mathf.Sin(clock*5+i)+flight*flight*3,.3f*Mathf.Sin(clock*4+i)+flight*2);
-            bat.rotation=Quaternion.Euler(7*Mathf.Sin(clock*5+i),flight*(i<2?103:-103),14*Mathf.Cos(clock*5+i));
-            for(int j=0;j<2;j++) bat.GetChild(j).localRotation=Quaternion.Euler(0,0,(j==0?1:-1)*40*Mathf.Sin(clock*21+i));
+            int side=i<2?-1:1;
+            float t=Guarding?0:Mathf.Clamp01((EscapeTime-scatter-(i%3)*.07f)/(EscapeTime-.14f));
+            if(t>=1) { bat.gameObject.SetActive(false); continue; }
+            float swoop=clock*(2.15f+.13f*i)+2.39f*i;
+            float beat=clock*(22f+1.6f*i)+i*3.86f;
+            float flap=Mathf.Sin(beat);
+            float turn=Mathf.SmoothStep(0,1,t*3.5f);
+            float retreat=t*t;
+            float spread=Mathf.Sin(t*Mathf.PI);
+            var offset=Roost[i]+new Vector3(.21f*Mathf.Sin(swoop),.238f*Mathf.Sin(1.7f*swoop)-.047f*flap,
+                .32f*Mathf.Cos(swoop));
+            offset.x+=side*(.42f*spread+2.6f*retreat);
+            offset.y=Mathf.Lerp(offset.y,2.52f+.22f*Mathf.Sin(swoop),turn)+retreat*1.72f;
+            offset.z+=10*retreat-.44f*spread;
+            bat.position=center+offset;
+            bat.rotation=Quaternion.Euler(7*Mathf.Cos(1.7f*swoop)-18*spread,
+                Mathf.Lerp(14*Mathf.Sin(swoop)-side*11,-side*166,turn),
+                14*Mathf.Cos(swoop)+side*32*Mathf.Sin(turn*Mathf.PI));
+            bat.localScale=Vector3.one*(i==2?1.06f:.84f+.04f*(i%3))*(1-Mathf.SmoothStep(0,1,(t-.82f)/.18f));
+            for(int j=0;j<2;j++)
+            {
+                float sign=j*2-1;
+                var wing=bat.GetChild(j);
+                wing.localRotation=Quaternion.Euler(0,sign*(6+9*Mathf.Cos(beat)),sign*(42*flap-8));
+                wing.GetChild(0).localRotation=Quaternion.Euler(0,-14+14*flap,18*Mathf.Sin(beat-.86f)-4);
+            }
         }
     }
+
     public override void Draw()
     {
         if(Charge>0) WinterUI.Badge(new Rect(16,world.Route?150:54,170,28),Player.T("Žibintas · ","Lantern · ")+Mathf.CeilToInt(Charge)+" s");
@@ -90,7 +130,10 @@ public sealed class CaveBats : TrailStop
     public override void Restore(string json)
     {
         Charge=float.Parse(json,System.Globalization.CultureInfo.InvariantCulture);
+        scatter=0;
         swarm.gameObject.SetActive(!Story.HasEvent("challenge-10.completed"));
+        foreach(var bat in bats) bat.gameObject.SetActive(Guarding);
+        if(Guarding) Fly();
         SetLamp();
     }
 }

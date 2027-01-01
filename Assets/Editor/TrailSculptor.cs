@@ -215,28 +215,7 @@ internal sealed partial class TrailSculptor
     void Cavern()
     {
         const int velvet=0x493374, jade=0x127069;
-        Oval(velvet,0,0,0,.127f,.205f,.139f);
-        Oval(Navy,0,.087f,-.049f,.167f,.149f,.157f);
-        for(int s=-1;s<=1;s+=2)
-        {
-            Rod(velvet,P(.082f*s,.141f,-.066f),P(.171f*s,.317f,-.071f),.085f,.006f,5);
-            Oval(Gold,.063f*s,.081f,-.19f,.031f,.052f,.023f);
-            Rod(Ivory,P(.037f*s,.024f,-.18f),P(.042f*s,-.037f,-.185f),.018f,.002f);
-        }
-        Finish("Pipistrelle");
-        var elbow=P(.181f,.129f,-.052f);
-        Vector3[] edge={P(0,-.106f,0),P(.091f,-.051f,.031f),P(.152f,-.099f,.028f),
-            P(.218f,-.006f,.05f),P(.265f,-.045f,.055f),P(.316f,.021f,.06f),P(.397f,.014f,.081f)};
-        Rod(Ink,Vector3.zero,elbow,.039f,.021f);
-        Rod(Ink,elbow,edge[^1],.023f,.002f);
-        for(int j=0;j<edge.Length;j++)
-        {
-            if(j%2==0) Rod(Navy,elbow,edge[j],.014f,.003f,5);
-            var prior=j>0?edge[j-1]:Vector3.zero;
-            b.Face(paint,Vector3.back,C(j%2==0?velvet:0x715591),prior,edge[j],elbow);
-            b.Face(paint,Vector3.forward,C(velvet),prior,edge[j],elbow);
-        }
-        Finish("Scalloped wing");
+        Bats();
 
         Profile(velvet,(.033f,.804f,.61f,.07f),(.128f,.823f,.667f,.08f),(.683f,.628f,.503f,0),(1.54f,.524f,.423f,0));
         Profile(Gold,(.125f,.827f,.669f,.079f),(.163f,.814f,.658f,.074f));

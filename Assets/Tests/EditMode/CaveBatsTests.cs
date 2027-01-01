@@ -14,11 +14,24 @@ public class CaveBatsTests : TrailFixture
         Open(10);
         var stop = (CaveBats)station;
         stop.Tick(.1f); Assert.IsTrue(stop.Guarding);
+        var leader=GameObject.Find("Pipistrelle").transform;
+        var wrist=leader.GetChild(0).GetChild(0);
+        var pose=wrist.localRotation;
+        stop.Tick(.09f);
+        Assert.Greater(Quaternion.Angle(pose,wrist.localRotation),.1f);
+        Assert.AreEqual(leader.lossyScale.x,leader.lossyScale.z,.001f);
         Place(0,-4);
         ProximityTarget.Nearest(story.transform,WorldTarget.Active,2).Interact(story.GetComponent<MarketAdventure>());
         Place(0,-1); stop.Tick(.1f);
         Assert.IsFalse(stop.Guarding);
+        Assert.IsTrue(leader.gameObject.activeInHierarchy);
+        Place(0,9);
+        stop.Tick(1.6f);
+        Assert.IsFalse(leader.gameObject.activeInHierarchy);
         stop.Tick(9); Assert.Zero(stop.Charge);
+        stop.Restore("0");
+        Assert.IsFalse(stop.Guarding);
+        Assert.IsFalse(leader.gameObject.activeInHierarchy);
         yield return new ExitPlayMode();
     }
 }

@@ -75,7 +75,7 @@ public sealed class TrailArtTests
     {
         var assets=Resources.LoadAll<Mesh>("TrailSculptures").ToDictionary(m=>m.name);
         foreach(var key in new[]{"TrailSculptures","Skater 0","Skater 1","Skater 2","Flipper",
-            "Bell keeper","Mittens","Drift","Pipistrelle","Scalloped wing","Storm lamp",
+            "Bell keeper","Mittens","Drift","Pipistrelle","Scalloped wing","Night pinion","Storm lamp",
             "Winter mask","Gauntlet","Veil","Witness","Riding boot","Carmine","Juniper",
             "Bramble head","Russet coat","Forepaw","Hindpaw","Brush",
             "Turned vane","Regulator case","Pendulum hatch","Regulator hands","Carillon","Signal star",
