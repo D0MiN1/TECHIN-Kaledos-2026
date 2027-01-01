@@ -5,7 +5,7 @@ using static ChallengeTrail;
 public sealed class SnowKeeper : TrailStop
 {
     public override int Number => 12;
-    Transform keeper, figure, hand;
+    Transform keeper, figure, hand,chime;
     float retreat;
     bool passed;
     public bool Asking { get; private set; }
@@ -15,6 +15,9 @@ public sealed class SnowKeeper : TrailStop
         keeper.GetComponent<Renderer>().enabled=false;
         figure=world.Group("Winter sentry",center);
         world.Figure(figure,"Bell keeper");
+        var holly=world.Figure(figure,"Holly cockade",new Vector3(.26f,2.54f,-.41f));
+        holly.localRotation=Quaternion.Euler(0,-29,-12);
+        chime=world.Figure(figure,"Sleigh chime",new Vector3(-.119f,1.55f,-.673f));
         // When the snow barrier clears, the sentry still occupies the place he slides to.
         var body=figure.gameObject.AddComponent<CapsuleCollider>();
         body.center=new Vector3(0,1.39f,-.08f);
@@ -36,7 +39,12 @@ public sealed class SnowKeeper : TrailStop
     public override void Tick(float dt)
     {
         if(Near || retreat<1 && passed)
-            hand.localRotation=Quaternion.Euler(0,0,(Asking?27:4)+Mathf.Sin(Time.time*(Asking?8:3))*13);
+        {
+            float wave=Mathf.Sin(Time.time*(Asking?8:3));
+            hand.localRotation=Quaternion.Euler(0,0,(Asking?27:4)+wave*13);
+            float swing=passed && retreat<1?Mathf.Sin(4*Mathf.PI*retreat)*38:wave*(Asking?17:5);
+            chime.localRotation=Quaternion.Euler(13,0,swing);
+        }
         if(passed)
         {
             if(retreat<1) Slide(Mathf.Min(1,retreat+dt*1.1f));
@@ -53,6 +61,8 @@ public sealed class SnowKeeper : TrailStop
     }
     void Slide(float t)
     {
+        if(retreat<.5f && t>=.5f && t<1)
+            Player.Supplies.Winter.BlowPowder(center+Vector3.right*1.67f);
         retreat=t;
         float slide=Mathf.SmoothStep(0,1,t);
         figure.position=center+Vector3.right*(3.46f*slide)+Vector3.up*(.27f*Mathf.Abs(Mathf.Sin(Mathf.PI*t*2)));
