@@ -36,13 +36,13 @@
 
 > Varvekliai. Grinčas apkalė uolas aštriais varvekliais. Užduotis: veikėjui priartėjus, varveklis sudreba ir po sekundės nukrenta.
 
-**Interpretacija ir mechanika.** Grinčas užtaisė dvi uolų atbrailas šukių paieškos kelyje. Viena kabo virš vakarinio miško tako, kita – ties perskilusiu akmeniu į rytus nuo trobelės. Priartėjus iki 2,4 m ledas ima svyruoti, o ekrane pasirodo įspėjimas. Praėjus vienai žaidimo sekundei varveklis atsiskiria ir krenta greitėdamas. Atsitraukimas kritimo neatšaukia. Pataikymas vieną kartą atima 15 procentinių punktų sveikatos. Nukritęs varveklis dingsta. Modelis sukurtas šiam projektui.
+**Interpretacija ir mechanika.** Prie abiejų tarpeklio tiltų po apsnigta atbraila slepiasi po tris varveklius. Ledas pradeda drebėti, kai veikėjas priartėja iki 2,4 m arba kai jo greitis ir kryptis rodo, kad kritimo metu jis bus po atbraila. Plyšiai ant žemės žymi tris fiksuotas smūgio vietas. Ledas krenta po vienos žaidimo sekundės. Galima sustoti arba pasitraukti į šoną. Visa grupė atima daugiausia 15 procentinių punktų sveikatos. Modelis sukurtas šiam projektui.
 
 **Progresas.** Pirmas drebėjimas registruoja susidūrimą. Pirmas kritimas iki žemės įvykdo pasirenkamą žurnalo tikslą. Žaidėjas gali jį pasiekti iš saugios vietos. Kiekvienos atbrailos būsena, praėjęs laikas ir jau pritaikyta žala įrašomi į istorijos kontrolinį tašką. Senesniame įraše varvekliai pradeda kabėdami.
 
 **Patikra.** 2026-12-04 Unity redaktoriuje praėjo 32 iš 32 testų. Du nauji Play Mode testai patikrino priartėjimo ribą, matomą svyravimą, vienos sekundės terminą, pauzę, išsisukimą, vienkartinę žalą ir kontrolinio taško atkūrimą drebant bei po kritimo.
 
-**Našumas.** Istorijos scenoje matuotos dvi laukiančios atbrailos. Po apšilimo, per 15 serijų po 10 000 patikrų, serijų mediana buvo 0,197 µs vienai patikrai. Matuotame cikle skirta 0 B valdomos atminties. Nukritusio objekto atnaujinimas išjungiamas.
+**Ankstesnės versijos našumas.** Istorijos scenoje matuotos dvi laukiančios atbrailos. Po apšilimo, per 15 serijų po 10 000 patikrų, serijų mediana buvo 0,197 µs vienai patikrai. Matuotame cikle skirta 0 B valdomos atminties. Nukritusio objekto atnaujinimas išjungiamas.
 
 **Mechanikos commit** `b7f30ba`.
 
@@ -140,7 +140,7 @@ Artėjant nuo bet kurio tilto vėjas per maždaug 2,6 sekundės iš kairės į d
 
 > Šviesos bijantys šikšnosparniai. Šikšnosparniai saugo kelią olose. Užduotis: juos galima nubaidyti tik paėmus žibintą, kuris dega ribotą laiką.
 
-Prie olos paimtas žibintas šviečia 8 sekundes. Priėjus su šviesa būrys pasitraukia. Užgesus žibintą galima vėl paimti prie įėjimo.
+Prie olos paimtas žibintas šviečia 8 sekundes. Priėjus su šviesa būrys iškart atlaisvina praėjimą. Šikšnosparniai apsisuka po arka ir tik praskridę siaurą vietą išsisklaido oloje. Kai žibintas užgęsta, jį galima vėl paimti prie įėjimo.
 
 **Patikra** `CaveBatsTests` praėjo.
 
@@ -352,3 +352,14 @@ Per keturis „Unity“ paleidimus praėjo 24 skirtingi tiksliniai testai, skai�
 - 08 · `3ed5466` palieka abu šuolius kaip papildomą užduotį. Pusnys nebeatrakina šukės. Praėjo `CrosswindClearsAfterTwoJumpsWithoutAwardingAShard` ir `JournalSeparatesTheOptionalCourierFromShardRequirements`.
 - 19 · Laikrodžio taisymas atskleidžia Laikrodžio šukę į vakarus nuo viršutinės keltuvo stotelės. Išsaugotas ankstesnis ID `deep-snow`. Jau surinkta šukė lieka įraše. `e0487e5` didina bazinį greitį nuo 0,28 iki 0,35 žaidimo minutės per sekundę. Praėjo `RepairRunningClockAndKeepPhoto` ir `DeadlineStillEndsTheJourneyOnce`.
 - `ca26801` prideda [žvaigždės įžiebimą](World/GuidingStar.mp4). Praėjo `RestoreWorldThenLightCaveBeacon`. Integracijos testas atkuria žygį su 8 šukėmis, patikrina abi perėjų šukes prieš šuolius, pasiekia pergalę su 12 šukių ir patikrina epilogo kameros perjungimą. Testas perkelia žaidėją tarp užduočių. Vaizdo įrašui atskirai paleista epilogo scena „MainWorld“ pasaulyje.
+
+## 2027-01-01 · Tarpeklio ir olos trukdžiai
+
+| Nr. | Pakeitimas | „MainWorld“ kameros kadrai |
+| --- | --- | --- |
+| 02 | `d8aeab4` Trys smūgio vietos po kiekviena atbraila. Suveikimo momentas priklauso nuo artėjimo greičio. Drebėjimas visada trunka 1 s. | [Ramybė](World/HiddenIcicles.png) · [Drebėjimas](World/IceWarning.png) |
+| 10 | `09d768d`, `fe381a1` Nauji ausytųjų šikšnosparnių modeliai, atskirai judantys sparnų sąnariai ir skrydis pro arką. Šviesa kelią atlaisvina iškart. | [Sargyba](World/CaveBats.png) · [Pasitraukimas](World/FleeingBats.png) |
+| 09 | `82ad647` Vienas tūrinis rūko debesis užpildo ir centrą. Švytintis kraštas žymi pavojų. Judėjimo kryptis, poveikio spindulys ir abu žibinto takai išliko. | [Žalias rūkas](World/EmeraldMist.png) |
+| 21 | `1a28ca6` Olos finale tas pats rūkas atitinka mažesnę pažymėtos atakos zoną. Atkūrus įrašą jis grįžta į užfiksuotą smūgio vietą. | Tikrinta per `WardenRelentsOnlyForPhotograph` |
+
+„Unity“ redaktoriuje praėjo 13 skirtingų tikslinių testų. Skaičiuojamas paskutinis kiekvieno testo rezultatas. Trys varveklių testai apėmė 5 ir 7,25 m/s priartėjimą, šoninį išsisukimą, pauzę, vienkartinę žalą ir įrašų atkūrimą. Patikrinta pulko animacija, žibintas, abu takai, rūko poveikis prieš ir po tikslo įskaitymo, šuns kelias, finalo ataka, modelių paviršiai ir šešėliavimo programos. Kadrai gauti atskirai iš „Unity“ kameros nustatytose vietose. Viso žaidimo perėjimas ir našumo matavimai į šią patikrą neįtraukti.
