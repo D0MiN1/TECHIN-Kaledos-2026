@@ -10,7 +10,8 @@ public sealed class FrostTracks : TrailStop
     static readonly Color Sage=new(.51f,.82f,.66f), Frost=new(.8f,.93f,.89f);
     Vector3[] steps;
     Transform[] soles,heels;
-    Transform hole;
+    Transform hole,ripple,spray;
+    float pulse;
     float thaw;
     // Signed progress keeps the original save format. The south trail counts up.
     int nextStep;
@@ -57,6 +58,10 @@ public sealed class FrostTracks : TrailStop
             soles[i]=Stamp("Sole",.145f,.514f,.45f);
         }
         LightTrail();
+        ripple=world.Figure(null,"Skating ripple",center);
+        ripple.gameObject.SetActive(false);
+        spray=world.Figure(null,"Ice spray",center);
+        spray.gameObject.SetActive(false);
         hole=world.Figure(null,"Ice break",center);
         hole.gameObject.SetActive(false);
     }
@@ -92,9 +97,22 @@ public sealed class FrostTracks : TrailStop
     }
     public override void Tick(float dt)
     {
+        if(pulse>0)
+        {
+            pulse=Mathf.Max(0,pulse-dt);
+            float wave=1-pulse/.46f;
+            ripple.localScale=new Vector3(.26f+.41f*wave,1,.37f+.5f*wave);
+            ripple.rotation=Quaternion.Euler(0,23*wave,0);
+            ripple.gameObject.SetActive(pulse>0);
+        }
         if(thaw>0)
         {
             thaw-=dt;
+            float time=Mathf.Clamp01((1.6f-thaw)/.67f);
+            spray.position=hole.position+Vector3.up*(time*(1-time)*1.44f);
+            float radius=.3f+time;
+            spray.localScale=new Vector3(radius,1-time*time,radius);
+            spray.gameObject.SetActive(time<1);
             if(thaw<=0) hole.gameObject.SetActive(false);
         }
         var p=Local;
@@ -127,6 +145,13 @@ public sealed class FrostTracks : TrailStop
             if((steps[i]-p).sqrMagnitude<.81f)
             {
                 if(nextStep==0) Enter();
+                if(GameOptions.Current.toonAccents)
+                {
+                    pulse=.46f;
+                    ripple.position=center+steps[i]+Vector3.up*.067f;
+                    ripple.localScale=new Vector3(.26f,1,.37f);
+                    ripple.gameObject.SetActive(true);
+                }
                 nextStep+=direction;
                 LightTrail();
             }
