@@ -11,6 +11,7 @@ Shader "TECHIN/Toon/Winter Cel"
         _Spec("Highlight",Range(0,2))=.1
         _Gloss("Gloss",Range(3,110))=32
         _Glow("Emission",Range(0,4))=0
+        [HideInInspector] _InteractionFocus("Interaction focus",Float)=0
         _Wind("Wind amplitude",Range(0,.15))=0
         [KeywordEnum(Plain,Snow,Ice,Water)] _Finish("Surface",Float)=0
         [HideInInspector] _Cull("Cull",Float)=2
@@ -22,7 +23,7 @@ Shader "TECHIN/Toon/Winter Cel"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         CBUFFER_START(UnityPerMaterial)
         float4 _BaseColor,_Shade;
-        float _Threshold,_Three,_Ambient,_Rim,_Spec,_Gloss,_Glow,_Wind,_Finish,_Cull;
+        float _Threshold,_Three,_Ambient,_Rim,_Spec,_Gloss,_Glow,_Wind,_Finish,_Cull,_InteractionFocus;
         CBUFFER_END
         #include "Assets/Toon/PolarLight.hlsl"
         #include "Assets/Toon/BootShadow.hlsl"
@@ -135,6 +136,7 @@ Shader "TECHIN/Toon/Winter Cel"
                 float echo=abs(distance(i.world.xz,_ChimeWave.xy)-_ChimeWave.z);
                 rgb+=half3(.4,.96,1)*saturate(1-echo*2.7)*_ChimeWave.w*saturate(n.y);
                 rgb*=BootShadow(i.world,n.y);
+                rgb=InteractionRim(rgb,n,v,_InteractionFocus);
                 return half4(MixFog(rgb,i.fog),1);
             }
             ENDHLSL

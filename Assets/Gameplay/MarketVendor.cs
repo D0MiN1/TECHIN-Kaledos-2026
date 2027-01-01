@@ -7,7 +7,11 @@ public sealed class MarketVendor : WorldTarget
     public override Vector3 Point => transform.position + Vector3.up * 1.65f;
     public override float Range => 4.3f;
     public override string Prompt(MarketAdventure player) => player.T("Kalbėtis", "Talk") + " · " + Names[stallId];
-    public override void Interact(MarketAdventure player) => player.Talk(this);
+    public override void Interact(MarketAdventure player)
+    {
+        if (!player.BlocksMovement && ProximityTarget.Reachable(player.transform, this, Range))
+            player.Talk(this);
+    }
     public override void SetHighlighted(bool selected)
     {
         if (!coat)

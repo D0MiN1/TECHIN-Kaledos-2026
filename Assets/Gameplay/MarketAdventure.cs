@@ -85,6 +85,7 @@ public sealed partial class MarketAdventure : MonoBehaviour
 
     private void Update()
     {
+        if (nearby && BlocksMovement) Focus(null);
         if (Supplies.Winter.Vitals.Ended && (!Story || Story.State!=JourneyState.Victory))
         {
             Story?.CheckEnd();
@@ -108,12 +109,7 @@ public sealed partial class MarketAdventure : MonoBehaviour
         var lens=Camera.main;
         var candidate = ProximityTarget.Nearest(transform, WorldTarget.Active, Supplies.Winter.InteractionRange,
             lens && !lens.orthographic ? lens : null);
-        if (candidate != nearby)
-        {
-            if (nearby) nearby.SetHighlighted(false);
-            nearby = candidate;
-            if (nearby) nearby.SetHighlighted(true);
-        }
+        Focus(candidate);
         if (nearby != null && (kb[GameOptions.Current.interact].wasPressedThisFrame || Gamepad.current?.buttonWest.wasPressedThisFrame==true))
         {
             if(TryGetComponent<ExplorerController>(out var actor))
@@ -122,10 +118,21 @@ public sealed partial class MarketAdventure : MonoBehaviour
         }
     }
 
+    void Focus(WorldTarget next)
+    {
+        if (nearby == next) return;
+        if (nearby) nearby.SetHighlighted(false);
+        nearby = next;
+        if (nearby) nearby.SetHighlighted(true);
+    }
+
+    void OnDisable() => Focus(null);
+
     private readonly InventoryGridView grid = new InventoryGridView();
     public void ReturnToWorld() => Switch(Page.World);
     private void Switch(Page next)
     {
+        Focus(null);
         grid.Clear();
         page = next;
         if(Story) Story.Pause(next != Page.World);

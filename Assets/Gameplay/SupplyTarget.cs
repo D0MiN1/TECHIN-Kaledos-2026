@@ -7,15 +7,7 @@ public sealed class SupplyTarget : WorldTarget
     public Vector3 interactionOffset;
     public override Vector3 Point => transform.TransformPoint(interactionOffset);
     public Renderer focusRenderer;
-    private MaterialPropertyBlock focus;
-    public override void SetHighlighted(bool selected)
-    {
-        if (!focusRenderer) return;
-        if (!selected) { focusRenderer.SetPropertyBlock(null); return; }
-        focus ??= new MaterialPropertyBlock();
-        focus.SetFloat("_Glow", 1.65f);
-        focusRenderer.SetPropertyBlock(focus);
-    }
+    protected override Renderer PreferredSurface => focusRenderer;
     public string itemId;
     public string storyNode;
     public void RestoreStoryNode(int remaining, bool active, bool switched)

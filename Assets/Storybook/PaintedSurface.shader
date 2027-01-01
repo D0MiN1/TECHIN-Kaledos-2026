@@ -6,6 +6,7 @@ Shader "TECHIN/Storybook/Painted surface"
         _Shade ("Shadow glaze", Color) = (.53,.50,.70,1)
         [ToggleUI] _Glacier ("Ice reflections", Float) = 0
         _Glow ("Luminous pigment", Range(0,2)) = 0
+        [HideInInspector] _InteractionFocus ("Interaction focus", Float) = 0
         [HideInInspector] _Cull ("Cull", Float) = 2
     }
     SubShader
@@ -26,7 +27,7 @@ Shader "TECHIN/Storybook/Painted surface"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             CBUFFER_START(UnityPerMaterial)
-            float4 _BaseColor, _Shade; float _Glow, _Glacier;
+            float4 _BaseColor, _Shade; float _Glow, _Glacier, _InteractionFocus;
             CBUFFER_END
             struct A { float4 p:POSITION; float3 n:NORMAL; float4 c:COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct V { float4 p:SV_POSITION; float3 world:TEXCOORD0; half3 n:TEXCOORD1; half4 c:COLOR; half fog:TEXCOORD2; };
@@ -76,9 +77,9 @@ Shader "TECHIN/Storybook/Painted surface"
                 #endif
                 half3 tint=_NightInk.w>0 ? _NightInk.rgb : half3(1,1,1);
                 half3 rgb=pigment*(lit*tint+_Glow*1.32+local*.94);
+                half3 view=GetWorldSpaceNormalizeViewDir(i.world);
                 if (_NightInk.w > 0)
                 {
-                    half3 view=GetWorldSpaceNormalizeViewDir(i.world);
                     rgb=PolarLight(rgb,n,view,pigment,band);
                     half frost=smoothstep(.52,.785,min(pigment.b,min(pigment.g,pigment.r)));
                     rgb+=SnowCrystal(i.world,n.y)*frost*_ToonWeather.z*half3(.84,1,1.14);
@@ -102,6 +103,7 @@ Shader "TECHIN/Storybook/Painted surface"
                     float2 xy=i.p.xy/_ScaledScreenParams.xy-.5;
                     rgb*=BootShadow(i.world,n.y)*(1-.21*dot(xy,xy));
                 }
+                rgb=InteractionRim(rgb,n,view,_InteractionFocus);
                 return half4(MixFog(rgb,i.fog),1);
             }
             ENDHLSL

@@ -2,6 +2,15 @@
 #define TECHIN_POLAR_LIGHT
 float4 _ToonWeather; // night, wind, optional effects and cloud cover
 
+// Warm edge light on the selected object. Retain painted detail and the
+// existing light levels on glass, lit lanterns and puzzle indicators.
+half3 InteractionRim(half3 rgb, half3 normal, half3 view, half strength)
+{
+    half edge = 1 - saturate(dot(normal,view));
+    half band = smoothstep(.40h,.68h,edge);
+    return rgb + strength * (half3(.095h,.059h,.012h) + band * half3(.61h,.365h,.084h));
+}
+
 // Side light from the last strip of daylight, blue bounce on the far edge.
 // The threshold follows the surface, never a screen-space noise overlay.
 half3 PolarLight(half3 color, half3 n, half3 view, half3 pigment, half sun)
