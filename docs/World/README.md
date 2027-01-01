@@ -32,7 +32,8 @@ Abu nauji vaizdai paimti iš „Unity Game View“. Patikrai veikėjas buvo past
 - Namų dvivėres duris su **E** galima atverti ir užverti iš abiejų pusių.
 - Prie dirbtuvių arkos šešėlis pagriebia šukę. Vykis jį į šiaurę. **Q** rodo jo kryptį, **E** pradeda pokalbį.
 - Į kalną kopk stebėdamas nuo akmenų atšokančius žaisliukus. Vienas pataikymas užbaigia bandymą.
-- Sargui atsakyk pele arba klavišais **1–3**. Jo dovana sunkėja. Žibintas 8 sekundes padeda nešti dovaną, nubaido šikšnosparnius ir [nušviečia kelią pro rūką](LanternBend.png). Įžengus į rūką net po sėkmingo perėjimo grįžtama į stovyklą.
+- Atrakinęs miestelio vartus, prie aikštės šiaurinio tako pasiimk [olos žibintą](VillageChallenges.png) su **E**. **M** žemėlapyje ieškok auksinės žvaigždės. Kelionėje šviesos laikas nesenka.
+- Sargui atsakyk pele arba klavišais **1–3**. Jo dovana sunkėja. Prie olos žibintas įsižiebia 8 sekundėms, palengvina dovaną, nubaido šikšnosparnius ir [nušviečia kelią pro rūką](LanternBend.png). Jam užgesus atsitrauk nuo olos angos ir vėl prieik. Įžengus į rūką net po sėkmingo perėjimo grįžtama į stovyklą.
 - Surink 11 šukių ir pasiimk nuotrauką. Vakarinėje olos nišoje venk trijų smūgių. Kai sargas pašauks šunį, prieik prie sargo ir spausk **E**. Perskaityk laišką, paimk paskutinę šukę ir pro krintančias raides nunešk dovaną prie šiaurinio kelrodžio.
 
 ## Žygis be teleportacijų

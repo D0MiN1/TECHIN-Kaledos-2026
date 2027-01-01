@@ -140,7 +140,7 @@ Artėjant nuo bet kurio tilto vėjas per maždaug 2,6 sekundės iš kairės į d
 
 > Šviesos bijantys šikšnosparniai. Šikšnosparniai saugo kelią olose. Užduotis: juos galima nubaidyti tik paėmus žibintą, kuris dega ribotą laiką.
 
-Prie olos paimtas žibintas šviečia 8 sekundes. Priėjus su šviesa būrys iškart atlaisvina praėjimą. Šikšnosparniai apsisuka po arka ir tik praskridę siaurą vietą išsisklaido oloje. Kai žibintas užgęsta, jį galima vėl paimti prie įėjimo.
+„MainWorld“ žibintą pasiimk miestelio aikštėje prie šiaurinio tako (**E**). Žemėlapyje jo vietą iki paėmimo rodo auksinė žvaigždė. Žibintas išlieka išsaugojus ir įkėlus žaidimą. Prie olos jis automatiškai įsižiebia 8 sekundėms. Priėjus su šviesa būrys iškart atlaisvina praėjimą. Šikšnosparniai apsisuka po arka ir išsisklaido oloje. Jei šviesa užgeso per anksti, atsitrauk bent 6 metrus nuo būrio ir vėl prieik.
 
 **Patikra** `CaveBatsTests` praėjo.
 
@@ -363,3 +363,35 @@ Per keturis „Unity“ paleidimus praėjo 24 skirtingi tiksliniai testai, skai�
 | 21 | `1a28ca6` Olos finale tas pats rūkas atitinka mažesnę pažymėtos atakos zoną. Atkūrus įrašą jis grįžta į užfiksuotą smūgio vietą. | Tikrinta per `WardenRelentsOnlyForPhotograph` |
 
 „Unity“ redaktoriuje praėjo 13 skirtingų tikslinių testų. Skaičiuojamas paskutinis kiekvieno testo rezultatas. Trys varveklių testai apėmė 5 ir 7,25 m/s priartėjimą, šoninį išsisukimą, pauzę, vienkartinę žalą ir įrašų atkūrimą. Patikrinta pulko animacija, žibintas, abu takai, rūko poveikis prieš ir po tikslo įskaitymo, šuns kelias, finalo ataka, modelių paviršiai ir šešėliavimo programos. Kadrai gauti atskirai iš „Unity“ kameros nustatytose vietose. Viso žaidimo perėjimas ir našumo matavimai į šią patikrą neįtraukti.
+
+## 2027-01-01 · Trukdžių animacijos ir žibinto kelionė
+
+Bendrai trukdžių bibliotekai sukurti 23 originalūs 3D modeliai ir efektų dalys (`f92aee7`). Juos galima sugeneruoti per **TECHIN → Art → Bake challenge details**. Varveklių ir žalio rūko išvaizdos pakeitimai aprašyti ankstesnėje patikroje.
+
+| Nr. | Ką žaidėjas mato | Commit |
+|---|---|---|
+| 01 | Pusnių pakraščiuose susidaro vėjo supustytos keteros. Brendant nuo batų byra sniegas. | `189fc36` |
+| 03 | Anglių žarijų šleifai rodo skrydžio kryptį nuo kaminų iki kelio. | `7ef916c` |
+| 04 | Palietus ženklą apsisuka dviguba kompaso rodyklė. Jos šviesa pulsuoja, kol sukeistos kryptys. | `14f2520` |
+| 05 | Trys vartų spynos keičia spalvą renkant rakto dalis ir pasisuka viena po kitos atrakinant vartus. | `a6488e8` |
+| 06 | Saugų žingsnį lydi raibulys, o lūžtant ledui pažyra skeveldros. | `46fe9ab` |
+| 07 | Užgesus netikrai šukei, šalia anglies nusileidžia raštelis su plunksna. | `d202169` |
+| 08 | Vėjas perneša sniego sruogą palei augančią pusnies keterą. | `66d179d` |
+| 10 | Žibintas stovi miestelio aikštėje ant postamento su žalvariniu apvadu. Žemėlapis ir aidas padeda jį rasti. | `948f744` |
+| 11 | Ant šakų auga šerkšnas. Iššautos ledo adatos sukasi. | `e9fec99` |
+| 12 | Sargo skrybėlę puošia bugienis. Sargui slystant į šalį supasi varpelis ir pakyla sniegas. | `a6bc671` |
+| 13 | Pingvinai čiuožia pačiūžomis, pasvyra posūkiuose ir pažeria ledo drožlių. | `7ec7015` |
+| 14 | Krintančios raidės sukasi, o atsitrenkusios ištaško sniegą. | `d31f505` |
+| 15 | Girliandos ir eglių viršūnės rodo seką bei žaidėjo prisilietimus. | `139574c` |
+| 16 | Penkios žymės ant dovanos rodo augantį svorį. Nešama dovana nebeužstoja sąveikos su daiktais. | `9a696cc` |
+| 17 | Auksiniai ornamentai išryškina rutulių sukimąsi. Atšokdami jie pakelia sniego dulkių. | `153c25a` |
+| 18 | Šuo seka kvapą nuleidęs galvą. Judant siūbuoja antkaklio ženklelis ir pagriebtas batas. | `fd6c4d7` |
+| 19 | Pataisius laikrodį sulėtėja du susikabinę krumpliaračiai ir atsiveria langelis. | `f140dd6` |
+| 20 | Bėglys laiko šukę pirštinėje. Plevėsuoja apsiausto juostos, iš po batų kyla sniegas. | `6cd641b` |
+| 21 | Krintant anglims matyti žarijų pėdsakas. Perdavus nuotrauką sužimba spyna, pakyla dangtelis ir pasirodo laiškas. | `ae92e9e` |
+
+**„Unity“ kameros kadrai** · [Miestelis ir miškas](World/VillageChallenges.png) · [Slėnis ir dirbtuvės](World/ValleyChallenges.png) · [Kalnas ir ola](World/SummitChallenges.png)
+
+„Unity 6000.6.11f1“ redaktoriuje praėjo 45 skirtingi tiksliniai testai pagal paskutinį kiekvieno testo rezultatą. Jie apėmė modelių paviršius, kolizijas, sąveiką, trukdžių būsenas, žibinto paėmimą ir įsižiebimą, abu rūko takus, išsaugojimą bei pergalę su 12 šukių. Pirmą kartą `VillageLanternAndCheckpointPreserveGateAndSign` po įkėlimo nerado trečios rakto dalies. Kitą kartą testas praėjo dar iki pakeitimo. Teste po veikėjo perkėlimo pridėta fizikos sinchronizacija ir likusios rakto dalies patikra. Atnaujintas testas praėjo, pirminė priežastis liko nepatvirtinta.
+
+Kadrams ir integracijos patikroms veikėjas buvo perkeliamas į pasirinktas vietas. Ši patikra neapėmė viso maršruto perėjimo rankiniu būdu ar našumo matavimų.
