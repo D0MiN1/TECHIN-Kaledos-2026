@@ -137,7 +137,10 @@ internal sealed class StorybookMesh
         mesh.subMeshCount=materials.Count;
         mesh.SetVertices(vertices); mesh.SetColors(colors);
         for(int i=0;i<faces.Count;i++) mesh.SetTriangles(faces[i],i);
-        mesh.RecalculateNormals(); mesh.RecalculateBounds(); return mesh;
+        mesh.RecalculateNormals();
+        SurfaceLighting.Align(mesh);
+        mesh.RecalculateBounds();
+        return mesh;
     }
 }
 

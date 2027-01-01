@@ -64,7 +64,11 @@ internal sealed partial class WinterFinish
             mesh.SetNormals(normals);
             mesh.SetColors(colors);
             for(int i=0;i<faces.Length;i++) mesh.SetTriangles(faces[i],i,false);
-            if(reshape) mesh.RecalculateNormals();
+            if(reshape)
+            {
+                mesh.RecalculateNormals();
+                SurfaceLighting.Align(mesh);
+            }
             mesh.RecalculateBounds();
             EditorUtility.SetDirty(mesh);
         }
