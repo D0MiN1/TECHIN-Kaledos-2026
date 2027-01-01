@@ -109,6 +109,8 @@ public sealed class ChallengeTrail : MonoBehaviour
         Add(new MemoryForest());
         if(Route)
         {
+            foreach(var drift in FindObjectsByType<StickySnowdrift>(FindObjectsInactive.Exclude))
+                Figure(drift.transform,"Wind scallops");
             Add(Gift=new HeavyGift());
             Add(new OrnamentSlide());
             Add(Hound=new BootHound());

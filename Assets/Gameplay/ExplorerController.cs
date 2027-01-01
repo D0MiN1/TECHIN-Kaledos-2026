@@ -24,6 +24,30 @@ public sealed class ExplorerController : MonoBehaviour
     private Vector3 spawn, travel;
     private float fall;
     private bool inDeepSnow;
+    Transform driftWake;
+    float kick;
+
+    void Wade(bool covered,float dt)
+    {
+        if(!covered || !motor.isGrounded || Speed<.2f || !adventure.Story || !adventure.Story.Trail ||
+            !GameOptions.Current.toonAccents || GameOptions.Current.particles<=0)
+        {
+            if(driftWake && driftWake.gameObject.activeSelf) driftWake.gameObject.SetActive(false);
+            kick=0;
+            return;
+        }
+        if(!driftWake) driftWake=adventure.Story.Trail.Figure(null,"Powder curl",transform.position);
+        if(kick<=0)
+        {
+            kick=1;
+            driftWake.gameObject.SetActive(true);
+            driftWake.SetPositionAndRotation(transform.position+transform.forward*.22f+Vector3.up*.067f,transform.rotation);
+            adventure.Supplies.Winter.BlowPowder(driftWake.position);
+        }
+        float arc=Mathf.Sin(Mathf.PI*kick);
+        driftWake.localScale=new Vector3(.69f-.36f*kick,.43f*arc,.5f*arc);
+        kick=Mathf.Max(0,kick-dt*(2.5f+.44f*Speed));
+    }
     private System.Func<string,bool> hasStoryEvent;
     private void Awake()
     {
@@ -99,6 +123,7 @@ public sealed class ExplorerController : MonoBehaviour
             }
             inDeepSnow = covered;
         }
+        if(covered || driftWake) Wade(covered,Time.deltaTime);
         float terrainFactor = covered ? StickySnowdrift.MovementFactor : 1f;
         if(adventure.Story && adventure.Story.Trail.Gift is HeavyGift gift)
             terrainFactor *= gift.SpeedFactor;
