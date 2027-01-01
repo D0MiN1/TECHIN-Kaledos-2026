@@ -17,8 +17,9 @@ public sealed class LostPenguins : TrailStop
     {
         for(int i=0;i<3;i++)
         {
-            var bird=birds[i]=world.Group("Penguin",center+new Vector3(i-1,.55f,1));
+            var bird=birds[i]=world.Group("Penguin",center+new Vector3(i-1,.633f,1));
             coats[i]=world.Figure(bird,"Skater "+i);
+            world.Figure(bird,"Skating blades");
             for(int j=0;j<2;j++)
                 fins[2*i+j]=world.Figure(coats[i],"Flipper",new Vector3((2*j-1)*.295f,.087f,0));
             Waddle(i,false);
@@ -51,7 +52,15 @@ public sealed class LostPenguins : TrailStop
     {
         float phase=clock*(moving?8:2.5f)+i;
         float rock=Mathf.Sin(phase)*(moving?9:2);
+        // Keep the steel blades level while the body leans into the glide.
+        float lean=moving?Mathf.Sin(phase):0;
+        coats[i].localPosition=new Vector3(.062f*lean,.015f*Mathf.Abs(lean),0);
         coats[i].localRotation=Quaternion.Euler(moving?-7:0,0,rock);
+        if(i==1 && Paid && parcel)
+        {
+            parcel.localPosition=new Vector3(lean*.054f,-.076f+.038f*Mathf.Sin(phase),-.45f);
+            parcel.localRotation=Quaternion.Euler(0,7*Mathf.Sin(phase*.6f),rock*.7f);
+        }
         for(int j=0;j<2;j++)
             fins[2*i+j].localRotation=Quaternion.Euler(-14+rock*(2*j-1)*3,0,
                 (2*j-1)*(moving?48+21*Mathf.Cos(phase*2):21+6*Mathf.Cos(phase)));
@@ -84,7 +93,7 @@ public sealed class LostPenguins : TrailStop
         for(int i=0;i<birds.Length;i++)
         {
             var bird=birds[i];
-            var dest=goal+new Vector3((i-1)*1.02f,.55f,i==1?-.3f:.16f);
+            var dest=goal+new Vector3((i-1)*1.02f,.633f,i==1?-.3f:.16f);
             var toward=dest-bird.position;
             bool waiting=guiding && !found && (bird.position-Player.transform.position).sqrMagnitude>6.5f*6.5f;
             bool moving=!waiting && toward.sqrMagnitude>.018f;
@@ -94,7 +103,7 @@ public sealed class LostPenguins : TrailStop
                 bird.rotation=Quaternion.RotateTowards(bird.rotation,Quaternion.LookRotation(-gaze),dt*360);
             Waddle(i,moving);
             if(moving) dest.y+=.083f*Mathf.Abs(Mathf.Sin(clock*8+i));
-            else dest=new Vector3(bird.position.x,.55f,bird.position.z);
+            else dest=new Vector3(bird.position.x,.633f,bird.position.z);
             bird.position=Vector3.MoveTowards(bird.position,dest,dt*2.7f);
         }
     }
@@ -115,9 +124,11 @@ public sealed class LostPenguins : TrailStop
         for(int i=0;i<3;i++)
         {
             var delta=Local;
-            delta.y=.54f+.064f*Mathf.Abs(Mathf.Sin(clock*9+i));
+            delta.y=.633f+.018f*Mathf.Abs(Mathf.Sin(clock*9+i));
             var bird=birds[i];
             Waddle(i,true);
+            if(Mathf.FloorToInt((clock-dt)*3+i*.33f)!=Mathf.FloorToInt(clock*3+i*.33f))
+                Player.Supplies.Winter.BlowPowder(bird.position-Vector3.up*.51f);
             var away=Vector3.ProjectOnPlane(bird.position-Player.transform.position,Vector3.up);
             if(away.sqrMagnitude>.04f)
                 bird.rotation=Quaternion.RotateTowards(bird.rotation,Quaternion.LookRotation(away),dt*405);
