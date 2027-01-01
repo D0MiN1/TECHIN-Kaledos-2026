@@ -12,7 +12,7 @@ public sealed class LastWatch : TrailStop
     public TrailAction Letter {get;private set;}
     readonly Transform[] arms=new Transform[2],clouds=new Transform[7];
     const float FogRadiusSquared=1.78f;
-    Transform lid,spike,coal,ring,mount,fog;
+    Transform lid,spike,coal,ring,mount,fog,clasp,wake;
     Sprite photograph;
     float stance,blind;
     [System.Serializable] class Volley
@@ -38,6 +38,7 @@ public sealed class LastWatch : TrailStop
         Guard.focusOffset=new Vector3(0,1.45f,-.589f);
         var chest=world.Figure(null,"Keepsake box",center+new Vector3(1.321f,.319f,-.266f));
         chest.localScale=new Vector3(.996f,.63f,.724f);
+        clasp=world.Figure(null,"Keepsake lock",chest.position);
         var solid=chest.gameObject.AddComponent<BoxCollider>();
         solid.center=Vector3.zero;
         solid.size=Vector3.one;
@@ -49,6 +50,8 @@ public sealed class LastWatch : TrailStop
         spike=world.Figure(null,"Vault lance",center);
         coal=world.Figure(null,"Hot coal",center);
         coal.localScale=new Vector3(.79f,.784f,.74f);
+        wake=world.Figure(null,"Furnace wake",center);
+        wake.localRotation=Quaternion.Euler(-90,0,0);
         ring=world.Figure(null,"Impact ring",center);
         fog=world.MistPass.Cloud(Mathf.Sqrt(FogRadiusSquared));
         for(int i=0;i<clouds.Length;i++)
@@ -103,7 +106,10 @@ public sealed class LastWatch : TrailStop
         float t=Mathf.SmoothStep(0,1,stance);
         for(int i=0;i<2;i++)
             arms[i].localRotation=Quaternion.Euler((1-t)*(i==0?44:66),0,(i*2-1)*(12+(1-t)*13));
-        lid.localRotation=Quaternion.Euler(110*t,0,0);
+        float turn=Mathf.SmoothStep(0,1,(stance-.12f)/.88f);
+        lid.localRotation=Quaternion.Euler(110*turn+8*Mathf.Sin(Mathf.PI*turn),0,0);
+        Tint(clasp,Color.Lerp(Color.white,new Color(1.33f,1.65f,1.36f),t));
+        Letter.transform.localPosition=center+new Vector3(1.321f,.656f+.081f*Mathf.Sin(Mathf.PI*turn),-.272f);
         Letter.gameObject.SetActive(stance>.61f);
         if(stance>.61f && !photograph) MountPhoto();
     }
@@ -140,6 +146,7 @@ public sealed class LastWatch : TrailStop
 
     void ClearSmoke()
     {
+        wake.gameObject.SetActive(false);
         fog.gameObject.SetActive(false);
         foreach(var c in clouds) c.gameObject.SetActive(false);
     }
@@ -236,6 +243,12 @@ public sealed class LastWatch : TrailStop
             {
                 missile.position=pos+Vector3.up*Mathf.Max(.32f,5-29*Mathf.Pow(Mathf.Max(0,age-1),2));
                 missile.localRotation=Quaternion.Euler(0,0,Mathf.Sin(age*48)*9);
+            }
+            if(kind==1)
+            {
+                wake.gameObject.SetActive(age>=1 && age<1.4f && GameOptions.Current.toonAccents);
+                wake.position=coal.position;
+                wake.localScale=Vector3.one*Mathf.SmoothStep(0,1.6f,(age-1)*5);
             }
             if(age>=1.4f && !volley.attacked)
             {
