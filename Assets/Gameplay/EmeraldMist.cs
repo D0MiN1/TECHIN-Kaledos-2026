@@ -4,7 +4,12 @@ using static ChallengeTrail;
 public sealed class EmeraldMist : TrailStop
 {
     public override int Number => 9;
-    readonly Transform[] clouds=new Transform[11];
+    const float RadiusSquared=4.6f;
+    static readonly float Radius=Mathf.Sqrt(RadiusSquared);
+    Material vapor;
+    Texture3D grain;
+    Transform plume;
+    internal Vector3 FogBase=>center+Drift;
     const float Edge=2.4f;
     readonly Transform[] motes=new Transform[9];
     float lane;
@@ -44,12 +49,20 @@ public sealed class EmeraldMist : TrailStop
     Vector3 Drift=>world.Route ? Vector3.right*(3.25f*Mathf.Sin(clock*1.12f)) : Vector3.zero;
     protected override void Build()
     {
-        for(int i=0;i<clouds.Length;i++)
+        // A shared, repeating 32 KiB density field for the passage and the final volley.
+        // Generate once without disturbing the encounter RNG.
+        const int size=32;
+        var pixels=new byte[size*size*size];
+        new System.Random(934).NextBytes(pixels);
+        grain=new Texture3D(size,size,size,TextureFormat.R8,false)
         {
-            clouds[i]=world.Figure(null,"Emerald veil",center);
-            clouds[i].localScale=new Vector3(1.8f,1.25f,1.9f);
-            world.Mist(clouds[i],Green);
-        }
+            name="Mist turbulence",wrapMode=TextureWrapMode.Repeat,filterMode=FilterMode.Bilinear
+        };
+        grain.SetPixelData(pixels,0);
+        grain.Apply(false,true);
+        vapor=new Material(Resources.Load<Shader>("EmeraldVapor"));
+        vapor.SetTexture("_Grain",grain);
+        plume=Cloud(Radius);
         if(world.Route)
             for(int i=0;i<motes.Length;i++)
             {
@@ -58,12 +71,25 @@ public sealed class EmeraldMist : TrailStop
             }
         Pose();
     }
-    void Pose()
+    internal Transform Cloud(float radius)
     {
-        for(int i=0;i<clouds.Length;i++)
-            clouds[i].position=center+Drift+new Vector3(Mathf.Cos(i*2.4f+clock*.4f)*1.3f,
-                .45f+Mathf.Sin(clock+i)*.37f,Mathf.Sin(i*2.4f+clock*.4f)*1.3f);
+        // Use the unit bevel as a ray volume. The shader maps its middle
+        // 1 / 1.14 to the collision disc, leaving an apron for the feather.
+        var volume=world.Figure(null,"TrailSculptures",center);
+        volume.name="Emerald vapor";
+        volume.localScale=new Vector3(2.28f,1.19f,2.28f)*radius;
+        var renderer=volume.GetComponent<Renderer>();
+        renderer.sharedMaterial=vapor;
+        renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+        renderer.receiveShadows=false;
+        return volume;
     }
+    public override void Dispose()
+    {
+        if(vapor) Object.Destroy(vapor);
+        if(grain) Object.Destroy(grain);
+    }
+    void Pose()=>plume.position=FogBase+Vector3.up*(plume.localScale.y*.5f);
     void LanternPath(Vector3 p)
     {
         if(!world.Route) return;
@@ -98,7 +124,7 @@ public sealed class EmeraldMist : TrailStop
         }
         clock+=dt; Pose();
         var offset=p-Drift;
-        if(offset.x*offset.x+offset.z*offset.z<=4.6f)
+        if(offset.x*offset.x+offset.z*offset.z<=RadiusSquared)
         {
             crossing=false;
             Enter();

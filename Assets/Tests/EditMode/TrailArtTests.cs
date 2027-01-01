@@ -32,7 +32,7 @@ public sealed class TrailArtTests
     public void PolarShadersCompile()
     {
         foreach(string name in new[]{"Toon/Northern sky","Toon/Winter Cel","Storybook/Painted surface",
-            "Winter Flake","Trail Mist","Echo Light"})
+            "Winter Flake","Trail Mist","Emerald Vapor","Echo Light"})
         {
             var shader=Shader.Find("TECHIN/"+name);
             Assert.IsNotNull(shader,name);

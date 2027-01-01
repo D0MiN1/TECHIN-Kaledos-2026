@@ -43,6 +43,11 @@ public class EmeraldMistTests : TrailFixture
         Open(9);
         var stop = (EmeraldMist)station;
         Place(4,0); stop.Tick(.1f);
+        var mist=GameObject.Find("Emerald vapor").GetComponent<Renderer>();
+        Assert.AreEqual("TECHIN/Emerald Vapor",mist.sharedMaterial.shader.name);
+        Assert.IsInstanceOf<Texture3D>(mist.sharedMaterial.GetTexture("_Grain"));
+        Assert.AreEqual(ChallengeTrail.Center(9).y,mist.bounds.min.y,.001f);
+        Assert.AreEqual(Mathf.Sqrt(4.6f),mist.bounds.size.x/2.28f,.001f);
         Assert.Greater(story.transform.position.x,70);
         Place(0,0); stop.Tick(.1f);
         Assert.Less(Vector3.Distance(story.transform.position,story.Trail.StartPoint),.2f);

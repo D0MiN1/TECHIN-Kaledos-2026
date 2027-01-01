@@ -247,6 +247,20 @@ public sealed class PolarEvening : MonoBehaviour
                 Spark(point+Vector3.up*(.15f+.13f*rise),.11f,new Color(.82f,.62f,.3f),.47f);
             }
         }
+        // Keep the fireflies below the gold guide lights in the batch priority.
+        if(area==6 && GameOptions.Current.toonAccents && campaign.Trail.MistPass is { } mist)
+        {
+            var origin=mist.FogBase;
+            for(int j=0;j<Mathf.Min(28,GameOptions.Current.particles*22);j++)
+            {
+                float u=Mathf.Repeat(t*(.37f+.014f*(j%7))+j*.619f,1);
+                float angle=j*2.39f+t*.5f+u*1.35f;
+                float r=2.04f-u*(.65f+.57f*Mathf.Cos(j*5));
+                var p=origin+new Vector3(r*Mathf.Cos(angle),.12f+u*(1.9f+.35f*Mathf.Sin(j)),r*Mathf.Sin(angle));
+                float glow=Mathf.Sin(u*Mathf.PI);
+                Spark(p,.049f+.115f*glow,new Color(.36f,.91f,.19f)*glow,.19f);
+            }
+        }
         var pulse=route.Pulse;
         Shader.SetGlobalVector(Wave,pulse);
         if(pulse.w>0 && route.Bearing)
