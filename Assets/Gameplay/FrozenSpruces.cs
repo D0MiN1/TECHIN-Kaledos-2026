@@ -5,6 +5,7 @@ public sealed class FrozenSpruces : TrailStop
 {
     public override int Number => 11;
     readonly Transform[] needles=new Transform[6];
+    readonly Transform[] fringes=new Transform[6];
     readonly Transform[] branches=new Transform[6];
     public float Age { get; private set; }=-1;
     bool struck;
@@ -19,6 +20,8 @@ public sealed class FrozenSpruces : TrailStop
         {
             float x=Side(i)*Width(i), z=Lane(i);
             branches[i]=world.Spruce(center+new Vector3(x,0,z),.75f+.16f*Mathf.Sin(i*11));
+            var fringe=fringes[i]=world.Figure(branches[i],"Rime fringe",Vector3.up*1.1f);
+            fringe.gameObject.SetActive(false);
             needles[i]=world.Group("Ice needle",center+new Vector3(x,1,z));
             world.Figure(needles[i],"Rime dart");
             needles[i].gameObject.SetActive(false);
@@ -50,6 +53,11 @@ public sealed class FrozenSpruces : TrailStop
             {
                 var ice=Color.Lerp(Color.white,new Color(.43f,.85f,1),Mathf.SmoothStep(0,1,t*2));
                 Tint(branches[i],ice);
+                var fringe=fringes[i];
+                float rise=Mathf.SmoothStep(0,1,t/.49f);
+                fringe.gameObject.SetActive(true);
+                fringe.localScale=new Vector3(1.05f,rise,1.05f);
+                fringe.localPosition=Vector3.up*(1.52f-.36f*rise);
                 var bend=Mathf.Sin(Mathf.Clamp01(t/.68f)*Mathf.PI);
                 branches[i].rotation=Quaternion.Euler(0,branches[i].position.z*71,-side*bend*6);
             }
@@ -57,7 +65,9 @@ public sealed class FrozenSpruces : TrailStop
             spike.gameObject.SetActive(t>=.43f && t<1.63f);
             float x=Width(i)-Mathf.Max(0,t-.65f)*8.2f;
             spike.position=center+new Vector3(side*x,.66f,Lane(i));
-            spike.localScale=Vector3.one*Mathf.Clamp01((t-.43f)/.22f);
+            float length=Mathf.Clamp01((t-.43f)/.22f);
+            spike.localScale=new Vector3(length,length,length);
+            spike.localRotation=Quaternion.Euler(t*610*side,0,0);
             // Sweep only the segment travelled since the previous frame, including a slow frame at launch.
             float last=Width(i)-Mathf.Max(0,from-Offset(i)-.65f)*8.2f;
             if(damage && !struck && t>=.65f && from-Offset(i)<1.63f && Local.y<.8f &&
