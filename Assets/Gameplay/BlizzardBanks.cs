@@ -25,7 +25,8 @@ public sealed class BlizzardBanks : TrailStop
         readonly BoxCollider[] boxes=new BoxCollider[Sections];
         readonly float[] depth=new float[Sections];
         readonly float[] delay=new float[Sections];
-        readonly Transform bank;
+        readonly Transform bank,curl;
+        float breeze;
         readonly Mesh mesh;
         readonly Vector3[] source,vertices;
         float phase,powder;
@@ -37,6 +38,8 @@ public sealed class BlizzardBanks : TrailStop
         {
             bank=trail.Figure(null,"Crosswind "+index,feet+Vector3.up*(Height*.5f));
             bank.name="Blizzard bank";
+            curl=trail.Figure(bank,"Powder curl");
+            curl.gameObject.SetActive(false);
             bank.gameObject.SetActive(false);
             mesh=bank.GetComponent<MeshFilter>().mesh;
             mesh.MarkDynamic();
@@ -53,6 +56,17 @@ public sealed class BlizzardBanks : TrailStop
         public void Advance(float dt,bool storm,Vector3 player,WinterSession winter)
         {
             float next=MoveTowards(phase,storm?2.65f:0,dt*(storm?1:1.55f));
+            if(phase>0 && (player-bank.position).sqrMagnitude<18*18 && GameOptions.Current.toonAccents &&
+                GameOptions.Current.particles>0)
+            {
+                breeze=Mathf.Repeat(breeze+dt*.72f,1);
+                float rise=depth[Mathf.Min(9,(int)(breeze*10))];
+                curl.gameObject.SetActive(rise>.025f);
+                curl.localPosition=new Vector3(9*breeze-4.5f,Height*(rise-.54f),-.17f);
+                float sweep=Sin(PI*breeze);
+                curl.localScale=new Vector3(1.52f,.96f,.9f)*sweep;
+            }
+            else if(curl.gameObject.activeSelf) curl.gameObject.SetActive(false);
             if(next==phase && !held) return;
             held=false;
             phase=next;
