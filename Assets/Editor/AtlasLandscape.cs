@@ -230,8 +230,7 @@ internal static partial class Atlas
         root.GetChild(root.childCount-1).SetParent(flame,true);
         flame.gameObject.SetActive(lit);
         if(lit) Object.DestroyImmediate(fire);
-        for(int i=0;i<7;i++)
-            Prop("Snowcap boulder",x+.62f*Cos(i*.898f),z+.62f*Sin(i*.898f),.31f,i*51);
+        FitFireBed(t,FireBed());
     }
     static void Directions(string id,float x,float z,string lt,string en)
     {

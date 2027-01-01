@@ -201,15 +201,87 @@ internal static partial class Atlas
         b.Beam(gold,P(0,1.161f,-.25f),P(0,1.161f,-.29f),.073f,.073f);
     }
 
-    static void Hearth(StorybookMesh b)
+    // Only the flame and the light flicker. The bed stays on the ground even
+    // when an unlit camp is restored from a save.
+    static StorybookMesh FireBed()
     {
+        var b=new StorybookMesh();
+        var paint=Cel("Fabric");
+        b.Loft(paint,new[]{Ring(P(0,-.115f,0),.64f,.64f,12),
+            Ring(P(0,-.047f,0),.53f,.53f,12)},Hex("443745"));
+        for(int i=0;i<11;i++)
+        {
+            float a=2*PI*i/11;
+            var p=P(.58f*Cos(a),-.048f,.58f*Sin(a));
+            float height=.12f+.032f*Sin(7*i);
+            Vector3[] Tier(float y,float scale)=>Ring(p+Vector3.up*y,.156f*scale,.167f*scale,7,a);
+            b.Shell(paint,new[]{(Tier(-.09f,1),Hex("484466")),(Tier(.034f,1.08f),Hex("706988")),
+                (Tier(height,.73f),Hex("9F94A7"))},top:p+Vector3.up*(height+.022f));
+        }
         for(int i=0;i<4;i++)
         {
-            var dir=P(Cos(i*PI/4),0,Sin(i*PI/4));
-            var h=Vector3.up*(i*.021f-.091f);
-            b.Beam(glow,h-dir*.459f,h+dir*.443f,.099f,.093f,7,new Color(.25f,.186f,.237f));
-            b.Beam(glow,h+dir*.438f,h+dir*.453f,.061f,.063f,8,new Color(.65f,.351f,.206f));
+            var axis=i<2?Vector3.right:Vector3.forward;
+            var normal=Vector3.Cross(axis,Vector3.up);
+            var mid=normal*(i%2==0?.155f:-.155f)+Vector3.up*(i<2?.026f:.161f);
+            var tip=axis*(.43f+.032f*Sin(i*3));
+            b.Beam(paint,mid-tip,mid+tip,.091f,.081f,9,Hex("603636"));
+            foreach(int s in new[]{-1,1})
+            {
+                var end=mid+tip*s;
+                b.Beam(paint,end,end+axis*(s*.012f),.072f,.069f,9,Hex("DA8D55"));
+                b.Beam(paint,end+axis*(s*.012f),end+axis*(s*.016f),.041f,.04f,8,Hex("AB573B"));
+                var ridge=mid+normal*(s*.059f)+Vector3.up*.053f;
+                b.Beam(paint,ridge-tip*.84f,ridge+tip*.76f,.012f,.008f,4,Hex("A0583B"));
+            }
         }
+        return b;
+    }
+
+    static void FitFireBed(Transform site,StorybookMesh bed)
+    {
+        Carving(site,"Banked fire",bed);
+        FitBoxes(site,(P(0,0,0),P(1.13f,.20f,1.13f)));
+        if(site.TryGetComponent<SupplyTarget>(out var fire))
+        {
+            fire.focusRenderer=site.GetComponent<MeshRenderer>();
+            fire.interactionOffset=P(0,.19f,0);
+        }
+    }
+
+    [MenuItem("TECHIN/World/Seat fire pits")]
+    public static void RefitCampfires()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode || EditorSceneManager.GetActiveScene().isDirty)
+            throw new InvalidOperationException("Save edits and exit Play mode first.");
+        var bed=FireBed();
+        var flame=new StorybookMesh();
+        Hearth(flame);
+        AtlasMesh("Embers",flame);
+        foreach(var name in TrailAreas)
+        {
+            if(name is "07 Hollow Aurora" or "Chapel paths") continue;
+            UpdateBuilding(name,area=>{
+                var oldRing=new List<GameObject>();
+                foreach(Transform site in area)
+                {
+                    if(!site.Find("Embers/Firelight")) continue;
+                    FitFireBed(site,bed);
+                    foreach(Transform stone in area)
+                    {
+                        if(stone.name!="Snowcap boulder" || Abs(stone.localScale.x-.31f)>.001f) continue;
+                        var offset=stone.position-site.position;
+                        offset.y=0;
+                        if(Abs(offset.magnitude-.62f)<.002f) oldRing.Add(stone.gameObject);
+                    }
+                }
+                foreach(var old in oldRing) Object.DestroyImmediate(old);
+            });
+        }
+        AssetDatabase.SaveAssets();
+    }
+
+    static void Hearth(StorybookMesh b)
+    {
         for(int i=0;i<=6;i++)
         {
             float a=i*PI/3, h=i==6?1.09f:.48f+.18f*Cos(i*4);
