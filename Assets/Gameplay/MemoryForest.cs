@@ -5,6 +5,7 @@ public sealed class MemoryForest : TrailStop
 {
     public override int Number => 15;
     readonly Transform[] trees=new Transform[4], lights=new Transform[4];
+    readonly Transform[] strands=new Transform[4];
     readonly int[] sequence={2,0,3,1,2};
     Transform gate;
     TrailAction replay;
@@ -26,6 +27,8 @@ public sealed class MemoryForest : TrailStop
         {
             float x=(i-1.5f)*2.3f;
             trees[i]=world.Spruce(center+new Vector3(x,0,0),.64f);
+            strands[i]=world.Figure(null,"Carol strand",trees[i].position);
+            Tint(strands[i],new Color(.14f,.22f,.33f));
             lights[i]=world.Figure(null,"Signal star",center+new Vector3(x,3.24f,0));
             lights[i].localScale=Vector3.one*.22f;
             Tint(lights[i],Slate);
@@ -43,7 +46,12 @@ public sealed class MemoryForest : TrailStop
     public override void Tick(float dt)
     {
         if(Open) { if(world.Grove) world.Grove.Advance(dt); return; }
-        if(!Near) { response=0; if(inside) SetFlash(-1); inside=false; last=-1; return; }
+        if(!Near)
+        {
+            if(inside) ResetLights(false);
+            response=0; inside=false; last=-1;
+            return;
+        }
         if(!inside) { inside=true; Enter(); Replay(); }
         show=Mathf.Max(0,show-dt);
         float beat=(Length*.85f-show)/.85f;
@@ -80,6 +88,24 @@ public sealed class MemoryForest : TrailStop
         }
         last=touch;
         response=Mathf.Max(0,response-dt);
+        for(int i=0;i<4;i++)
+        {
+            bool singing=i==flash, echoed=response>0 && i==answer;
+            float pulse=singing?Mathf.Sin(Mathf.Clamp01(beat%1/.72f)*Mathf.PI):0;
+            lights[i].localRotation=Quaternion.Euler(0,0,18*pulse);
+            lights[i].localScale=Vector3.one*(singing?.44f+.18f*pulse:.21f);
+            Tint(strands[i],Open?Gold:singing?new Color(2.6f,1.54f,.38f):
+                echoed?new Color(.52f,1.56f,1.25f):new Color(.14f,.22f,.33f));
+        }
+    }
+    void ResetLights(bool solved)
+    {
+        SetFlash(-1);
+        for(int i=0;i<4;i++)
+        {
+            lights[i].localRotation=Quaternion.identity;
+            Tint(strands[i],solved?Gold:new Color(.14f,.22f,.33f));
+        }
     }
     void SetFlash(int current)
     {
@@ -123,5 +149,6 @@ public sealed class MemoryForest : TrailStop
         if(!world.Grove) gate.gameObject.SetActive(!unlocked);
         else if(unlocked) world.Grove.Unlock(true);
         replay.enabled=!Open;
+        ResetLights(Open);
     }
 }
