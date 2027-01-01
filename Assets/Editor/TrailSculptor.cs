@@ -35,6 +35,7 @@ internal sealed partial class TrailSculptor
         clay.Letters();
         clay.Snowcraft();
         clay.SmallProps();
+        clay.Accents();
         AssetDatabase.SaveAssets();
         AssetDatabase.ImportAsset(File);
     }

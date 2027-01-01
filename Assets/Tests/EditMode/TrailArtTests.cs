@@ -83,7 +83,11 @@ public sealed class TrailArtTests
             "Echo C","Echo H","Echo A","Impact ring","Hot coal","Cold cinder","Rime dart",
             "Vault lance","Sole tread","Heel tread","Avalanche outcrop","Snow plume","Print border",
             "Ice break","Wool sock","Keepsake box","Old parchment","Sepia mount","Enamel chip",
-            "Soot chip","Star spark","Slide chevron","Fissure","Chimney soot","Emerald veil","Vault smoke"})
+            "Soot chip","Star spark","Slide chevron","Fissure","Chimney soot","Emerald veil","Vault smoke",
+            "Lamp plinth","Powder curl","Wind scallops","Shadow gauntlet","Furnace wake","Double compass","Seal escapement","Skating ripple",
+            "Ice spray","Archive quill","Rime fringe","Holly cockade","Sleigh chime","Skating blades",
+            "Echo burst","Carol strand","Parcel harness","Weight stud","Solstice filigree","Bramble badge",
+            "Ruby wheel","Twilight ribbon","Keepsake lock"})
         {
             Assert.IsTrue(assets.TryGetValue(key,out var mesh),key);
             Assert.AreEqual(1,mesh.subMeshCount,key);
