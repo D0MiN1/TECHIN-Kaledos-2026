@@ -11,7 +11,8 @@ public sealed class LastWatch : TrailStop
     public TrailAction Guard {get;private set;}
     public TrailAction Letter {get;private set;}
     readonly Transform[] arms=new Transform[2],clouds=new Transform[7];
-    Transform lid,spike,coal,ring,mount;
+    const float FogRadiusSquared=1.78f;
+    Transform lid,spike,coal,ring,mount,fog;
     Sprite photograph;
     float stance,blind;
     [System.Serializable] class Volley
@@ -49,9 +50,11 @@ public sealed class LastWatch : TrailStop
         coal=world.Figure(null,"Hot coal",center);
         coal.localScale=new Vector3(.79f,.784f,.74f);
         ring=world.Figure(null,"Impact ring",center);
+        fog=world.MistPass.Cloud(Mathf.Sqrt(FogRadiusSquared));
         for(int i=0;i<clouds.Length;i++)
         {
             clouds[i]=world.Figure(null,"Vault smoke",center);
+            world.Mist(clouds[i],Color.black);
             clouds[i].localScale=new Vector3(1.28f,1.45f,1.32f);
         }
         ResetAttack();
@@ -132,7 +135,31 @@ public sealed class LastWatch : TrailStop
         spike.gameObject.SetActive(false);
         coal.gameObject.SetActive(false);
         ring.gameObject.SetActive(false);
+        ClearSmoke();
+    }
+
+    void ClearSmoke()
+    {
+        fog.gameObject.SetActive(false);
         foreach(var c in clouds) c.gameObject.SetActive(false);
+    }
+
+    void ShowSmoke()
+    {
+        if(volley.index==2)
+        {
+            fog.position=volley.mark+Vector3.up*(fog.localScale.y*.5f);
+            fog.gameObject.SetActive(true);
+        }
+        else if(volley.index==1)
+        {
+            for(int i=0;i<clouds.Length;i++)
+            {
+                clouds[i].position=volley.mark+new Vector3(.83f*Mathf.Cos(i*2.39f),
+                    .61f+.23f*Mathf.Sin(volley.age*4+i),.83f*Mathf.Sin(i*2.39f));
+                clouds[i].gameObject.SetActive(true);
+            }
+        }
     }
 
     void StartVolley(int index,bool resume=false)
@@ -143,11 +170,7 @@ public sealed class LastWatch : TrailStop
         coal.gameObject.SetActive(index==1);
         ring.gameObject.SetActive(index!=3);
         MarkStrike();
-        foreach(var c in clouds)
-        {
-            c.gameObject.SetActive(false);
-            world.Mist(c,index==2?Green:Color.black);
-        }
+        ClearSmoke();
         if(index==3)
         {
             if(!resume) world.Hound.Summon(3.6f);
@@ -166,7 +189,7 @@ public sealed class LastWatch : TrailStop
     void MarkStrike()
     {
         ring.position=volley.mark+Vector3.up*.075f;
-        float radius=volley.index switch {1=>2,2=>Mathf.Sqrt(1.78f),_=>1};
+        float radius=volley.index switch {1=>2,2=>Mathf.Sqrt(FogRadiusSquared),_=>1};
         ring.localScale=new Vector3(radius*2,.048f,radius*2);
         Tint(ring,volley.index switch {1=>new Color(1,.34f,.06f),2=>Green,_=>new Color(.44f,.9f,1)});
     }
@@ -221,13 +244,11 @@ public sealed class LastWatch : TrailStop
                 missile.gameObject.SetActive(false);
                 if(kind==0 && distance<1) Player.Supplies.Winter.Vitals.TakeDamage(.23f);
                 if(kind==1 && distance<4) blind=2.6f;
-                if(kind!=0) foreach(var c in clouds) c.gameObject.SetActive(true);
             }
             if(volley.attacked && kind>0)
             {
-                for(int i=0;i<clouds.Length;i++)
-                    clouds[i].position=pos+new Vector3(.83f*Mathf.Cos(i*2.39f),.61f+.23f*Mathf.Sin(age*4+i),.83f*Mathf.Sin(i*2.39f));
-                if(kind==2 && distance<1.78f)
+                ShowSmoke();
+                if(kind==2 && distance<FogRadiusSquared)
                 {
                     world.Move(world.StartPoint);
                     ResetAttack();
@@ -268,7 +289,7 @@ public sealed class LastWatch : TrailStop
             spike.gameObject.SetActive(false);
             coal.gameObject.SetActive(false);
             ring.gameObject.SetActive(false);
-            if(v.index==1 || v.index==2) foreach(var c in clouds) c.gameObject.SetActive(true);
+            ShowSmoke();
         }
     }
 }

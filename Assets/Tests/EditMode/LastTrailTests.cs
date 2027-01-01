@@ -342,7 +342,18 @@ public class LastTrailTests
         Assert.Less(player.Supplies.Winter.Vitals.Health,hp);
         watch.Tick(2.28f); watch.Tick(1.42f);
         Assert.Greater(watch.Soot,0);
-        watch.Tick(2.28f); watch.Tick(1.42f);
+        watch.Tick(2.28f);
+        Place(approach+Vector3.right*1.5f);
+        watch.Tick(1.42f);
+        var cloud=Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude)
+            .Single(r=>r.name=="Emerald vapor" && r.transform.position.x< -6);
+        Assert.AreEqual(approach.x,cloud.bounds.center.x,.01f);
+        Assert.AreEqual(approach.y,cloud.bounds.min.y,.01f);
+        watch.Restore(watch.Capture());
+        Assert.IsTrue(cloud.gameObject.activeSelf);
+        Place(approach);
+        watch.Tick(.05f);
+        Assert.IsFalse(cloud.gameObject.activeSelf);
         Assert.Less(Vector3.Distance(story.transform.position,Trail.StartPoint),.2f);
         Place(RacingClock.Site+Vector3.back*1.52f);
         Trail.Clock.Window.Interact(player);
