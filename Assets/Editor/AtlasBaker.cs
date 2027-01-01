@@ -118,7 +118,7 @@ internal static partial class Atlas
                 (P(.5f,1.85f,0),P(.37f,.59f,.37f)),(P(.25f,2.45f,0),P(.88f,.18f,.18f)));
             return;
         }
-        if(t.GetComponent<Collider>()) return;
+        if(FitTrailProp(t) || t.GetComponent<Collider>()) return;
         switch(t.name)
         {
             case "Wind pillow":
@@ -126,11 +126,7 @@ internal static partial class Atlas
                 drift.sharedMesh=t.GetComponent<MeshFilter>().sharedMesh;
                 drift.convex=true;
                 break;
-            case "Log cache": Solid(t,P(0,.42f,0),P(1,.84f,1.08f)); break;
             case "Ribbon parcel": Solid(t,P(0,.27f,0),P(.76f,.54f,.68f)); break;
-            case "Post": Solid(t,P(0,.75f,0),P(.27f,1.5f,.28f)); break;
-            case "Trail vane": Solid(t,P(0,1.15f,0),P(.22f,2.3f,.22f)); break;
-            case "Clockwork": Solid(t,P(0,.89f,0),P(.77f,1.78f,.51f)); break;
             case "Post rider":
                 var body=t.gameObject.AddComponent<CapsuleCollider>();
                 body.center=Vector3.up*.92f;

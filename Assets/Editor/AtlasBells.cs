@@ -147,7 +147,7 @@ internal static partial class Atlas
         {
             var bell=Prop("Pilgrim bell",p.x,p.z,1,29);
             route.bells[i++]=bell;
-            Solid(bell,P(0,1.32f,0),P(1.42f,2.64f,.52f));
+            FitBell(bell);
             var halo=Group("Resonance",p.x,p.z,1.5f);
             LightAt(halo,new Color(.34f,.93f,1),2,5);
             halo.SetParent(bell,true);

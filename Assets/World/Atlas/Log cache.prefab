@@ -12,6 +12,8 @@ GameObject:
   - component: {fileID: 7289063096647622994}
   - component: {fileID: 7836566810013509799}
   - component: {fileID: 317184411420863891}
+  - component: {fileID: 3316909675701580175}
+  - component: {fileID: 7921983947270947332}
   m_Layer: 0
   m_Name: Log cache
   m_TagString: Untagged
@@ -111,5 +113,47 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 0.84, z: 1.08}
-  m_Center: {x: 0, y: 0.42, z: 0}
+  m_Size: {x: 1.16, y: 0.42, z: 1.21}
+  m_Center: {x: 0, y: 0.21, z: 0}
+--- !u!65 &3316909675701580175
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3521916036225071443}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.78, y: 0.3, z: 1.2}
+  m_Center: {x: 0, y: 0.56, z: 0}
+--- !u!65 &7921983947270947332
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3521916036225071443}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.38, y: 0.34, z: 1.13}
+  m_Center: {x: 0, y: 0.85, z: 0}

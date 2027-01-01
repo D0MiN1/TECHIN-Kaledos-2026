@@ -144,6 +144,9 @@ internal static partial class Atlas
         // Turn the post office lantern parallel to the steps, keeping the roadside approach clear.
         if(t.name=="Wayfarer lantern" && Vector3.Distance(p,P(7.14945f,0,1.30482f))<.035f)
             t.rotation=Quaternion.Euler(0,-90,0);
+        // Leave the full width of the clockmaker's stair approach free.
+        else if(t.name=="Clockwork" && Vector3.Distance(p,P(39,0,76))<.035f)
+            t.position=P(37.25f,0,76.35f);
         else if(t.name=="Snowcap boulder" && Vector3.Distance(p,P(12.485f,0,88.558f))<.035f)
             t.position=P(10.24f,0,88.62f);
         else if(t.name=="Candle reed" && Vector3.Distance(p,P(-42.21f,0,66.84f))<.035f)

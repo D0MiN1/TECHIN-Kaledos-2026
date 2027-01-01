@@ -12,6 +12,8 @@ GameObject:
   - component: {fileID: 8249032649765432566}
   - component: {fileID: 6826039710973805446}
   - component: {fileID: 5082926181248841661}
+  - component: {fileID: 4538128603222418208}
+  - component: {fileID: 4589224667586635693}
   m_Layer: 0
   m_Name: Trail vane
   m_TagString: Untagged
@@ -115,5 +117,47 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.22, y: 2.3, z: 0.22}
-  m_Center: {x: 0, y: 1.15, z: 0}
+  m_Size: {x: 0.24, y: 2.4, z: 0.24}
+  m_Center: {x: 0, y: 1.2, z: 0}
+--- !u!65 &4538128603222418208
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8008442604794362510}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.4, y: 0.32, z: 0.17}
+  m_Center: {x: -0.47, y: 1.4, z: 0}
+--- !u!65 &4589224667586635693
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8008442604794362510}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.4, y: 0.32, z: 0.17}
+  m_Center: {x: 0.47, y: 1.89, z: 0}
