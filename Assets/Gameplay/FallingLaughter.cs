@@ -5,6 +5,7 @@ public sealed class FallingLaughter : TrailStop
 {
     public override int Number => 14;
     readonly Transform[] letters=new Transform[9];
+    readonly Transform[] bursts=new Transform[9], glyphs=new Transform[9];
     readonly Transform[] warnings=new Transform[9];
     AudioSource laugh;
     public float Age { get; private set; }=-1;
@@ -18,9 +19,11 @@ public sealed class FallingLaughter : TrailStop
             var root=letters[i]=Part("CHA"[i%3].ToString(),x,8,z,1.7f,2.1f,.75f,Red,true);
             root.GetComponent<Renderer>().enabled=false;
             // The collider is scaled in world units. The baked lettering is already life sized.
-            var glyph=world.Figure(null,"Echo "+"CHA"[i%3],root.position);
+            var glyph=glyphs[i]=world.Figure(null,"Echo "+"CHA"[i%3],root.position);
             glyph.SetParent(root,true);
             warnings[i]=world.Figure(null,"Impact ring",center+new Vector3(x,.055f,z));
+            bursts[i]=world.Figure(null,"Echo burst",warnings[i].position);
+            bursts[i].gameObject.SetActive(false);
             root.gameObject.SetActive(false); warnings[i].gameObject.SetActive(false);
         }
         laugh=world.gameObject.AddComponent<AudioSource>();
@@ -71,6 +74,21 @@ public sealed class FallingLaughter : TrailStop
             var pos=part.position;
             pos.y=center.y+Mathf.Max(1.05f,8-11*Mathf.Pow(Mathf.Max(0,t-.8f),2));
             part.position=pos;
+            float landing=Mathf.Clamp01((t-1.59f)/.45f);
+            if(part.gameObject.activeSelf)
+            {
+                float tremor=Mathf.Sin(landing*Mathf.PI*4)*(1-landing);
+                float tumble=Mathf.SmoothStep(1,0,t/1.53f);
+                glyphs[i].localRotation=Quaternion.Euler(0,0,(tumble*19+5*tremor)*(i%2==0?1:-1));
+            }
+            var burst=bursts[i];
+            burst.gameObject.SetActive(landing>0 && landing<1 && GameOptions.Current.toonAccents);
+            if(burst.gameObject.activeSelf)
+            {
+                float height=Mathf.Sin(Mathf.PI*landing);
+                burst.localScale=new Vector3(.75f+.96f*landing,height,.39f+.85f*landing);
+                burst.position=warnings[i].position+Vector3.up*(height*.19f);
+            }
             var d=Player.transform.position-pos;
             if(t>=1.55f && old-delay<1.55f && Mathf.Abs(d.y)<1.9f && Mathf.Abs(d.x)<1.15f && Mathf.Abs(d.z)<.7f)
             {
