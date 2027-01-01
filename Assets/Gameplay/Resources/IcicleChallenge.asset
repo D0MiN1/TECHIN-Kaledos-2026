@@ -15,5 +15,6 @@ MonoBehaviour:
   description: Grinčo varvekliai ant uolų sudreba ir po sekundės krenta.
   requiredStoryEvent:
   triggerRadius: 2.4
-  acceleration: 18
+  acceleration: 42
+  spread: 0.62
   damage: 0.15
