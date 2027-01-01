@@ -94,6 +94,12 @@ public sealed partial class WorldRoute
             Line(clock,clock+Vector2.up*5,2,Ink);
             Line(clock,clock+Vector2.right*4,2,Ink);
         }
+        if(!story.Trail.Bats.Packed)
+        {
+            var lamp=Pin(CaveBats.VillageStand);
+            Gem(lamp,14,Ink);
+            Star(lamp,10,Gold);
+        }
         var gate=Pin(stations[5].position);
         Gem(gate,14,Ink);
         Gem(gate,10,story.Trail.Gate.Locked?Rose:Gold);
@@ -140,6 +146,7 @@ public sealed partial class WorldRoute
          player.T("Rakto dalys prie varpų miške, ežero vakaruose ir dirbtuvių rytuose. Skambink varpais.","Ring the bells in the forest, west of the lake and east of the workshop to collect key pieces.")) :
         region switch
     {
+        0 or 4 or 5 or 6 when !story.Trail.Bats.Packed=>player.T("Pasiimk žibintą prie miestelio aikštės šiaurinio tako. Jis įsižiebs prie olos.","Pack the lamp by the north path in the village square. It lights at the cave."),
         0 when !story.HasEvent("letter")=>player.T("Perskaityk laišką raudonoje dėžutėje prie vartų. Įsidėmėk disko ženklą.","Read the letter in the red postbox at the gate. Remember the sign on the dial."),
         0 when !story.HasEvent("stove") && !story.HasEvent("courier")=>player.T("Laiškanešys laukia prie varpinės. Užkurk krosnelę, kad pasirodytų Žarijos šukė.","Meet the courier at the bell tower. Light the stove to reveal the ember shard."),
         0 when !story.HasEvent("stove")=>player.T("Krosnelei reikės malkų ir degtuko. Paspausk Q.","Find wood and matches for the stove. Press Q."),
@@ -160,7 +167,7 @@ public sealed partial class WorldRoute
         6 when story.Trail.Watch.Peace=>player.T("Pasiimk šukę vakarinėje nišoje ir įžiebk kelrodį šiaurėje.","Take the shard in the west alcove and light the northern beacon."),
         6 when !story.Trail.Clock.HasPhoto=>player.T("Rask seną nuotrauką dirbtuvių laikrodyje.","Find the old photograph inside the workshop clock."),
         6 when story.Trail.Watch.Ready=>player.T("Venk smūgių vakarinėje nišoje. Kai jis pašauks šunį, paduok nuotrauką.","Dodge his attacks in the west alcove. Offer the photo when he calls the dog."),
-        _=>player.T("Pasiimk žibintą. Šukės ieškok vakarinėje nišoje. Kelrodis laukia šiaurėje.","Take the lantern. Search the western alcove for a shard. The beacon lies to the north.")
+        _=>player.T("Sek aukso kibirkštimis. Šukės ieškok vakarinėje nišoje. Kelrodis laukia šiaurėje.","Follow the gold sparks. Search the western alcove for a shard. The beacon lies to the north.")
     };
     public bool AtlasOpen { get; private set; }
     void Update()

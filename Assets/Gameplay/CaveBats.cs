@@ -6,6 +6,10 @@ public sealed class CaveBats : TrailStop
     public override int Number => 10;
     Transform swarm,lantern;
     Vector3 lampRest;
+    public static readonly Vector3 VillageStand=new(1.38f,.019f,6.6f);
+    public bool Packed { get; private set; }
+    bool atMouth, warned;
+    TrailAction pickup;
     Light lightSource;
     public float Charge { get; private set; }
     public bool Guarding => swarm.gameObject.activeSelf;
@@ -40,28 +44,48 @@ public sealed class CaveBats : TrailStop
             }
         }
         Fly();
-        lantern=Part("Cave lantern",0,.66f,-4,.56f,.92f,.56f,Gold);
+        var site=world.Route?VillageStand:center-Vector3.forward*4;
+        if(world.Route)
+        {
+            var plinth=world.Figure(null,"Lamp plinth",site);
+            var solid=plinth.gameObject.AddComponent<BoxCollider>();
+            solid.center=Vector3.up*.235f;
+            solid.size=new Vector3(.63f,.47f,.63f);
+        }
+        lantern=world.Group("Cave lantern",site);
         // Cage, cap and loop move with the oil lamp, including during a restored run.
-        lantern.GetComponent<Renderer>().enabled=false;
         var lamp=world.Figure(lantern,"Storm lamp").GetComponent<Renderer>();
-        // Sit the foot on the ice trail, even if the lantern mesh or its pivot changes.
-        float surface=center.y+(world.Route ? .019f : 0);
+        float surface=site.y+(world.Route?.48f:0);
         lampRest=lantern.position+Vector3.up*(surface-lamp.bounds.min.y);
         lantern.position=lampRest;
         lightSource=lantern.gameObject.AddComponent<Light>();
         lightSource.enabled=false; lightSource.color=Gold; lightSource.range=5; lightSource.intensity=4;
-        TrailAction.Attach(lantern,"Paimti žibintą · 8 s","Take lantern · 8 s",()=>{
-            Enter(); Charge=8; SetLamp();
-            if(world.Route) Hint("Žibintas rodo kelią pro rūką. Sek aukso kibirkštimis.",
-                "The lamp lights a way through the mist. Follow the gold sparks.");
+        pickup=TrailAction.Attach(lantern,"Pasiimti olos žibintą","Pack cave lantern",()=>{
+            if(Packed) return;
+            Enter();
+            Packed=world.Route;
+            if(!world.Route) Charge=8;
+            SetLamp();
+            if(world.Route) Hint("Žibintas kuprinėje. Prie olos jis įsižiebs 8 sekundėms.",
+                "Lantern packed. It will light for 8 seconds at the cave.");
         });
+        if(world.Route) Shine(.4f);
+    }
+
+    void Shine(float value)
+    {
+        var glow=new MaterialPropertyBlock();
+        glow.SetFloat("_Glow",value);
+        lantern.GetChild(0).GetComponent<Renderer>().SetPropertyBlock(glow);
     }
     void SetLamp()
     {
         bool lit=Charge>0;
+        if(lightSource.enabled!=lit) Shine(lit?.72f:.4f);
         lightSource.enabled=lit;
         lightSource.intensity=2.9f+Mathf.Min(1,Charge)*1.3f;
-        lantern.GetComponent<TrailAction>().enabled=!lit;
+        pickup.enabled=!lit && !Packed;
+        lantern.gameObject.SetActive(lit || !Packed);
         var actor=Player.transform;
         lantern.position=lit ? actor.position+actor.right*.47f+actor.forward*.19f+Vector3.up*.91f
             :lampRest;
@@ -73,8 +97,36 @@ public sealed class CaveBats : TrailStop
             Charge=Mathf.Max(0,Charge-dt);
             SetLamp();
         }
-        if(!Guarding && scatter<=0) return;
         var p=Local;
+        if(world.Route)
+        {
+            // Light once on approach. Crossing back outside primes the next attempt.
+            if(Mathf.Abs(p.z)>6 || Mathf.Abs(p.x)>4 || Mathf.Abs(p.y)>3)
+                atMouth=warned=false;
+            else if(!atMouth && Mathf.Abs(p.z)<=4.8f && Mathf.Abs(p.x)<2.65f)
+            {
+                atMouth=true;
+                if(Packed && Charge<=0)
+                {
+                    Charge=8;
+                    SetLamp();
+                    Hint("Žibintas įsižiebė! Už arkos sek aukso kibirkštimis.",
+                        "The lamp is lit! Follow the gold sparks beyond the arch.");
+                }
+                else if(!Packed && Guarding && !warned)
+                {
+                    warned=true;
+                    Hint("Žibinto ieškok miestelio aikštėje prie šiaurinio tako.",
+                        "Find the lantern on the north path in the village square.");
+                }
+            }
+            if(Packed && Guarding && atMouth && Charge<=0 && !warned)
+            {
+                warned=true;
+                Hint("Atsitrauk už olos įėjimo ir prieik iš naujo.","Step back outside the cave and approach again.");
+            }
+        }
+        if(!Guarding && scatter<=0) return;
         if(scatter<=0 && (Mathf.Abs(p.z)>18 || Mathf.Abs(p.x)>12)) return;
         clock+=dt;
         if(Guarding && Charge>0 && Mathf.Abs(p.x)<2.65f && Mathf.Abs(p.z)<2.4f)
@@ -135,6 +187,9 @@ public sealed class CaveBats : TrailStop
     public override void Restore(string json)
     {
         Charge=float.Parse(json,System.Globalization.CultureInfo.InvariantCulture);
+        // Older saves already record the pickup in the encounter ledger.
+        Packed=world.Route && (Charge>0 || Story.HasEvent("challenge-10.encountered") || Story.HasEvent("challenge-10.completed"));
+        atMouth=warned=false;
         scatter=0;
         swarm.gameObject.SetActive(!Story.HasEvent("challenge-10.completed"));
         foreach(var bat in bats) bat.gameObject.SetActive(Guarding);

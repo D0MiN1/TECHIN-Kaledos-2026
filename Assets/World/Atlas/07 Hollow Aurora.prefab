@@ -13819,8 +13819,8 @@ MonoBehaviour:
   quantity: 1
   contents: []
   linkedDoor: {fileID: 0}
-  letterLt: "Paimk \u017Eibint\u0105 ir skub\u0117k pro \u0161ik\u0161nosparnius. U\u017E j\u0173 laikykis kair\u0117s sienos ir ie\u0161kok \u0161uk\u0117s. Kelrodis laukia \u0161iaur\u0117je."
-  letterEn: Take the lamp and hurry past the bats. Follow the left wall to a hidden shard. The beacon lies to the north.
+  letterLt: "Žibintą rasi miestelio aikštėje prie šiaurinio tako. Grįžus prie olos jis įsižiebs 8 sekundėms. Už arkos sek aukso kibirkštimis."
+  letterEn: Find the lantern on the north path in the village square. It lights for 8 seconds at the cave. Follow the gold sparks beyond the arch.
 --- !u!23 &4591784813334755902 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 6826039710973805446, guid: 16a8384bc9bdda7429bdc915d07ee517, type: 3}

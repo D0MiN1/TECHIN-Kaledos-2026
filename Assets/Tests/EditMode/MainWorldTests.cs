@@ -435,6 +435,9 @@ public class MainWorldTests
             Assert.AreEqual(3,route.shards.Count(n=>n.isActiveAndEnabled));
             Place(1,19.5f); UseTarget(gate);
             Assert.IsFalse(s.Trail.Gate.Locked);
+            Place(CaveBats.VillageStand.x,CaveBats.VillageStand.z+1);
+            UseTarget(s.Trail.Bats.Lantern.GetComponent<TrailAction>());
+            Assert.IsTrue(s.Trail.Bats.Packed);
             Use("beacon"); Assert.IsFalse(s.FinaleOpen);
             Use("letter"); Use("courier"); Use("gate"); Use("matches"); Use("wood"); Use("stove");
             Assert.IsTrue(s.HasEvent("stove"));
@@ -515,8 +518,9 @@ public class MainWorldTests
             Assert.IsTrue(s.HasEvent("challenge-12.completed"));
             Assert.IsTrue(s.Trail.Gift.Carrying);
             Use("north");
-            Place(0,182.5f,11);
-            UseTarget(ProximityTarget.Nearest(s.transform,WorldTarget.Active,2));
+            Assert.IsTrue(s.Trail.Bats.Packed);
+            Place(0,182.5f,11); Stop(10).Tick(.04f);
+            Assert.AreEqual(8,s.Trail.Bats.Charge);
             Place(0,185,11); Stop(10).Tick(.4f);
             Assert.AreEqual(11,s.Count);
             Assert.IsFalse(s.Collect("hearth"));

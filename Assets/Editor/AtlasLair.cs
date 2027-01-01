@@ -30,7 +30,7 @@ internal static partial class Atlas
         }
         Road(3,ice,(0,179),(0,190),(0,194));
         Road(3,ice,(0,211),(0,219));
-        Directions("cave",-2,181,"Paimk žibintą ir skubėk pro šikšnosparnius. Už jų laikykis kairės sienos ir ieškok šukės. Kelrodis laukia šiaurėje.","Take the lamp and hurry past the bats. Follow the left wall to a hidden shard. The beacon lies to the north.");
+        Directions("cave",-2,181,"Žibintą rasi miestelio aikštėje prie šiaurinio tako. Grįžus prie olos jis įsižiebs 8 sekundėms. Už arkos sek aukso kibirkštimis.","Find the lantern on the north path in the village square. It lights for 8 seconds at the cave. Follow the gold sparks beyond the arch.");
         var geode=new StorybookMesh();
         for(int i=0;i<23;i++)
         {

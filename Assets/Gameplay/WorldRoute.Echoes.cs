@@ -206,6 +206,8 @@ public sealed partial class WorldRoute
                     Consider(supply.transform,item=="wood"?"Surink malkų krosnelei.":"Rask degtukų krosnelei.",
                         item=="wood"?"Gather wood for the stove.":"Find matches for the stove.");
         }
+        if(!story.Trail.Gate.Locked && !story.Trail.Bats.Packed)
+            Consider(story.Trail.Bats.Lantern,"Žibintas prie aikštės šiaurinio tako.","Lantern on the north path in the village square.");
         if(!story.HasEvent("archive")) Find("archive","Perskaityk archyvo įrašą.","Read the workshop ledger.");
         if(!Bearing)
         {
@@ -215,10 +217,10 @@ public sealed partial class WorldRoute
                 Consider(stations[12],"Sargas laukia viršukalnėje.","Meet the keeper on the summit.");
             if(!Bearing && !story.HasEvent("challenge-10.completed"))
             {
-                bool lit=story.Trail.Bats.Charge>0;
+                bool lit=story.Trail.Bats.Packed;
                 Consider(lit?stations[10]:story.Trail.Bats.Lantern,
-                    lit?"Nešk šviesą prie šikšnosparnių.":"Pasiimk olos žibintą.",
-                    lit?"Carry the light to the bats.":"Take the cave lantern.");
+                    lit?"Nešk šviesą prie šikšnosparnių.":"Pasiimk žibintą miestelio aikštėje.",
+                    lit?"Carry the light to the bats.":"Take the lantern in the village square.");
             }
         }
         if(!string.IsNullOrEmpty(tip)) player.Notify(tip);
