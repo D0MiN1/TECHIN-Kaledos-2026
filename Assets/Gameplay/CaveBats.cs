@@ -104,9 +104,14 @@ public sealed class CaveBats : TrailStop
             float spread=Mathf.Sin(t*Mathf.PI);
             var offset=Roost[i]+new Vector3(.21f*Mathf.Sin(swoop),.238f*Mathf.Sin(1.7f*swoop)-.047f*flap,
                 .32f*Mathf.Cos(swoop));
-            offset.x+=side*(.42f*spread+2.6f*retreat);
-            offset.y=Mathf.Lerp(offset.y,2.52f+.22f*Mathf.Sin(swoop),turn)+retreat*1.72f;
+            // Turn inside the throat of the arch, then bank into the wider cavern.
+            // Keep the outside pair low until the last wingtip clears the jamb.
             offset.z+=10*retreat-.44f*spread;
+            float clear=Mathf.SmoothStep(0,1,(offset.z-3.85f)/5.5f);
+            float lane=i==2?0:i is 0 or 4?1.07f:.79f;
+            offset.x=Mathf.Lerp(offset.x,side*lane+.095f*Mathf.Sin(swoop),turn)+side*clear*2.35f;
+            float lift=i==2?2.22f:i is 0 or 4?1.31f:2.16f;
+            offset.y=Mathf.Lerp(offset.y,lift+.116f*Mathf.Sin(swoop),turn)+clear*.65f;
             bat.position=center+offset;
             bat.rotation=Quaternion.Euler(7*Mathf.Cos(1.7f*swoop)-18*spread,
                 Mathf.Lerp(14*Mathf.Sin(swoop)-side*11,-side*166,turn),

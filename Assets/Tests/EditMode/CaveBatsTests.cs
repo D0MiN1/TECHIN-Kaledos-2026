@@ -26,7 +26,19 @@ public class CaveBatsTests : TrailFixture
         Assert.IsFalse(stop.Guarding);
         Assert.IsTrue(leader.gameObject.activeInHierarchy);
         Place(0,9);
-        stop.Tick(1.6f);
+        var flock=Object.FindObjectsByType<MeshFilter>(FindObjectsInactive.Exclude);
+        for(int frame=0;frame<32;frame++)
+        {
+            stop.Tick(.05f);
+            foreach(var part in flock)
+            {
+                if(part.name!="Pipistrelle" || !part.gameObject.activeSelf) continue;
+                var p=part.transform.position-ChallengeTrail.Center(10);
+                if(p.z>3.5f) continue;
+                Assert.Less(Mathf.Abs(p.x),1.4f,"Leave room for the outer wing");
+                Assert.Less(p.y,2.53f,"Stay below the cave roof");
+            }
+        }
         Assert.IsFalse(leader.gameObject.activeInHierarchy);
         stop.Tick(9); Assert.Zero(stop.Charge);
         stop.Restore("0");
