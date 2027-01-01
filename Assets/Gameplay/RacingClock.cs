@@ -8,7 +8,8 @@ public sealed class RacingClock : TrailStop
     protected override Vector3 Location=>Site;
     public bool HasPhoto=>Story.HasEvent("challenge-19.completed") && !Story.HasEvent("challenge-21.completed");
     public TrailAction Window {get;private set;}
-    Transform door,hand,print;
+    Transform door,hand,print,drive,gear;
+    float opening,rotation;
     float angle, beat;
     AudioSource escapement;
     AudioClip tick;
@@ -22,6 +23,10 @@ public sealed class RacingClock : TrailStop
         world.Figure(body,"Regulator case",Vector3.down*1.29f);
         hand=world.Figure(null,"Regulator hands",center+new Vector3(0,2.034f,-.46f));
         door=world.Figure(null,"Pendulum hatch",center+new Vector3(-.44f,.851f,-.366f));
+        drive=world.Figure(door,"Ruby wheel",new Vector3(.292f,.207f,-.111f));
+        gear=world.Figure(door,"Ruby wheel",new Vector3(.525f,.239f,-.116f));
+        drive.localScale=Vector3.one*.63f;
+        gear.localScale=Vector3.one*.47f;
         print=world.Figure(null,"Sepia mount",center+new Vector3(0,.846f,-.309f));
         Window=TrailAction.Attach(body,"Atverti laikrodžio langelį","Open clock window",Open);
         Window.focusOffset=new Vector3(0,-.15f,-.45f);
@@ -46,7 +51,8 @@ public sealed class RacingClock : TrailStop
         bool cursed=!Story.HasEvent("challenge-19.completed");
         Player.Supplies.Winter.SetClockCurse(cursed);
         print.gameObject.SetActive(cursed);
-        door.localRotation=Quaternion.Euler(0,cursed?0:112,0);
+        opening=cursed?0:1;
+        door.localRotation=Quaternion.Euler(0,opening*112,0);
         Window.enabled=cursed;
         if(!cursed) return;
         Enter();
@@ -61,7 +67,7 @@ public sealed class RacingClock : TrailStop
         Complete();
         Window.enabled=false;
         print.gameObject.SetActive(false);
-        door.localRotation=Quaternion.Euler(0,112,0);
+        opening=.05f;
         ShowPhoto();
     }
 
@@ -80,6 +86,15 @@ public sealed class RacingClock : TrailStop
             escapement.pitch=alternate?1:.78f;
             escapement.PlayOneShot(tick,GameOptions.Current.effects*.55f);
         }
+        if(!Window.enabled && opening<1)
+        {
+            opening=Mathf.Min(1,opening+dt*2);
+            float swing=Mathf.SmoothStep(0,1,opening);
+            door.localRotation=Quaternion.Euler(0,112*swing+7*Mathf.Sin(Mathf.PI*swing),0);
+        }
+        rotation=Mathf.Repeat(rotation+dt*(Window.enabled?143:28),1080);
+        drive.localRotation=Quaternion.Euler(0,0,rotation);
+        gear.localRotation=Quaternion.Euler(0,0,15-rotation*4/3);
         angle=Mathf.Repeat(angle+dt*(Window.enabled?284:6),360);
         hand.localRotation=Quaternion.Euler(0,0,-angle);
     }
