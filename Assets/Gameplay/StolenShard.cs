@@ -9,6 +9,7 @@ public sealed class StolenShard : TrailStop
     public bool Chasing=>Story.HasEvent("challenge-20.encountered") && !Story.HasEvent("challenge-20.completed");
     public Transform Runner {get; private set;}
     Transform veil,elf,prize,left,right;
+    readonly Transform[] ribbons=new Transform[2];
     TrailAction catchUp;
     SupplyTarget shard;
     float elapsed;
@@ -22,10 +23,13 @@ public sealed class StolenShard : TrailStop
         catchUp=TrailAction.Attach(Runner,"Pasivyti šešėlį","Catch the shadow",Catch);
         catchUp.focusOffset=Vector3.up;
         veil=world.Figure(Runner,"Veil");
+        for(int i=0;i<ribbons.Length;i++)
+            ribbons[i]=world.Figure(veil,"Twilight ribbon",new Vector3((2*i-1)*.177f,1.086f,-.314f));
+        world.Figure(veil,"Shadow gauntlet");
         elf=world.Figure(Runner,"Witness");
         left=world.Figure(Runner,"Riding boot",new Vector3(-.14f,.443f,0));
         right=world.Figure(Runner,"Riding boot",new Vector3(.14f,.443f,0));
-        prize=world.Group("Borrowed light",new Vector3(.434f,1.024f,0),Runner);
+        prize=world.Group("Borrowed light",new Vector3(.434f,.84f,.28f),veil);
         var mesh=prize.gameObject.AddComponent<MeshFilter>();
         mesh.sharedMesh=shard.GetComponent<MeshFilter>().sharedMesh;
         prize.gameObject.AddComponent<MeshRenderer>().sharedMaterials=shard.GetComponent<MeshRenderer>().sharedMaterials;
@@ -80,6 +84,12 @@ public sealed class StolenShard : TrailStop
         left.localRotation=Quaternion.Euler(45*stride,0,0);
         right.localRotation=Quaternion.Euler(-45*stride,0,0);
         veil.localRotation=Quaternion.Euler(8+3*stride,0,5*stride);
+        for(int j=0;j<ribbons.Length;j++)
+        {
+            float flutter=Mathf.Sin(elapsed*17+j*1.6f);
+            ribbons[j].localRotation=Quaternion.Euler(phase<3?48+16*flutter:23,0,(2*j-1)*17+8*stride);
+        }
+        prize.localPosition=new Vector3(.434f,.84f+.03f*stride,.28f);
         prize.localRotation=Quaternion.Euler(0,elapsed*132,0);
     }
 
@@ -100,7 +110,10 @@ public sealed class StolenShard : TrailStop
     public override void Tick(float dt)
     {
         if(!Chasing || Player.BlocksMovement) return;
+        float before=elapsed;
         elapsed=Mathf.Min(3.78f,elapsed+dt);
+        if(Mathf.FloorToInt(before*4.15f)!=Mathf.FloorToInt(elapsed*4.15f) && GameOptions.Current.toonAccents)
+            Player.Supplies.Winter.BlowPowder(Runner.position);
         Pose();
     }
     public override string Capture()=>elapsed.ToString("R",System.Globalization.CultureInfo.InvariantCulture);
