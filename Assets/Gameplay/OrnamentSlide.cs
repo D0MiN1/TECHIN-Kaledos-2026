@@ -35,6 +35,8 @@ public sealed class OrnamentSlide : TrailStop
             glints[i].gameObject.SetActive(false);
             var ball=balls[i]=world.Group("Solstice bauble",center);
             world.Figure(ball,i==1?"Juniper":"Carmine");
+            var lace=world.Figure(ball,"Solstice filigree");
+            lace.localRotation=Quaternion.Euler(0,i*17,0);
             ball.gameObject.SetActive(false);
             for(int j=0;j<chips.GetLength(1);j++)
             {
@@ -61,7 +63,7 @@ public sealed class OrnamentSlide : TrailStop
             var piece=chips[i,j];
             piece.gameObject.SetActive(burst[i]>0);
             piece.position=impact+new Vector3(Mathf.Cos(2.4f*j)*3,2+j%3-8*t,Mathf.Sin(2.4f*j)*3)*t;
-            piece.localScale=Vector3.one*Mathf.SmoothStep(0,1,burst[i]/.22f);
+            piece.localScale=Vector3.one*(.77f+.31f*Mathf.Sin(j*3.2f))*Mathf.SmoothStep(0,1,burst[i]/.22f);
             piece.Rotate(270*dt,110*dt,0);
         }
     }
@@ -140,7 +142,12 @@ public sealed class OrnamentSlide : TrailStop
         {
             var puff=flurry[4*i+j];
             puff.gameObject.SetActive(p.y>Runout);
-            puff.position=b.position+new Vector3((j-1.5f)*.38f,-.57f+.13f*Mathf.Sin(5*p.y+j),.27f+j*.14f);
+            float u=Mathf.Repeat(p.y*.77f+j*.251f,1);
+            float lift=Mathf.Sin(Mathf.PI*u);
+            float side=(j%2==0?1:-1)*(.26f+.31f*u);
+            puff.position=b.position+new Vector3(side-v.x*.091f*u,-.59f+.24f*lift,.27f+.64f*u);
+            puff.localScale=new Vector3(.82f,.62f,.98f)*(.23f+.86f*lift);
+            puff.rotation=Quaternion.Euler(18+u*90,j*73,12*side);
         }
         if(p.y<=Runout)
         {
