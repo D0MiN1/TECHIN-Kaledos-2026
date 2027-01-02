@@ -89,7 +89,7 @@ public sealed partial class MarketAdventure : MonoBehaviour
         if (Supplies.Winter.Vitals.Ended && (!Story || Story.State!=JourneyState.Victory))
         {
             Story?.CheckEnd();
-            BeginDefeat();
+            UpdateDefeat();
             return;
         }
         if (ReadingStory) { ReadInput(); return; }
@@ -179,6 +179,11 @@ public sealed partial class MarketAdventure : MonoBehaviour
     {
         WinterUI.Prepare();
         var winter = Supplies.Winter;
+        if(winter.Vitals.Ended && (!Story || Story.State!=JourneyState.Victory))
+        {
+            if(DefeatScreen()) RestartScene();
+            return;
+        }
         if(Rekindling) { DrawReunion(); return; }
         if(ReadingStory) { StorySpread(); return; }
         if(Story && Story.State==JourneyState.NewGame && Story.Trail && Story.Trail.Route)
@@ -194,20 +199,15 @@ public sealed partial class MarketAdventure : MonoBehaviour
             Home();
             return;
         }
-        if (winter.Vitals.Ended || (Story && Story.State == JourneyState.Victory))
+        if (Story && Story.State==JourneyState.Victory)
         {
-            bool restart;
-            if(Story && Story.State==JourneyState.Victory)
-            {
-                var cardEnd = Frame(430,210);
-                WinterUI.Fill(cardEnd, WinterUI.Pine);
-                GUILayout.BeginArea(cardEnd);
-                GUILayout.Label(T("Pergalė","Victory"),WinterUI.Title);
-                Body(T("Kelrodis įžiebtas. Rogės vėl ras kelią.", "The beacon is lit. The sleigh can find its way again."));
-                restart=Action(T("Pradėti iš naujo","Start again"));
-                GUILayout.EndArea();
-            }
-            else restart=DefeatScreen();
+            var cardEnd = Frame(430,210);
+            WinterUI.Fill(cardEnd, WinterUI.Pine);
+            GUILayout.BeginArea(cardEnd);
+            GUILayout.Label(T("Pergalė","Victory"),WinterUI.Title);
+            Body(T("Kelrodis įžiebtas. Rogės vėl ras kelią.", "The beacon is lit. The sleigh can find its way again."));
+            bool restart=Action(T("Pradėti iš naujo","Start again"));
+            GUILayout.EndArea();
             if (restart) RestartScene();
             return;
         }

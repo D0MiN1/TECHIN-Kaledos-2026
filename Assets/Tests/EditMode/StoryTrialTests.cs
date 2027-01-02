@@ -110,6 +110,11 @@ public sealed class StoryTrialTests
         Assert.AreEqual(1,signals);
         Assert.IsFalse(story.Finish());
         Assert.IsFalse(story.Collect("gate"));
+        yield return null;
+        yield return null;
+        var menu=story.GetComponent<MarketAdventure>();
+        Assert.Greater(winter.Vitals.Health,0);
+        StringAssert.Contains(menu.T("kelrodį","beacon"),menu.LossHint);
         yield return new ExitPlayMode();
     }
 }
