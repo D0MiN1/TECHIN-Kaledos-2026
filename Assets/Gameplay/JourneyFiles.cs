@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using UnityEngine;
@@ -13,7 +14,21 @@ public static class JourneyFiles
         return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(payload))).Replace("-", "");
     }
 
-    public static bool Exists(string key) => File.Exists(PathFor(key)) || File.Exists(PathFor(key)+".bak") || PlayerPrefs.HasKey(key);
+    const string Auto = ".auto";
+
+    public static bool Exists(string key)
+    {
+        string path = PathFor(key);
+        return File.Exists(path) || File.Exists(path+Auto) || File.Exists(path+".bak") ||
+            File.Exists(path+Auto+".bak") || PlayerPrefs.HasKey(key);
+    }
+
+    static DateTime Written(string path)
+    {
+        try { return File.GetLastWriteTimeUtc(path); }
+        catch (IOException) { return DateTime.MinValue; }
+        catch (UnauthorizedAccessException) { return DateTime.MinValue; }
+    }
 
     static string Read(string path)
     {
@@ -32,7 +47,9 @@ public static class JourneyFiles
     public static bool Load(string key, Func<string,bool> restore)
     {
         string path = PathFor(key);
-        foreach (var candidate in new[]{path,path+".bak"})
+        // Compare both generations of both slots. Keep primaries first on ties.
+        var candidates = new[]{path,path+Auto,path+".bak",path+Auto+".bak"};
+        foreach (var candidate in candidates.OrderByDescending(Written))
         {
             var json = Read(candidate);
             if (json != null && restore(json)) return true;
@@ -40,9 +57,9 @@ public static class JourneyFiles
         return PlayerPrefs.HasKey(key) && restore(PlayerPrefs.GetString(key));
     }
 
-    public static bool Write(string key, string json)
+    public static bool Write(string key, string json, bool automatic = false)
     {
-        string path = PathFor(key);
+        string path = PathFor(key) + (automatic ? Auto : "");
         string temp = path+".tmp";
         try
         {
@@ -58,11 +75,12 @@ public static class JourneyFiles
     }
 
 #if UNITY_EDITOR
-    public static string TestPath(string key) => PathFor(key);
+    public static string TestPath(string key, bool automatic = false) => PathFor(key) + (automatic ? Auto : "");
     public static void RemoveTestSlot(string key)
     {
         if (!key.StartsWith("TECHIN.test.", StringComparison.Ordinal)) throw new ArgumentException();
-        foreach (var suffix in new[]{"",".bak",".tmp"}) File.Delete(PathFor(key)+suffix);
+        foreach (var slot in new[]{PathFor(key),PathFor(key)+Auto})
+            foreach (var suffix in new[]{"",".bak",".tmp"}) File.Delete(slot+suffix);
     }
 #endif
 }
