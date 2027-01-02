@@ -42,9 +42,15 @@ public sealed partial class MarketAdventure
         };
     }
 
-    enum LossAction { Continue, Restart, Menu }
+    enum LossAction { Automatic, Manual, Restart, Menu }
     LossAction lossChoice;
-    bool canContinue;
+    SaveChoice LossSave(LossAction action) => action switch
+    {
+        LossAction.Automatic => autosave,
+        LossAction.Manual => manualSave,
+        _ => null
+    };
+
     // Restore only on a fresh world. The previous scene still has the fatal hit,
     // a stopped animator and the old challenge objects until the reload finishes.
     static (string scene, string slot, WinterMode mode, LossAction action)? afterLoss;
@@ -54,7 +60,7 @@ public sealed partial class MarketAdventure
 
     void ChooseAfterLoss(LossAction action)
     {
-        if(DefeatAge<RetryAt || afterLoss.HasValue || (action==LossAction.Continue && !canContinue)) return;
+        if(DefeatAge<RetryAt || afterLoss.HasValue || LossSave(action)?.available==false) return;
         if(Story) afterLoss=(gameObject.scene.path,Story.saveKey,Supplies.Winter.Mode,action);
         RestartScene();
     }
@@ -66,22 +72,18 @@ public sealed partial class MarketAdventure
         afterLoss=null;
         if(request.scene!=gameObject.scene.path) return;
         Story.saveKey=request.slot;
-        titleHasSave=Story.CanResume;
         switch(request.action)
         {
-            case LossAction.Continue:
-                if(Story.LoadCheckpoint()) ReturnToWorld();
-                else
-                {
-                    titleHasSave=false;
-                    Notify(T("Nepavyko atkurti paskutinio išsaugojimo.","Could not load the last save."));
-                }
+            case LossAction.Automatic:
+            case LossAction.Manual:
+                ResumeFrom(LossSave(request.action).slot);
                 break;
             case LossAction.Restart:
                 Supplies.Winter.Mode=request.mode;
                 StartJourney();
                 break;
             case LossAction.Menu:
+                ReadSaves();
                 break;
         }
     }
@@ -96,8 +98,8 @@ public sealed partial class MarketAdventure
         if(keys?.upArrowKey.wasPressedThisFrame==true || keys?.wKey.wasPressedThisFrame==true ||
             pad?.dpad.up.wasPressedThisFrame==true) step=-1;
         if(step!=0)
-            do { lossChoice=(LossAction)(((int)lossChoice+step+3)%3); }
-            while(lossChoice==LossAction.Continue && !canContinue);
+            do { lossChoice=(LossAction)(((int)lossChoice+step+4)%4); }
+            while(LossSave(lossChoice)?.available==false);
         if(keys?.enterKey.wasPressedThisFrame==true || keys?.numpadEnterKey.wasPressedThisFrame==true ||
             pad?.buttonSouth.wasPressedThisFrame==true) ChooseAfterLoss(lossChoice);
     }
@@ -111,8 +113,11 @@ public sealed partial class MarketAdventure
         }
         defeatTime=Time.unscaledTime;
         LossHint=DefeatHint(Supplies.Winter);
-        canContinue=Story && Story.CanResume;
-        lossChoice=canContinue?LossAction.Continue:LossAction.Restart;
+        ReadSaves();
+        if(manualSave.available && (!autosave.available || manualSave.written>=autosave.written))
+            lossChoice=LossAction.Manual;
+        else if(autosave.available) lossChoice=LossAction.Automatic;
+        else lossChoice=manualSave.unreadable || autosave.unreadable ? LossAction.Menu : LossAction.Restart;
         var actor=GetComponent<ExplorerController>();
         var animator=actor ? actor.animator : null;
         if(!animator || !animator.runtimeAnimatorController || !animator.HasState(0,Animator.StringToHash("Base Layer.Death"))) return;
@@ -133,12 +138,12 @@ public sealed partial class MarketAdventure
         lossTitle ??= new GUIStyle(Heading){fontSize=54,alignment=TextAnchor.MiddleCenter};
         lossReason ??= new GUIStyle(Copy){fontSize=19,alignment=TextAnchor.MiddleCenter};
         retry ??= new GUIStyle(Copy){fontSize=17,fontStyle=FontStyle.Bold,alignment=TextAnchor.MiddleCenter,padding=new RectOffset()};
-        float scale=Mathf.Min(1.6f,Screen.width/680f,Screen.height/590f);
+        float scale=Mathf.Min(1.6f,Screen.width/680f,Screen.height/580f);
         float title=Fade(RevealAt,RevealAt+.54f,age);
         float tip=Fade(RevealAt+.32f,RevealAt+.82f,age);
         float button=Fade(RetryAt-.35f,RetryAt,age);
         var old=GUI.matrix;
-        GUI.matrix=Matrix4x4.TRS(new Vector3(Screen.width*.5f,Screen.height*.5f-72*scale,0),
+        GUI.matrix=Matrix4x4.TRS(new Vector3(Screen.width*.5f,Screen.height*.5f-119*scale,0),
             Quaternion.identity,new Vector3(scale,scale,1));
         Text(-325,-110+10*(1-title),650,78,died?LastWords:T("Išmušė vidurnaktis","Midnight has struck"),
             lossTitle,new Color(1,.875f,.674f,title));
@@ -156,31 +161,32 @@ public sealed partial class MarketAdventure
         var pointer=Event.current.mousePosition;
         bool moved=pointer!=lastPointer;
         lastPointer=pointer;
-        for(int i=0;i<3;i++)
+        float y=108;
+        for(int i=0;i<4;i++)
         {
             var action=(LossAction)i;
-            bool available=action!=LossAction.Continue || canContinue;
-            bool ready=age>=RetryAt && available && !afterLoss.HasValue;
-            var box=new Rect(-202,108+i*59,404,49);
+            var save=LossSave(action);
+            bool ready=age>=RetryAt && save?.available!=false && !afterLoss.HasValue;
+            var box=new Rect(-231,y,462,save!=null ? 68 : 48);
+            y+=box.height+9;
             if(ready && moved && box.Contains(pointer)) lossChoice=action;
             bool focused=action==lossChoice;
-            string label=action switch
+            if(save!=null) DrawSave(box,save,focused,button);
+            else
             {
-                LossAction.Continue when !available => T("Tęsti  ·  Nėra išsaugoto žygio","Continue  ·  No saved journey"),
-                LossAction.Continue => T("Tęsti nuo paskutinio išsaugojimo","Continue from last save"),
-                LossAction.Restart => T("Pradėti iš naujo","Start again"),
-                _ => T("Grįžti į pagrindinį meniu","Return to main menu")
-            };
-            Color ink=focused?new Color(.12f,.075f,.036f):available?Snow:new Color(.46f,.48f,.54f);
-            ink.a=button;
-            var outline=available?Gold:Muted;
-            outline.a=button*(focused?1:available?.53f:.19f);
-            WinterUI.Fill(box,outline);
-            if(!focused) WinterUI.Fill(new Rect(box.x+1,box.y+1,box.width-2,box.height-2),Color.black);
-            if(focused)
-                for(int side=-1;side<=1;side+=2)
-                    Gem(new Vector2(side*178,box.center.y),8,ink);
-            Text(box.x,box.y,box.width,box.height,label,retry,ink);
+                string label=action==LossAction.Restart ? T("Pradėti iš naujo","Start again")
+                    : T("Grįžti į pagrindinį meniu","Return to main menu");
+                Color ink=focused?Ink:Snow;
+                ink.a=button;
+                var outline=Gold;
+                outline.a=button*(focused?1:.53f);
+                WinterUI.Fill(box,outline);
+                if(!focused) WinterUI.Fill(new Rect(box.x+1,box.y+1,box.width-2,box.height-2),Color.black);
+                else
+                    for(int side=-1;side<=1;side+=2)
+                        Gem(new Vector2(side*207,box.center.y),8,ink);
+                Text(box.x,box.y,box.width,box.height,label,retry,ink);
+            }
             if(ready && GUI.Button(box,GUIContent.none,GUIStyle.none)) ChooseAfterLoss(action);
         }
         GUI.matrix=old;

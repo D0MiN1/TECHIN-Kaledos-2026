@@ -155,6 +155,79 @@ public sealed class CourierTests
     }
 
     [UnityTest]
+    public IEnumerator TitleCanSelectOlderAutosave() => ChooseOnTitle(true);
+
+    [UnityTest]
+    public IEnumerator TitleCanSelectManualSaveInsteadOfNewerAutosave() => ChooseOnTitle(false);
+
+    static IEnumerator ChooseOnTitle(bool automatic)
+    {
+        EditorSceneManager.OpenScene(Scene);
+        yield return new EnterPlayMode();
+        yield return null;
+        var menu=Object.FindAnyObjectByType<MarketAdventure>();
+        var story=menu.Story;
+        string slot=story.saveKey;
+        StringAssert.StartsWith("TECHIN.test.",slot);
+        story.Begin();
+        var vitals=menu.Supplies.Winter.Vitals;
+        vitals.MinutesLeft=137;
+        var camp=story.Trail.StartPoint+Vector3.forward;
+        story.Trail.Move(camp);
+        Assert.IsTrue(story.SaveCheckpoint());
+        story.Trail.Move(RacingClock.Site+Vector3.back*1.52f);
+        story.Record("echo.wood");
+        Assert.IsTrue(story.Collect("split-stone"));
+        vitals.MinutesLeft=47.5f;
+        story.Pause(true);
+        string autoFile=JourneyFiles.TestPath(slot,true);
+        float until=Time.realtimeSinceStartup+3;
+        while(!System.IO.File.Exists(autoFile) && Time.realtimeSinceStartup<until) yield return null;
+        Assert.IsTrue(System.IO.File.Exists(autoFile),"Wait for the milestone to flush in LateUpdate.");
+        var preview=story.Preview(JourneySlot.Automatic);
+        Assert.IsTrue(preview.HasValue);
+        var entry=preview.Value;
+        Assert.AreEqual(48,entry.minutes);
+        Assert.AreEqual(1,entry.shards);
+        Assert.AreEqual(3,WorldRoute.Region(entry.position));
+        if(automatic)
+            System.IO.File.SetLastWriteTimeUtc(JourneyFiles.TestPath(slot),entry.written.AddSeconds(5));
+
+        yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("MainWorld");
+        yield return null;
+        menu=Object.FindAnyObjectByType<MarketAdventure>();
+        story=menu.Story;
+        Assert.AreEqual(slot,story.saveKey);
+        Assert.AreEqual(JourneyState.NewGame,story.State);
+        Assert.AreEqual(0,story.Count);
+        Assert.AreEqual(0,menu.Supplies.Bag.Count("shard"));
+        using(var keyboard=new PlayerKeys())
+        {
+            foreach(var key in automatic ? new[]{Key.DownArrow,Key.Enter} : new[]{Key.DownArrow,Key.DownArrow,Key.Enter})
+            {
+                int frame=keyboard.Updates;
+                float deadline=Time.realtimeSinceStartup+2;
+                keyboard.Held=key;
+                while(keyboard.Updates<=frame && Time.realtimeSinceStartup<deadline) yield return null;
+                keyboard.Held=Key.None;
+                while(keyboard.Updates<=frame+1 && Time.realtimeSinceStartup<deadline) yield return null;
+                Assert.Greater(keyboard.Updates,frame+1);
+            }
+        }
+        Assert.AreEqual(JourneyState.Playing,story.State);
+        Assert.AreEqual(automatic ? 1 : 0,story.Count);
+        Assert.AreEqual(story.Count,menu.Supplies.Bag.Count("shard"));
+        Assert.AreEqual(automatic ? 3 : WorldRoute.Region(camp),WorldRoute.Region(story.transform.position));
+        if(!automatic) Assert.AreEqual(camp.z,story.transform.position.z,.08f);
+        Assert.AreEqual(automatic ? 47.5f : 137,menu.Supplies.Winter.Vitals.MinutesLeft,2);
+        yield return new ExitPlayMode();
+    }
+
+    [UnityTest]
+    public IEnumerator ChooseOlderManualSaveAfterDeath() =>
+        ChooseOnDefeat(Key.DownArrow,true,milestone:"split-stone");
+
+    [UnityTest]
     public IEnumerator ContinueAfterDefeatRestoresTheLastManualSave() => ChooseOnDefeat(Key.None,true);
 
     [UnityTest]
@@ -188,7 +261,8 @@ public sealed class CourierTests
         try
         {
             var winter=menu.Supplies.Winter;
-            var at=story.Trail.StartPoint+Vector3.forward*1.6f;
+            var manualPosition=story.Trail.StartPoint+Vector3.forward*1.6f;
+            var at=manualPosition;
             string file=JourneyFiles.TestPath(slot);
             string original=null;
             if(save)
@@ -269,7 +343,16 @@ public sealed class CourierTests
             }
             else
             {
-                bool resumed=direction==Key.None;
+                bool manualInstead=direction==Key.DownArrow && milestone!=null;
+                bool resumed=direction==Key.None || manualInstead;
+                if(manualInstead)
+                {
+                    at=manualPosition;
+                    Assert.IsFalse(fresh.Story.HasShard(milestone));
+                    Assert.AreEqual(0,fresh.Story.Count);
+                    Assert.AreEqual(0,fresh.Supplies.Bag.Count("shard"));
+                    milestone=null;
+                }
                 Assert.AreEqual(JourneyState.Playing,fresh.Story.State);
                 Assert.IsFalse(fresh.BlocksMovement);
                 Assert.AreEqual(resumed,fresh.Story.HasEvent("letter"));

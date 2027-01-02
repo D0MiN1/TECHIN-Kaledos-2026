@@ -16,7 +16,6 @@ public sealed partial class MarketAdventure
         display=gameObject.AddComponent<WinterDisplay>();
         display.Initialize(this);
         openedAt=Time.unscaledTime;
-        titleHasSave=Story && Story.CanResume;
     }
     void OpenOptions()
     {
@@ -64,6 +63,7 @@ public sealed partial class MarketAdventure
         if (Story && Story.State == JourneyState.NewGame)
         {
             if(afterLoss.HasValue) { ApplyLossRequest(); return true; }
+            if(previewKey!=Story.saveKey || previewEnglish!=English) ReadSaves();
             var keyboard = Keyboard.current;
             if(Story.Trail && Story.Trail.Route) NavigateTitle(keyboard,Gamepad.current);
             else if(keyboard!=null && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame))
@@ -97,7 +97,7 @@ public sealed partial class MarketAdventure
 
     void Home()
     {
-        var rect=Frame(466,496);
+        var rect=Frame(credits ? 466 : 510,credits ? 496 : 578);
         rect.y+=12*(1-Mathf.SmoothStep(0,1,(Time.unscaledTime-openedAt)*3));
         GUILayout.BeginArea(rect);
         var crest=GUILayoutUtility.GetRect(40,58);
@@ -127,9 +127,15 @@ public sealed partial class MarketAdventure
                 "On the night of December 23 the Grinch shattered the guiding star. Recover 12 shards and light the beacon before midnight. Listen for the first bell north of camp."));
             GUILayout.Space(10);
             if(GUILayout.Button(T("Naujas žaidimas   [Enter]","New game   [Enter]"),WinterUI.Selected)) StartJourney();
-            GUI.enabled=Story.CanResume;
-            if(Action(T("Tęsti","Continue")) && !Story.LoadCheckpoint()) Notify(T("Nepavyko atkurti žygio.","No readable checkpoint."));
-            GUI.enabled=true;
+            Folio.Prepare();
+            for(int i=1;i<=2;i++)
+            {
+                var save=TitleSave(i);
+                var box=GUILayoutUtility.GetRect(40,59);
+                DrawSave(box,save,save.available && box.Contains(Event.current.mousePosition),1);
+                if(save.available && GUI.Button(box,GUIContent.none,GUIStyle.none)) ResumeFrom(save.slot);
+                GUILayout.Space(4);
+            }
             if(Action(T("Nustatymai","Settings"))) OpenOptions();
             if(Action(T("Kūrėjai","Credits"))) credits=true;
             if(Action(T("Išeiti","Exit")))

@@ -70,9 +70,8 @@ public sealed partial class MarketAdventure
 {
     int choice;
     Vector2 lastPointer;
-    bool titleHasSave;
-    static readonly string[] titleLt={"Naujas žygis","Tęsti","Nustatymai","Kūrėjai","Išeiti"};
-    static readonly string[] titleEn={"New journey","Continue","Settings","Credits","Exit"};
+    const int TitleItems=6;
+    SaveChoice TitleSave(int index) => index==1 ? autosave : index==2 ? manualSave : null;
 
     void NavigateTitle(Keyboard keys,Gamepad pad)
     {
@@ -80,7 +79,7 @@ public sealed partial class MarketAdventure
         if(keys?.downArrowKey.wasPressedThisFrame==true || pad?.dpad.down.wasPressedThisFrame==true) step=1;
         if(keys?.upArrowKey.wasPressedThisFrame==true || pad?.dpad.up.wasPressedThisFrame==true) step=-1;
         if(step!=0)
-            do { choice=(choice+step+titleLt.Length)%titleLt.Length; } while(choice==1 && !titleHasSave);
+            do { choice=(choice+step+TitleItems)%TitleItems; } while(TitleSave(choice)?.available==false);
         if(keys?.enterKey.wasPressedThisFrame==true || keys?.numpadEnterKey.wasPressedThisFrame==true ||
             pad?.buttonSouth.wasPressedThisFrame==true) ChooseTitle(choice);
     }
@@ -91,11 +90,10 @@ public sealed partial class MarketAdventure
         {
             case 0: StartJourney(); break;
             case 1:
-                if(!Story.LoadCheckpoint()) Notify(T("Nepavyko atkurti žygio.","No readable checkpoint."));
-                break;
-            case 2: OpenOptions(); break;
-            case 3: credits=true; break;
-            case 4:
+            case 2: ResumeFrom(TitleSave(index).slot); break;
+            case 3: OpenOptions(); break;
+            case 4: credits=true; break;
+            case 5:
 #if UNITY_EDITOR
                 UnityEditor.EditorApplication.isPlaying=false;
 #else
@@ -128,10 +126,13 @@ public sealed partial class MarketAdventure
         Vector2 pointer=Event.current.mousePosition;
         bool moved=lastPointer!=pointer;
         lastPointer=pointer;
-        for(int i=0;i<titleLt.Length;i++)
+        float y=250;
+        for(int i=0;i<TitleItems;i++)
         {
-            var button=new Rect(-10,273+52*i,329,49);
-            bool enabled=i!=1 || titleHasSave;
+            var save=TitleSave(i);
+            var button=save!=null ? new Rect(36,y,462,68) : new Rect(-10,y,329,46);
+            y+=button.height+(save!=null ? 8 : 2);
+            bool enabled=save==null || save.available;
             if(enabled && moved && button.Contains(pointer)) choice=i;
             bool focus=i==choice;
             if(focus)
@@ -142,11 +143,21 @@ public sealed partial class MarketAdventure
                 Folio.Gem(arrow+Vector2.right*10,8,amber);
                 Folio.Gem(arrow-Vector2.right*16,5,amber);
             }
-            string text=English?titleEn[i]:titleLt[i];
-            Folio.Text(42,button.y,277,49,text,Folio.Command,focus?amber:enabled?white:new Color(.65f,.73f,.78f,.7f));
+            if(save!=null) DrawSave(button,save,focus,1);
+            else
+            {
+                string text=i switch
+                {
+                    0 => T("Naujas žygis","New journey"),
+                    3 => T("Nustatymai","Settings"),
+                    4 => T("Kūrėjai","Credits"),
+                    _ => T("Išeiti","Exit")
+                };
+                Folio.Text(42,button.y,277,button.height,text,Folio.Command,focus?amber:white);
+            }
             if(enabled && GUI.Button(button,GUIContent.none,GUIStyle.none)) ChooseTitle(i);
         }
-        if(Time.unscaledTime<noticeUntil) Folio.Text(0,567,450,34,notice,Folio.Copy,white);
+        if(Time.unscaledTime<noticeUntil) Folio.Text(0,600,510,34,notice,Folio.Copy,white);
         GUI.matrix=old;
     }
 }

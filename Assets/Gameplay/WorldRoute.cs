@@ -9,7 +9,7 @@ public sealed partial class WorldRoute : MonoBehaviour
     public string Clue(string id)
     {
         foreach(var n in shards)
-            if(n.storyNode==id) return player.T(lt[Region(n.transform.position)],en[Region(n.transform.position)]);
+            if(n.storyNode==id) return AreaAt(n.transform.position);
         return "";
     }
 
@@ -47,7 +47,12 @@ public sealed partial class WorldRoute : MonoBehaviour
     StoryCampaign story;
     MarketAdventure player;
     int region=-1;
-    public string AreaName=>player.T(lt[Region(transform.position)],en[Region(transform.position)]);
+    public string AreaName=>AreaAt(transform.position);
+    public string AreaAt(Vector3 position)
+    {
+        int area=Region(position);
+        return player.T(lt[area],en[area]);
+    }
     readonly string[] lt={"Senelio miestelis","Užburtas miškas","Užšalęs ežeras","Senos dirbtuvės","Ledo perėjos","Ledinis kalnas","Grinčo ola"};
     readonly string[] en={"Santa’s Village","Frostwood","Frozen Lake","Old Workshop","Shattered Pass","Frozen Summit","Grinch’s Lair"};
     public static int Region(Vector3 p) => p.z<18?0:p.z<60?1:p.z<102?(p.x<0?2:3):p.z<144?4:p.z<178?5:6;
