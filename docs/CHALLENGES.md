@@ -395,3 +395,19 @@ Bendrai trukdžių bibliotekai sukurti 23 originalūs 3D modeliai ir efektų dal
 „Unity 6000.6.11f1“ redaktoriuje praėjo 45 skirtingi tiksliniai testai pagal paskutinį kiekvieno testo rezultatą. Jie apėmė modelių paviršius, kolizijas, sąveiką, trukdžių būsenas, žibinto paėmimą ir įsižiebimą, abu rūko takus, išsaugojimą bei pergalę su 12 šukių. Pirmą kartą `VillageLanternAndCheckpointPreserveGateAndSign` po įkėlimo nerado trečios rakto dalies. Kitą kartą testas praėjo dar iki pakeitimo. Teste po veikėjo perkėlimo pridėta fizikos sinchronizacija ir likusios rakto dalies patikra. Atnaujintas testas praėjo, pirminė priežastis liko nepatvirtinta.
 
 Kadrams ir integracijos patikroms veikėjas buvo perkeliamas į pasirinktas vietas. Ši patikra neapėmė viso maršruto perėjimo rankiniu būdu ar našumo matavimų.
+
+
+## 2027-01-02 · Užuomina po mirtino smūgio
+
+Kai sveikata pasiekia nulį, žaidimas prisimena mirtino smūgio šaltinį (`a1f2b95`). Po veikėjo kritimo (`f73c213`) [ekranas užtemsta](World/DefeatFade.png) ir pasirodo [patarimas kitam bandymui](World/DefeatHint.png) pasirinkta kalba (`d97b87e`).
+
+| Nr. | Apie ką primena užuomina | Commit |
+|---|---|---|
+| 02 | Per sekundę pasitraukti į šalį nuo drebančio varveklio | `179542e` |
+| 11 | Peršokti nuo apšerkšnijusių eglių lekiančias adatas | `7e6d449` |
+| 13 | Paskambinti varpu ir pasidalyti taškais su pingvinais | `3820414` |
+| 14 | Pasitraukti iš raidžių kritimo vietų, kol auksinės žymės neparaudo | `92fcd8c` |
+| 17 | Praleisti nuo uolos atšokusį žaisliuką | `a40b42d` |
+| 21 | Išbėgti iš pažymėto žiedo prieš smūgį oloje | `28b6657` |
+
+Praėjo 15 skirtingų tikslinių „Unity“ testų pagal paskutinį kiekvieno testo rezultatą. Du testai praėjo patikslinus, kada testas siunčia įvestį ir laukia užuominos. Patikrinta žala, kritimas po šuolio bei ant šlaito, užtemimas, pakartotinis paleidimas ir vidurnaktis. Kadrams panaudota „MainWorld“ scena ir programiškai sukeltas mirtinas žaisliuko smūgis.
