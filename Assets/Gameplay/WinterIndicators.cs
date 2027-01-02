@@ -89,6 +89,18 @@ public sealed partial class WorldRoute
         Icon(Mark.Shard,w-121,64,23,Gold);
         InkText(w-100,58,64,$"{story.Count} / 12",smallRight,Gold);
 
+        float saved=story.AutosaveNoticeUntil-Time.unscaledTime;
+        if(saved>0)
+        {
+            var tint=GUI.color;
+            bool failed=story.AutosaveFailed;
+            GUI.color=new Color(1,1,1,SmoothStep(0,1,saved/.4f));
+            var message=failed ? player.T("Nepavyko išsaugoti","Autosave failed")
+                               : player.T("Automatiškai išsaugota","Autosaved");
+            InkText(w-260,89,224,message,smallRight,failed?Rose:Mint);
+            GUI.color=tint;
+        }
+
         if(remaining>0 && !string.IsNullOrEmpty(notice))
         {
             var tint=GUI.color;

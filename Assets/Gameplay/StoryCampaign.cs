@@ -19,6 +19,9 @@ public sealed class StoryCampaign : MonoBehaviour
     public bool HasShard(string id) => collected.Contains(id);
     public bool CanResume => JourneyFiles.Exists(saveKey);
     public event Action<string> StoryEvent;
+    bool autosavePending;
+    internal bool AutosaveFailed { get; private set; }
+    internal float AutosaveNoticeUntil { get; private set; }
 
     public ChallengeTrail Trail { get; private set; }
     void Start()
@@ -51,7 +54,10 @@ public sealed class StoryCampaign : MonoBehaviour
     }
     public void Record(string id)
     {
-        if(State == JourneyState.Playing && !string.IsNullOrEmpty(id) && eventsSeen.Add(id)) StoryEvent?.Invoke(id);
+        if(State != JourneyState.Playing || string.IsNullOrEmpty(id) || !eventsSeen.Add(id)) return;
+        if(id.StartsWith("challenge-",StringComparison.Ordinal) && id.EndsWith(".completed",StringComparison.Ordinal))
+            autosavePending=true;
+        StoryEvent?.Invoke(id);
     }
     public bool Complete(StoryBook.Quest q) => Count >= q.shards && Array.TrueForAll(q.events, HasEvent);
     public bool Collect(string id)
@@ -71,6 +77,7 @@ public sealed class StoryCampaign : MonoBehaviour
         CheckEnd();
         if(State != JourneyState.Playing) { bag.Remove("shard",1); return false; }
         collected.Add(id);
+        autosavePending=true;
         StoryEvent?.Invoke(id);
         if(FinaleOpen)
         {
@@ -85,6 +92,8 @@ public sealed class StoryCampaign : MonoBehaviour
         CheckEnd();
         if(State != JourneyState.Playing || !FinaleOpen) return false;
         if(Trail.Gift!=null && !Trail.Gift.Delivered) return false;
+        // The last delivery and victory can share a single interaction.
+        FlushAutosave();
         Record("beacon"); State = JourneyState.Victory;
         return true;
     }
@@ -109,9 +118,22 @@ public sealed class StoryCampaign : MonoBehaviour
     [Serializable] class Node { public string id; public int quantity; public bool active, switched; }
     SupplyTarget[] Nodes() => Array.FindAll(FindObjectsByType<SupplyTarget>(FindObjectsInactive.Include),
         node => node.gameObject.scene == gameObject.scene && !string.IsNullOrEmpty(node.storyNode));
-    public bool SaveCheckpoint()
+    // Capture once the interaction has updated all related items and trail stops,
+    // including the stolen shard and the conversation that pauses play on return.
+    internal void FlushAutosave()
     {
-        if(State != JourneyState.Playing && State != JourneyState.Paused) return false;
+        if(!autosavePending) return;
+        autosavePending=false;
+        if(Winter.Vitals.Ended || State is not (JourneyState.Playing or JourneyState.Paused)) return;
+        AutosaveFailed=!WriteCheckpoint(true);
+        AutosaveNoticeUntil=Time.unscaledTime+(AutosaveFailed ? 5f : 2.2f);
+    }
+
+    public bool SaveCheckpoint() => WriteCheckpoint(false);
+
+    bool WriteCheckpoint(bool automatic)
+    {
+        if(Winter.Vitals.Ended || State is not (JourneyState.Playing or JourneyState.Paused)) return false;
         var data = new Checkpoint { shards = new List<string>(collected).ToArray(), eventsSeen = new List<string>(eventsSeen).ToArray(),
             vitals = JsonUtility.ToJson(Winter.Vitals), mode = Winter.Mode, weather = Winter.CaptureWeather(), bag = player.Supplies.Bag.Capture(),
             position = transform.position, heading = transform.eulerAngles.y };
@@ -123,7 +145,7 @@ public sealed class StoryCampaign : MonoBehaviour
         data.icicles = Array.ConvertAll(hazards, hazard => hazard.Capture());
         foreach(var n in Nodes()) data.nodes.Add(new Node{ id=n.storyNode, quantity=n.quantity,
             active=n.gameObject.activeSelf, switched=n.Activated });
-        return JourneyFiles.Write(saveKey,JsonUtility.ToJson(data));
+        return JourneyFiles.Write(saveKey,JsonUtility.ToJson(data),automatic);
     }
     public bool LoadCheckpoint()
     {

@@ -166,7 +166,15 @@ public sealed class CourierTests
     [UnityTest]
     public IEnumerator UnreadableJourneyAfterDefeatReturnsToTitle() => ChooseOnDefeat(Key.None,true,true);
 
-    static IEnumerator ChooseOnDefeat(Key direction,bool save,bool corrupt=false)
+    [UnityTest]
+    public IEnumerator ContinueAfterDeathRestoresShardAndBag() =>
+        ChooseOnDefeat(Key.None,true,milestone:"split-stone");
+
+    [UnityTest]
+    public IEnumerator ContinueAfterDeathRestoresTheRepairedClockAndPhoto() =>
+        ChooseOnDefeat(Key.None,true,milestone:"challenge-19.completed");
+
+    static IEnumerator ChooseOnDefeat(Key direction,bool save,bool corrupt=false,string milestone=null)
     {
         EditorSceneManager.OpenScene(Scene);
         yield return new EnterPlayMode();
@@ -198,6 +206,34 @@ public sealed class CourierTests
                     System.IO.File.WriteAllText(file+".bak","broken");
                 }
                 original=System.IO.File.ReadAllText(file);
+            }
+            if(milestone!=null)
+            {
+                if(milestone=="split-stone")
+                {
+                    story.Record("echo.wood");
+                    var pickup=story.Trail.Route.shards.Single(n=>n.storyNode==milestone);
+                    at=pickup.transform.position+Vector3.back*.74f;
+                    story.Trail.Move(at);
+                    Physics.SyncTransforms();
+                    pickup.Interact(menu);
+                    Assert.IsTrue(story.HasShard(milestone));
+                }
+                else
+                {
+                    at=RacingClock.Site+Vector3.back*1.52f;
+                    story.Trail.Move(at);
+                    Physics.SyncTransforms();
+                    story.Trail.Clock.Window.Interact(menu);
+                    Assert.IsTrue(story.HasEvent(milestone));
+                    Assert.AreEqual(JourneyState.Paused,story.State);
+                }
+                string automatic=JourneyFiles.TestPath(slot,true);
+                float until=Time.realtimeSinceStartup+3;
+                while(!System.IO.File.Exists(automatic) && Time.realtimeSinceStartup<until) yield return null;
+                Assert.IsTrue(System.IO.File.Exists(automatic));
+                menu.ReturnToWorld();
+                story.Trail.Move(story.Trail.StartPoint);
             }
             story.Record("after-save");
             winter.Mode=WinterMode.Hardcore;
@@ -242,6 +278,21 @@ public sealed class CourierTests
                 Assert.AreEqual(resumed ? .64f : 1f,restored.Vitals.Health,.001f);
                 Assert.AreEqual(resumed?at.z:fresh.Story.Trail.StartPoint.z,fresh.transform.position.z,.08f);
                 if(resumed) Assert.AreEqual(73,restored.Vitals.MinutesLeft,2);
+                if(milestone=="split-stone")
+                {
+                    Assert.IsTrue(fresh.Story.HasShard(milestone));
+                    Assert.AreEqual(1,fresh.Story.Count);
+                    Assert.AreEqual(1,fresh.Supplies.Bag.Count("shard"));
+                    Assert.IsFalse(fresh.Story.Trail.Route.shards.Single(n=>n.storyNode==milestone).gameObject.activeSelf);
+                    Assert.IsFalse(fresh.Story.Collect(milestone));
+                }
+                else if(milestone!=null)
+                {
+                    Assert.IsTrue(fresh.Story.HasEvent(milestone));
+                    Assert.IsTrue(fresh.Story.Trail.Clock.HasPhoto);
+                    Assert.IsFalse(fresh.Story.Trail.Clock.Window.enabled);
+                    Assert.AreEqual(1,restored.ClockScale);
+                }
             }
         }
         finally { keyboard.Dispose(); JourneyFiles.RemoveTestSlot(slot); }

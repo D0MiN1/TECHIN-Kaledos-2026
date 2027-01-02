@@ -201,12 +201,15 @@ public sealed class ChallengeTrail : MonoBehaviour
     }
     void LateUpdate()
     {
-        if(Player.BlocksMovement) return;
-        foreach(var stop in stops)
+        if(!Player.BlocksMovement)
         {
-            stop.Tick(Time.deltaTime);
-            if(Route) stop.TimeHint(Time.deltaTime);
+            foreach(var stop in stops)
+            {
+                stop.Tick(Time.deltaTime);
+                if(Route) stop.TimeHint(Time.deltaTime);
+            }
         }
+        Story.FlushAutosave();
     }
     void OnGUI()
     {
