@@ -94,7 +94,7 @@ public sealed class FallingLaughter : TrailStop
             {
                 hits++;
                 var v=Player.Supplies.Winter.Vitals;
-                v.TakeDamage(.07f);
+                v.TakeDamage(.07f, DamageSource.FallingLetter);
             }
         }
         // The last impact decides the dodge. Leave the obstacles standing as cover
