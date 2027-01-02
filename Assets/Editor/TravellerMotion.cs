@@ -46,15 +46,58 @@ static class TravellerMotion
         float drive=stride*2;
         clip.ClearCurves();
         var curves=new System.Collections.Generic.Dictionary<(string,string),AnimationCurve>();
-        const int steps=24;
+        int steps=dead?48:24;
         for(int i=0;i<=steps;i++)
         {
             float t=(float)i/steps;
             float a=t*PI*2;
             float Wave(float start,float end)=>SmoothStep(0,1,InverseLerp(start,end,t));
-            float bend=dead?Wave(.12f,.5f):0;
-            float drop=dead?Wave(.49f,.85f):0;
-            float impact=dead?Sin(PI*Wave(.82f,1)):0;
+            void Key(string bone,float value,string property="localEulerAnglesRaw.x")
+            {
+                if(!curves.TryGetValue((bone,property),out var curve))
+                    curves[(bone,property)]=curve=new AnimationCurve();
+                curve.AddKey(duration*t,value);
+            }
+            if(dead)
+            {
+                // A short recoil, one knee giving way, then a late brace with the other arm.
+                float recoil=Sin(PI*Wave(0,.235f));
+                float kneel=Wave(.105f,.474f);
+                float sink=Wave(.47f,.815f);
+                float brace=Wave(.345f,.685f);
+                float hit=Sin(PI*Wave(.79f,.95f));
+                float relax=Wave(.8f,1);
+                float pitch=3-12*recoil+25*kneel+62*sink-4*hit-1*relax;
+                float hips=.807f-.027f*recoil-.365f*kneel-.207f*sink+.036f*hit+.019f*relax;
+                Key("Waist",hips,"m_LocalPosition.y");
+                Key("Waist",.064f*kneel-.105f*sink,"m_LocalPosition.x");
+                Key("Waist",.026f*recoil-.15f*kneel-.18f*sink,"m_LocalPosition.z");
+                Key("Waist",-pitch);
+                Key("Waist",-10*recoil+8*kneel-13*sink,"localEulerAnglesRaw.y");
+                Key("Waist",6*recoil-9*kneel+15*sink,"localEulerAnglesRaw.z");
+                Key("Waist/Head",3+12*recoil-24*kneel+27*brace-6*hit);
+                Key("Waist/Head",8*recoil-9*kneel+59*Wave(.59f,.88f)+6*relax,"localEulerAnglesRaw.y");
+                Key("Waist/Head",5*kneel+3*hit+4*relax,"localEulerAnglesRaw.z");
+                Key("Waist/Ribbon",pitch-25*Wave(.2f,.47f)-48*Wave(.56f,.82f)+31*relax);
+                Key("Waist/Ribbon",-16*kneel+39*sink-14*relax,"localEulerAnglesRaw.z");
+                for(int s=-1;s<=1;s+=2)
+                {
+                    string tag=s<0?" L":" R";
+                    string leg="Waist/Hip"+tag, shinPath=leg+"/Knee"+tag, sleeve="Waist/Shoulder"+tag;
+                    float stagger=s*Sin(PI*Wave(.1f,.56f));
+                    float upper=13+10*recoil+16*stagger-4*kneel-(74+s*3)*sink;
+                    float lower=-13-11*recoil-95*kneel-4*sink-6*hit;
+                    Key(leg,pitch+upper);
+                    Key(shinPath,lower-upper);
+                    Key(shinPath+"/Foot"+tag,-lower-65*kneel-8*hit+5*relax);
+                    float reachOut=Wave(.28f+s*.055f,.63f+s*.055f);
+                    float raise=-6+14*recoil+12*kneel+54*reachOut+(s*10-5)*relax;
+                    Key(sleeve,pitch+raise);
+                    Key(sleeve,s*(9+21*recoil+9*kneel+12*brace+11*relax),"localEulerAnglesRaw.z");
+                    Key(sleeve+"/Elbow"+tag,12+29*recoil+25*kneel-21*reachOut+12*hit+7*relax);
+                }
+                continue;
+            }
             // Reach early, hold long enough to read the contact, then release.
             float reach=name is "Gather" or "Interact"?Wave(.045f,.46f)-Wave(.59f,.975f):0;
             float gather=name=="Gather"?reach:0;
@@ -63,29 +106,20 @@ static class TravellerMotion
             float air=name=="Fall"?1:0;
             float breathing=loop && stride==0 ? Sin(a)*.9f+.1f*Sin(2*a):0;
             float glance=name=="Idle"?Wave(.2f,.4f)-Wave(.56f,.92f):0;
-            float settle=dead ? Wave(.87f,1):0;
             float sway=Sin(a-.55f)*drive;
             float lift=drive*drive*(.5f+.5f*Cos(2*a+.52f));
             float height=(low ? .4f:.807f)+.008f*breathing-.084f*drive+.077f*lift-.145f*land-.21f*gather;
-            if(dead) height=.807f-.373f*bend-.177f*drop+.039f*impact;
             float lean=(low?66:3)+12*drive+18*land+31*gather+8*reach+8*leap+4*air+1.6f*breathing;
-            if(dead) lean=4+24*bend+59*drop-5*impact;
-            void Key(string bone,float value,string property="localEulerAnglesRaw.x")
-            {
-                if(!curves.TryGetValue((bone,property),out var curve))
-                    curves[(bone,property)]=curve=new AnimationCurve();
-                curve.AddKey(duration*t,value);
-            }
             Key("Waist",height,"m_LocalPosition.y");
             Key("Waist",.035f*sway+.01f*glance,"m_LocalPosition.x");
             Key("Waist",-lean);
             Key("Waist",7*drive*Cos(a)+8*reach,"localEulerAnglesRaw.y");
-            Key("Waist",2.4f*sway+7*drop,"localEulerAnglesRaw.z");
-            Key("Waist/Head",dead?-12*bend+10*drop:lean*(low ? .53f:.77f)-15*gather-4*land);
-            Key("Waist/Head",-5*drive*Cos(a-.15f)+2*breathing+11*glance-5*reach+7*settle,"localEulerAnglesRaw.y");
-            Key("Waist/Head",-1.7f*sway-3*glance+13*settle,"localEulerAnglesRaw.z");
+            Key("Waist",2.4f*sway,"localEulerAnglesRaw.z");
+            Key("Waist/Head",lean*(low ? .53f:.77f)-15*gather-4*land);
+            Key("Waist/Head",-5*drive*Cos(a-.15f)+2*breathing+11*glance-5*reach,"localEulerAnglesRaw.y");
+            Key("Waist/Head",-1.7f*sway-3*glance,"localEulerAnglesRaw.z");
             float flutter=loop?Sin(a-.8f)*(3+drive*4)+drive*5*Sin(2*a-1.6f):0;
-            Key("Waist/Ribbon",lean-42*drive-flutter-25*air-19*leap+15*land-25*drop);
+            Key("Waist/Ribbon",lean-42*drive-flutter-25*air-19*leap+15*land);
             Key("Waist/Ribbon",10*sway+4*breathing,"localEulerAnglesRaw.z");
             for(int side=-1;side<=1;side+=2)
             {
@@ -104,7 +138,6 @@ static class TravellerMotion
                 float shin=-2*flex-58*leap-26*air;
                 float toe=drive*(11*Pow(Max(0,Cos(phase)),5)-swing*(22-19*Cos(phase)))
                     -18*leap-(16+side*7)*air-7*land;
-                if(dead) { thigh=13-10*bend-70*drop; shin=-26-66*bend+64*drop; toe=-72*bend; }
                 Key(hip,thigh+lean);
                 Key(knee,shin);
                 Key(knee+"/Foot"+suffix,toe-thigh-shin);
@@ -112,9 +145,8 @@ static class TravellerMotion
                 float shoulder=-elbow*.48f-drive*43*Cos(phase-.17f)+2*breathing;
                 shoulder+=side>0?reach*54:gather*47;
                 shoulder+=side*leap*35+land*22+air*(15+side*9+5*breathing);
-                if(dead) { shoulder=-5+27*bend+38*drop; elbow=10+24*bend-19*drop; }
                 Key(arm,shoulder+lean);
-                Key(arm,side*(9+6*drive+37*air+17*drop),"localEulerAnglesRaw.z");
+                Key(arm,side*(9+6*drive+37*air),"localEulerAnglesRaw.z");
                 Key(arm+"/Elbow"+suffix,elbow);
             }
         }
