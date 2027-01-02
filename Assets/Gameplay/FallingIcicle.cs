@@ -112,7 +112,7 @@ public sealed class FallingIcicle : MonoBehaviour
                 if(InStrike(a,b-a,body.radius))
                 {
                     hit=true;
-                    player.Supplies.Winter.Vitals.TakeDamage(challenge.damage);
+                    player.Supplies.Winter.Vitals.TakeDamage(challenge.damage, DamageSource.Icicle);
                 }
             }
             if(elapsed>=impact)
