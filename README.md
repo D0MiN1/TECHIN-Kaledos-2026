@@ -42,6 +42,8 @@ Pergalei reikia 12 skirtingų šukių ir sąveikos su auksiniu kelrodžiu prie v
 
 ## 09 · Meniu, nustatymai ir žygio įrašai
 
-Pirmoji scena kūrimo nustatymuose yra `MainWorld`. Laikinas pavadinimas „Kelrodės šukės“. Pasirink **Naujas žaidimas** arba **Tęsti**. Žaidime **Esc** atveria pauzę ir rankinį išsaugojimą, **J** – užduotis bei šukių sąlygas, **Tab** – inventorių. Sąveikai galima pasirinkti E, F arba R. Grįžus į meniu tęsiama nuo paskutinio išsaugoto taško.
+Pirmoji scena kūrimo nustatymuose yra `MainWorld`. Laikinas pavadinimas „Kelrodės šukės“. Pasirink **Naujas žaidimas** arba **Tęsti**. Žaidime **Esc** atveria pauzę ir rankinį išsaugojimą, **J** – užduotis bei šukių sąlygas, **Tab** – inventorių. Sąveikai galima pasirinkti E, F arba R. Žygis automatiškai išsaugomas surinkus naują žvaigždės šukę arba pirmą kartą įveikus Grinčo trukdį. Po šukių skaitikliu trumpam pasirodo užrašas [**Automatiškai išsaugota**](docs/World/Autosave.png).
+
+Mirus pasirink **Tęsti nuo paskutinio išsaugojimo**. Žaidimas atkurs naujausią tinkamą įrašą. Automatinis ir rankinis įrašai laikomi atskirai, kiekvienas turi atsarginę kopiją. Tęsti galima ir pagrindiniame meniu.
 
 Nustatymuose spausk reikšmę, kad pasirinktum kitą variantą. **Taikyti** įrašo nuostatas, **Atšaukti** atmeta pakeitimus. Pakeitus raišką ar lango režimą, pasirinkimą patvirtink per 15 sekundžių. V-Sync perduoda kadrų dažnio valdymą ekranui. Glotninimui ir švytėjimui reikia įjungtų vaizdo efektų. MainWorld kameros kryptį keisk pele arba dešiniąja svirtimi, atstumą ratuku arba pultelio kryžmės viršumi ir apačia. C arba R3 grąžina kamerą už nugaros. Nustatymuose reguliuojami jautrumas ir FOV.
