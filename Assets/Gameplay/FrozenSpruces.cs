@@ -74,7 +74,7 @@ public sealed class FrozenSpruces : TrailStop
                 Mathf.Abs(Local.z-Lane(i))<.43f && Local.x*side>=Mathf.Max(x,Width(i)-8.2f*.98f)-.5f && Local.x*side<=last+.5f)
             {
                 struck=true;
-                Player.Supplies.Winter.Vitals.TakeDamage(.09f);
+                Player.Supplies.Winter.Vitals.TakeDamage(.09f, DamageSource.IceNeedle);
             }
         }
     }
