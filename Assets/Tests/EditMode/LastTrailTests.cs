@@ -47,6 +47,7 @@ public class LastTrailTests
         Assert.IsTrue(slide.Shattered);
         Assert.IsFalse(ball.gameObject.activeSelf);
         Assert.Zero(player.Supplies.Winter.Vitals.Health);
+        Assert.AreEqual(DamageSource.RollingOrnament, player.Supplies.Winter.Vitals.FatalHit);
         Assert.AreEqual(JourneyState.GameOver,story.State);
     }
 

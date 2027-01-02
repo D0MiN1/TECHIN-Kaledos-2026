@@ -175,7 +175,7 @@ public sealed class OrnamentSlide : TrailStop
         burst[i]=BurstTime;
         world.StartCoroutine(ShatterOnHit(i));
         // One life is the current run. Health reaching zero uses the normal death flow.
-        Player.Supplies.Winter.Vitals.TakeDamage(1);
+        Player.Supplies.Winter.Vitals.TakeDamage(1, DamageSource.RollingOrnament);
         Story.CheckEnd();
     }
 }
