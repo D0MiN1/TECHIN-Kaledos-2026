@@ -36,14 +36,16 @@ Miestelyje paimk malkų ir degtukų. Prie krosnelės spausk **E**. Šukė pasiro
 
 ## 07 · Istorija ir progresas
 
-Atverk `Assets/Scenes/StoryTrial.unity` ir spausk **Play → Naujas žaidimas**. Tai tik redaktoriaus testų scena. Klavišu **E** paimk degtukus, perskaityk laišką prie vartų ir ieškok laiškanešio vakariniame take. **Esc** atveria užduotis, radinių sąlygas ir išsaugojimo mygtuką. Iš naujo atidaręs sceną pasirink **Tęsti išsaugotą žygį**.
+Atverk `Assets/Scenes/StoryTrial.unity` ir spausk **Play → Naujas žaidimas**. Tai tik redaktoriaus testų scena. Klavišu **E** paimk degtukus, perskaityk laišką prie vartų ir ieškok laiškanešio vakariniame take. **Esc** atveria užduotis, radinių sąlygas ir išsaugojimo mygtuką. Iš naujo atidaręs sceną pasirink automatinį arba rankinį įrašą.
 
 Pergalei reikia 12 skirtingų šukių ir sąveikos su auksiniu kelrodžiu prie vartų. Neprivaloma užduotis veda prie seno dirbtuvių žurnalo į rytus nuo vartų. Greitam pralaimėjimo bandymui šiaurinėje trobelėje prie tamsaus stovo pasirink **Laukti iki vidurnakčio**. Jei nori grįžti į tą pačią vietą, prieš laukdamas išsaugok žygį.
 
 ## 09 · Meniu, nustatymai ir žygio įrašai
 
-Pirmoji scena kūrimo nustatymuose yra `MainWorld`. Laikinas pavadinimas „Kelrodės šukės“. Pasirink **Naujas žaidimas** arba **Tęsti**. Žaidime **Esc** atveria pauzę ir rankinį išsaugojimą, **J** – užduotis bei šukių sąlygas, **Tab** – inventorių. Sąveikai galima pasirinkti E, F arba R. Žygis automatiškai išsaugomas surinkus naują žvaigždės šukę arba pirmą kartą įveikus Grinčo trukdį. Po šukių skaitikliu trumpam pasirodo užrašas [**Automatiškai išsaugota**](docs/World/Autosave.png).
+Pirmoji scena kūrimo nustatymuose yra `MainWorld`. Laikinas pavadinimas „Kelrodės šukės“. Pasirink **Naujas žygis** arba vieną iš dviejų išsaugoto žygio kortelių. Žaidime **Esc** atveria pauzę ir rankinį išsaugojimą, **J** – užduotis bei šukių sąlygas, **Tab** – inventorių. Sąveikai galima pasirinkti E, F arba R. Žygis automatiškai išsaugomas surinkus naują žvaigždės šukę arba pirmą kartą įveikus Grinčo trukdį. Po šukių skaitikliu trumpam pasirodo užrašas [**Automatiškai išsaugota**](docs/World/Autosave.png).
 
-Mirus pasirink **Tęsti nuo paskutinio išsaugojimo**. Žaidimas atkurs naujausią tinkamą įrašą. Automatinis ir rankinis įrašai laikomi atskirai, kiekvienas turi atsarginę kopiją. Tęsti galima ir pagrindiniame meniu.
+[Pagrindiniame meniu](docs/World/TitleBells.png) ir [mirus](docs/World/DefeatHint.png) gali rinktis **Tęsti · Automatinis įrašas** arba **Tęsti · Rankinis įrašas**. Abiejose kortelėse matysi vietovę, surinktų šukių skaičių iš 12 ir iki vidurnakčio likusias žaidimo valandas bei minutes. Spustelėk kortelę pele arba pasirink rodyklėmis ir spausk **Enter**.
+
+Mirus iš pradžių pažymimas naujausias tinkamas įrašas. Kiekvienas įrašas turi atskirą atsarginę kopiją. Jei abi pasirinkto tipo kopijos sugadintos arba įrašo nėra, jo kortelė neaktyvi.
 
 Nustatymuose spausk reikšmę, kad pasirinktum kitą variantą. **Taikyti** įrašo nuostatas, **Atšaukti** atmeta pakeitimus. Pakeitus raišką ar lango režimą, pasirinkimą patvirtink per 15 sekundžių. V-Sync perduoda kadrų dažnio valdymą ekranui. Glotninimui ir švytėjimui reikia įjungtų vaizdo efektų. MainWorld kameros kryptį keisk pele arba dešiniąja svirtimi, atstumą ratuku arba pultelio kryžmės viršumi ir apačia. C arba R3 grąžina kamerą už nugaros. Nustatymuose reguliuojami jautrumas ir FOV.
