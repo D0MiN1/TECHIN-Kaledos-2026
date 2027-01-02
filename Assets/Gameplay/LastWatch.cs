@@ -255,7 +255,7 @@ public sealed class LastWatch : TrailStop
                 volley.attacked=true;
                 ring.gameObject.SetActive(false);
                 missile.gameObject.SetActive(false);
-                if(kind==0 && distance<1) Player.Supplies.Winter.Vitals.TakeDamage(.23f);
+                if(kind==0 && distance<1) Player.Supplies.Winter.Vitals.TakeDamage(.23f, DamageSource.CaveSpike);
                 if(kind==1 && distance<4) blind=2.6f;
             }
             if(volley.attacked && kind>0)
