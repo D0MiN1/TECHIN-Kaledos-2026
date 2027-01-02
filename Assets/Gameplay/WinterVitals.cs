@@ -1,10 +1,13 @@
 using UnityEngine;
 
+public enum DamageSource { Unspecified, Icicle, IceNeedle, Penguin, FallingLetter, RollingOrnament, CaveSpike }
+
 [System.Serializable]
 public sealed class WinterVitals
 {
     public float Health, MinutesLeft;
     public event System.Action Midnight;
+    public DamageSource FatalHit { get; private set; }
     public const float LowHealth = .30f;
     public const float FlashSeconds = .48f;
     [System.NonSerialized] private float lastHit = float.NegativeInfinity;
@@ -30,10 +33,11 @@ public sealed class WinterVitals
         if (MinutesLeft == 0) Midnight?.Invoke();
     }
 
-    public void TakeDamage(float amount)
+    public void TakeDamage(float amount, DamageSource source = DamageSource.Unspecified)
     {
         if (Ended || !(amount > 0)) return;
         Health = Mathf.Max(0, Health - amount);
+        if (Health == 0) FatalHit = source;
         lastHit = Time.unscaledTime;
     }
 

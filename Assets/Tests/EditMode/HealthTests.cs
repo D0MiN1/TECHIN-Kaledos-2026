@@ -28,6 +28,27 @@ public sealed class HealthTests
     }
 
     [Test]
+    public void OnlyTheFatalHitChoosesTheHint()
+    {
+        var v = new WinterVitals(Balance);
+        v.TakeDamage(.9f, DamageSource.Icicle);
+        Assert.AreEqual(DamageSource.Unspecified, v.FatalHit);
+        v.TakeDamage(.2f, DamageSource.IceNeedle);
+        v.TakeDamage(1, DamageSource.RollingOrnament);
+        v.Advance(v.MinutesLeft, 1);
+        Assert.AreEqual(DamageSource.IceNeedle, v.FatalHit);
+        Assert.Greater(v.MinutesLeft, 0);
+        StringAssert.DoesNotContain("FatalHit", JsonUtility.ToJson(v));
+
+        var timedOut = new WinterVitals(Balance);
+        timedOut.TakeDamage(.1f, DamageSource.Penguin);
+        timedOut.Advance(timedOut.MinutesLeft, 1);
+        timedOut.TakeDamage(1, DamageSource.CaveSpike);
+        Assert.AreEqual(DamageSource.Unspecified, timedOut.FatalHit);
+        Assert.Greater(timedOut.Health, 0);
+    }
+
+    [Test]
     public void AccumulatedHitsKeepDisplayedHealthAndWarningInSync()
     {
         var v = new WinterVitals(Balance);
