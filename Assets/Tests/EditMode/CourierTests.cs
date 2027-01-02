@@ -21,6 +21,8 @@ public sealed class CourierTests
         public PlayerKeys()
         {
             _=device.enterKey.wasPressedThisFrame;
+            _=device.upArrowKey.wasPressedThisFrame;
+            _=device.downArrowKey.wasPressedThisFrame;
             _=device.spaceKey.wasPressedThisFrame;
             InputSystem.onAfterUpdate+=Apply;
         }
@@ -102,6 +104,7 @@ public sealed class CourierTests
         yield return null;
         var menu=Object.FindAnyObjectByType<MarketAdventure>();
         var story=menu.Story;
+        story.saveKey="TECHIN.test.retry."+System.Guid.NewGuid();
         story.Begin();
         var keyboard=new PlayerKeys();
         try
@@ -141,11 +144,107 @@ public sealed class CourierTests
             Assert.IsFalse(story);
             yield return null;
             var fresh=Object.FindAnyObjectByType<MarketAdventure>();
-            Assert.AreEqual(JourneyState.NewGame,fresh.Story.State);
+            timeout=Time.realtimeSinceStartup+3;
+            while(fresh.Story.State==JourneyState.NewGame && Time.realtimeSinceStartup<timeout) yield return null;
+            Assert.AreEqual(JourneyState.Playing,fresh.Story.State);
             Assert.Less(fresh.DefeatAge,0);
             Assert.IsNull(fresh.LossHint);
         }
         finally { keyboard.Dispose(); }
+        yield return new ExitPlayMode();
+    }
+
+    [UnityTest]
+    public IEnumerator ContinueAfterDefeatRestoresTheLastManualSave() => ChooseOnDefeat(Key.None,true);
+
+    [UnityTest]
+    public IEnumerator RestartAfterDefeatKeepsTheSaveAndCurrentDifficulty() => ChooseOnDefeat(Key.DownArrow,true);
+
+    [UnityTest]
+    public IEnumerator MenuAfterDefeatSkipsUnavailableContinue() => ChooseOnDefeat(Key.UpArrow,false);
+
+    [UnityTest]
+    public IEnumerator UnreadableJourneyAfterDefeatReturnsToTitle() => ChooseOnDefeat(Key.None,true,true);
+
+    static IEnumerator ChooseOnDefeat(Key direction,bool save,bool corrupt=false)
+    {
+        EditorSceneManager.OpenScene(Scene);
+        yield return new EnterPlayMode();
+        yield return null;
+        var menu=Object.FindAnyObjectByType<MarketAdventure>();
+        var story=menu.Story;
+        string slot="TECHIN.test.retry."+System.Guid.NewGuid();
+        story.saveKey=slot;
+        story.Begin();
+        var keyboard=new PlayerKeys();
+        try
+        {
+            var winter=menu.Supplies.Winter;
+            var at=story.Trail.StartPoint+Vector3.forward*1.6f;
+            string file=JourneyFiles.TestPath(slot);
+            string original=null;
+            if(save)
+            {
+                story.Trail.Move(at);
+                story.Record("letter");
+                winter.Mode=WinterMode.Adventure;
+                winter.Vitals.Health=.64f;
+                winter.Vitals.MinutesLeft=73;
+                Assert.IsTrue(story.SaveCheckpoint());
+                // Both copies are expendable test files. Never touch the real slot.
+                if(corrupt)
+                {
+                    System.IO.File.WriteAllText(file,"broken");
+                    System.IO.File.WriteAllText(file+".bak","broken");
+                }
+                original=System.IO.File.ReadAllText(file);
+            }
+            story.Record("after-save");
+            winter.Mode=WinterMode.Hardcore;
+            winter.Vitals.TakeDamage(1,DamageSource.RollingOrnament);
+            float timeout=Time.realtimeSinceStartup+9;
+            while(menu.DefeatAge<3.8f && Time.realtimeSinceStartup<timeout) yield return null;
+            Assert.GreaterOrEqual(menu.DefeatAge,3.8f);
+            if(direction!=Key.None)
+            {
+                int frame=keyboard.Updates;
+                keyboard.Held=direction;
+                while(keyboard.Updates<=frame && Time.realtimeSinceStartup<timeout) yield return null;
+                keyboard.Held=Key.None;
+                while(keyboard.Updates<=frame+1 && Time.realtimeSinceStartup<timeout) yield return null;
+            }
+            keyboard.Held=Key.Enter;
+            timeout=Time.realtimeSinceStartup+8;
+            while(story && Time.realtimeSinceStartup<timeout) yield return null;
+            keyboard.Held=Key.None;
+            Assert.IsFalse(story,"Selection did not trigger a scene change.");
+            yield return null;
+            var fresh=Object.FindAnyObjectByType<MarketAdventure>();
+            while(fresh.Story.saveKey!=slot && Time.realtimeSinceStartup<timeout) yield return null;
+            Assert.AreEqual(slot,fresh.Story.saveKey);
+            Assert.Less(fresh.DefeatAge,0);
+            Assert.IsFalse(fresh.Story.HasEvent("after-save"));
+            if(save) Assert.AreEqual(original,System.IO.File.ReadAllText(file));
+            else Assert.IsFalse(JourneyFiles.Exists(slot));
+            if(corrupt || direction==Key.UpArrow)
+            {
+                Assert.AreEqual(JourneyState.NewGame,fresh.Story.State);
+                Assert.IsTrue(fresh.BlocksMovement);
+            }
+            else
+            {
+                bool resumed=direction==Key.None;
+                Assert.AreEqual(JourneyState.Playing,fresh.Story.State);
+                Assert.IsFalse(fresh.BlocksMovement);
+                Assert.AreEqual(resumed,fresh.Story.HasEvent("letter"));
+                var restored=fresh.Supplies.Winter;
+                Assert.AreEqual(resumed?WinterMode.Adventure:WinterMode.Hardcore,restored.Mode);
+                Assert.AreEqual(resumed ? .64f : 1f,restored.Vitals.Health,.001f);
+                Assert.AreEqual(resumed?at.z:fresh.Story.Trail.StartPoint.z,fresh.transform.position.z,.08f);
+                if(resumed) Assert.AreEqual(73,restored.Vitals.MinutesLeft,2);
+            }
+        }
+        finally { keyboard.Dispose(); JourneyFiles.RemoveTestSlot(slot); }
         yield return new ExitPlayMode();
     }
 

@@ -181,7 +181,7 @@ public sealed partial class MarketAdventure : MonoBehaviour
         var winter = Supplies.Winter;
         if(winter.Vitals.Ended && (!Story || Story.State!=JourneyState.Victory))
         {
-            if(DefeatScreen()) RestartScene();
+            DefeatScreen();
             return;
         }
         if(Rekindling) { DrawReunion(); return; }

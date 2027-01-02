@@ -63,6 +63,7 @@ public sealed partial class MarketAdventure
         if(credits) { if(escape) credits=false; return true; }
         if (Story && Story.State == JourneyState.NewGame)
         {
+            if(afterLoss.HasValue) { ApplyLossRequest(); return true; }
             var keyboard = Keyboard.current;
             if(Story.Trail && Story.Trail.Route) NavigateTitle(keyboard,Gamepad.current);
             else if(keyboard!=null && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame))
