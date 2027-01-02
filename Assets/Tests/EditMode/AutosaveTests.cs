@@ -46,6 +46,68 @@ public sealed class JourneyTestSlots : ITestRunCallback
 public sealed class AutosaveTests
 {
     [Test]
+    public void ExplicitSlotNeverFallsThroughToTheOtherSave()
+    {
+        string key="TECHIN.test.explicit."+System.Guid.NewGuid();
+        try
+        {
+            string Read(JourneySlot slot)
+            {
+                string loaded=null;
+                JourneyFiles.Load(key,slot,json=>{loaded=json;return true;},out _);
+                return loaded;
+            }
+            Assert.IsTrue(JourneyFiles.Write(key,"manual"));
+            Assert.IsNull(Read(JourneySlot.Automatic));
+            Assert.IsTrue(JourneyFiles.Write(key,"older",true));
+            Assert.IsTrue(JourneyFiles.Write(key,"newer",true));
+            Assert.AreEqual("manual",Read(JourneySlot.Manual));
+            string auto=JourneyFiles.TestPath(key,true);
+            File.WriteAllText(auto,"broken");
+            Assert.AreEqual("older",Read(JourneySlot.Automatic));
+            File.WriteAllText(auto+".bak","broken");
+            Assert.IsNull(Read(JourneySlot.Automatic));
+            JourneyFiles.RemoveTestSlot(key);
+            PlayerPrefs.SetString(key,"legacy");
+            Assert.IsNull(Read(JourneySlot.Automatic));
+            Assert.AreEqual("legacy",Read(JourneySlot.Manual));
+        }
+        finally { JourneyFiles.RemoveTestSlot(key); PlayerPrefs.DeleteKey(key); }
+    }
+
+    [UnityTest]
+    public IEnumerator PreviewReadsPlayableBackupWithoutChangingTheWorld()
+    {
+        EditorSceneManager.OpenScene("Assets/Scenes/MainWorld.unity");
+        yield return new EnterPlayMode();
+        yield return null;
+        var menu=Object.FindAnyObjectByType<MarketAdventure>();
+        var story=menu.Story;
+        StringAssert.StartsWith("TECHIN.test.",story.saveKey);
+        story.Begin();
+        var vitals=menu.Supplies.Winter.Vitals;
+        vitals.MinutesLeft=119.25f;
+        var position=story.transform.position;
+        Assert.IsTrue(story.SaveCheckpoint());
+        // Valid checksum but not a playable journey. Preview must describe the backup.
+        Assert.IsTrue(JourneyFiles.Write(story.saveKey,"{}"));
+        story.Trail.Move(RacingClock.Site);
+        story.Record("echo.wood");
+        Assert.IsTrue(story.Collect("split-stone"));
+        vitals.MinutesLeft=22;
+        var manual=story.Preview(JourneySlot.Manual).Value;
+        Assert.AreEqual(0,manual.shards);
+        Assert.AreEqual(120,manual.minutes);
+        Assert.AreEqual(position,manual.position);
+        Assert.AreEqual(File.GetLastWriteTimeUtc(JourneyFiles.TestPath(story.saveKey)+".bak"),manual.written);
+        Assert.AreEqual(1,menu.Supplies.Bag.Count("shard"));
+        Assert.AreEqual(1,story.Count);
+        Assert.AreEqual(22,vitals.MinutesLeft);
+        Assert.AreNotEqual(position,story.transform.position);
+        yield return new ExitPlayMode();
+    }
+
+    [Test]
     public void NewestValidSaveWinsAcrossBothSlotsAndTheirBackups()
     {
         string key="TECHIN.test.order."+System.Guid.NewGuid();

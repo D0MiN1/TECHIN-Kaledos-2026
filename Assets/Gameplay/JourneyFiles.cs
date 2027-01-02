@@ -5,6 +5,8 @@ using System.Security.Cryptography;
 using System.Text;
 using UnityEngine;
 
+public enum JourneySlot { Automatic, Manual }
+
 public static class JourneyFiles
 {
     static string PathFor(string key) => Path.Combine(Application.persistentDataPath, Hash(key) + ".journey");
@@ -16,11 +18,11 @@ public static class JourneyFiles
 
     const string Auto = ".auto";
 
-    public static bool Exists(string key)
+    public static bool Exists(string key, JourneySlot? slot = null)
     {
         string path = PathFor(key);
-        return File.Exists(path) || File.Exists(path+Auto) || File.Exists(path+".bak") ||
-            File.Exists(path+Auto+".bak") || PlayerPrefs.HasKey(key);
+        return (slot != JourneySlot.Manual && (File.Exists(path+Auto) || File.Exists(path+Auto+".bak"))) ||
+            (slot != JourneySlot.Automatic && (File.Exists(path) || File.Exists(path+".bak") || PlayerPrefs.HasKey(key)));
     }
 
     static DateTime Written(string path)
@@ -44,17 +46,27 @@ public static class JourneyFiles
         catch (UnauthorizedAccessException) { return null; }
     }
 
-    public static bool Load(string key, Func<string,bool> restore)
+    public static bool Load(string key, Func<string,bool> restore) => Load(key, null, restore, out _);
+
+    public static bool Load(string key, JourneySlot? slot, Func<string,bool> restore, out DateTime written)
     {
         string path = PathFor(key);
-        // Compare both generations of both slots. Keep primaries first on ties.
-        var candidates = new[]{path,path+Auto,path+".bak",path+Auto+".bak"};
-        foreach (var candidate in candidates.OrderByDescending(Written))
+        // An explicit choice can only recover from its own backup. Legacy saves are manual.
+        var candidates = slot switch
         {
-            var json = Read(candidate);
-            if (json != null && restore(json)) return true;
+            JourneySlot.Automatic => new[]{path+Auto,path+Auto+".bak"},
+            JourneySlot.Manual => new[]{path,path+".bak"},
+            _ => new[]{path,path+Auto,path+".bak",path+Auto+".bak"}
+        };
+        written = DateTime.MinValue;
+        foreach (var candidate in candidates.Where(File.Exists).Select(p => (path:p, time:Written(p))).OrderByDescending(c => c.time))
+        {
+            var json = Read(candidate.path);
+            if (json == null || !restore(json)) continue;
+            written = candidate.time;
+            return true;
         }
-        return PlayerPrefs.HasKey(key) && restore(PlayerPrefs.GetString(key));
+        return slot != JourneySlot.Automatic && PlayerPrefs.HasKey(key) && restore(PlayerPrefs.GetString(key));
     }
 
     public static bool Write(string key, string json, bool automatic = false)

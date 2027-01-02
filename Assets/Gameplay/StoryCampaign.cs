@@ -147,16 +147,32 @@ public sealed class StoryCampaign : MonoBehaviour
             active=n.gameObject.activeSelf, switched=n.Activated });
         return JourneyFiles.Write(saveKey,JsonUtility.ToJson(data),automatic);
     }
-    public bool LoadCheckpoint()
+
+    public (Vector3 position, int shards, int minutes, DateTime written)? Preview(JourneySlot slot)
     {
-        if(State != JourneyState.NewGame || !CanResume) return false;
-        return JourneyFiles.Load(saveKey,RestoreCheckpoint);
+        // Use the exact same validation and backup order without changing the live inventory or world.
+        var bag = player.Supplies.Bag;
+        var scratch = new ItemStore(bag.Catalog, bag.Slots, bag.Capacity);
+        Checkpoint data = null;
+        int minutes = 0;
+        if (!JourneyFiles.Load(saveKey,slot,json => TryReadCheckpoint(json,scratch,out data,out minutes),out var written))
+            return null;
+        return (data.position, data.shards.Length, minutes, written);
     }
-    bool RestoreCheckpoint(string json)
+
+    public bool LoadCheckpoint(JourneySlot? slot = null)
     {
+        if (State != JourneyState.NewGame) return false;
+        return JourneyFiles.Load(saveKey,slot,RestoreCheckpoint,out _);
+    }
+
+    bool TryReadCheckpoint(string json, ItemStore bag, out Checkpoint d, out int minutes)
+    {
+        d = null;
+        minutes = 0;
         try
         {
-            var d = JsonUtility.FromJson<Checkpoint>(json);
+            d = JsonUtility.FromJson<Checkpoint>(json);
             if(d == null || (d.version < 1 || d.version > 3) || d.shards == null || d.eventsSeen == null || d.nodes == null ||
                 string.IsNullOrEmpty(d.vitals) || Array.Exists(d.shards,id=>book.Find(id)==null) ||
                 new HashSet<string>(d.shards).Count != d.shards.Length) return false;
@@ -172,48 +188,54 @@ public sealed class StoryCampaign : MonoBehaviour
             if (restored.Ended || !float.IsFinite(restored.Health) || restored.Health > 1 || !float.IsFinite(restored.MinutesLeft) || !float.IsFinite(d.position.sqrMagnitude) ||
                 d.nodes.Exists(n => n == null || n.quantity < 0) || d.bag?.stacks == null ||
                 (d.version >= 2 && (d.drops == null || d.drops.Exists(drop => drop == null ||
-                player.Supplies.Bag.Catalog.Find(drop.item) == null || !float.IsFinite(drop.position.sqrMagnitude))))) return false;
-            if (!player.Supplies.Bag.Restore(d.bag)) return false;
-            if (d.version >= 2)
-            {
-                player.Supplies.LoadEquipment(d.tool);
-                foreach(var drop in d.drops) SupplyTarget.CreateDrop(drop.position,drop.item);
-            }
-            JsonUtility.FromJsonOverwrite(d.vitals,Winter.Vitals);
-            Winter.Mode=d.mode;
-            Winter.RestoreWeather(d.weather);
-            collected.UnionWith(d.shards); eventsSeen.UnionWith(d.eventsSeen);
-            foreach(var n in Nodes())
-            {
-                var node=d.nodes.Find(s=>s.id==n.storyNode);
-                if(node!=null) n.RestoreStoryNode(node.quantity,node.active,
-                    n.storyNode=="dial" ? HasEvent("dial") : node.switched);
-                // Old saves may place the traveller in what used to be an empty arch.
-                if(n.kind==SupplyKind.Door && !n.Activated && n.TryGetComponent<ChaletDoor>(out var entry)
-                    && entry.Occupied(GetComponent<CharacterController>(),d.position))
-                    n.RestoreStoryNode(n.quantity,true,true);
-                if(n.itemId=="shard" && HasShard(n.storyNode)) n.gameObject.SetActive(false);
-            }
-            if (d.icicles != null)
-                foreach (var hazard in FindObjectsByType<FallingIcicle>(FindObjectsInactive.Exclude))
-                {
-                    int index = Array.FindIndex(d.icicles, saved => saved.id == hazard.rockId);
-                    if (index >= 0) hazard.Restore(d.icicles[index]);
-                }
-            Trail.Restore(d.trail);
-            // Old saves can predate the enclosed grove. Never strand a player behind both locks.
-            if(Trail.Grove)
-            {
-                if(HasEvent("challenge-15.completed")) Trail.Grove.Unlock(true);
-                else if(Trail.Grove.Contains(d.position)) d.position=Trail.Station(15)+Vector3.back*2;
-            }
-            if(Trail.Route) Trail.Route.RevealRewards();
-            GetComponent<ExplorerController>().RestorePosition(d.position,Quaternion.Euler(0,d.heading,0));
-            State=JourneyState.Playing;
-            Trail.Clock?.StartCurse();
-            Trail.Gift?.Handoff();
-            return true;
+                bag.Catalog.Find(drop.item) == null || !float.IsFinite(drop.position.sqrMagnitude))))) return false;
+            minutes = Mathf.CeilToInt(restored.MinutesLeft);
+            return bag.Restore(d.bag);
         }
         catch(ArgumentException) { return false; }
+    }
+
+    bool RestoreCheckpoint(string json)
+    {
+        if (!TryReadCheckpoint(json,player.Supplies.Bag,out var d,out _)) return false;
+        if (d.version >= 2)
+        {
+            player.Supplies.LoadEquipment(d.tool);
+            foreach(var drop in d.drops) SupplyTarget.CreateDrop(drop.position,drop.item);
+        }
+        JsonUtility.FromJsonOverwrite(d.vitals,Winter.Vitals);
+        Winter.Mode=d.mode;
+        Winter.RestoreWeather(d.weather);
+        collected.UnionWith(d.shards); eventsSeen.UnionWith(d.eventsSeen);
+        foreach(var n in Nodes())
+        {
+            var node=d.nodes.Find(s=>s.id==n.storyNode);
+            if(node!=null) n.RestoreStoryNode(node.quantity,node.active,
+                n.storyNode=="dial" ? HasEvent("dial") : node.switched);
+            // Old saves may place the traveller in what used to be an empty arch.
+            if(n.kind==SupplyKind.Door && !n.Activated && n.TryGetComponent<ChaletDoor>(out var entry)
+                && entry.Occupied(GetComponent<CharacterController>(),d.position))
+                n.RestoreStoryNode(n.quantity,true,true);
+            if(n.itemId=="shard" && HasShard(n.storyNode)) n.gameObject.SetActive(false);
+        }
+        if (d.icicles != null)
+            foreach (var hazard in FindObjectsByType<FallingIcicle>(FindObjectsInactive.Exclude))
+            {
+                int index = Array.FindIndex(d.icicles, saved => saved.id == hazard.rockId);
+                if (index >= 0) hazard.Restore(d.icicles[index]);
+            }
+        Trail.Restore(d.trail);
+        // Old saves can predate the enclosed grove. Never strand a player behind both locks.
+        if(Trail.Grove)
+        {
+            if(HasEvent("challenge-15.completed")) Trail.Grove.Unlock(true);
+            else if(Trail.Grove.Contains(d.position)) d.position=Trail.Station(15)+Vector3.back*2;
+        }
+        if(Trail.Route) Trail.Route.RevealRewards();
+        GetComponent<ExplorerController>().RestorePosition(d.position,Quaternion.Euler(0,d.heading,0));
+        State=JourneyState.Playing;
+        Trail.Clock?.StartCurse();
+        Trail.Gift?.Handoff();
+        return true;
     }
 }
