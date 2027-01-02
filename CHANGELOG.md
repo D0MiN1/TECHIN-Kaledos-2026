@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-- Give the traveller a stagger and a braced fall. Fade the scene to black before revealing [a tip for the fatal hit](docs/World/DefeatHint.png). Midnight has a separate message that accounts for the workshop clock. Retry with the button, Enter or the south gamepad button.
+- Give the traveller a stagger and a braced fall. Fade the scene to black before revealing [a tip for the fatal hit](docs/World/DefeatHint.png). Midnight has a separate message that accounts for the workshop clock. After defeat, continue from the last save, start again on the current difficulty or return to the main menu. Starting again leaves the previous save intact.
 - Fit the mailbox, signboards, log stacks, clocks and pilgrim bells to their visible shapes. Move the decorative clock away from the clockmaker's steps. The doorway test now passes in both directions at all 12 chalets.
 - Keep logs and stone rings visible at all eight fire pits when the flame is off. Highlight both sliding door leaves and preserve the original colours of interactive props.
 - Correct the lighting on nine sculpted models and import the story illustration at its native 1254 × 1254 resolution. [Unity camera frames](docs/World/FixtureReview.png) show the fire pit unlit, selected and lit, the two bridge approaches, the cave arch, the spring, the gorge and the forest.
